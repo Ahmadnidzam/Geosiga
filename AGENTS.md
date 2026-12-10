@@ -7,7 +7,7 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 
 ## Status
 - Sprint 0 (11 Des 2026); kerangka `mobile/` sudah ada, `server/` (Laravel) belum. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
-- Akses API MAGMA sudah diuji berhasil (10 Des 2026). Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
+- Akses API MAGMA sudah diuji berhasil (10–11 Des 2026); alamat dasar `https://vsi.esdm.go.id/data`; kredensial berakhir 13 Des 2026 pukul 07.00 WIB. Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
 - Kerahasiaan: informasi dan kredensial dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
 
 ## Batasan wajib (Peraturan & Ketentuan Teknis)
@@ -70,6 +70,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Wilayah demo: Kabupaten Magelang (Merapi).
 - Repositori kode (11 Des 2026): https://github.com/Ahmadnidzam/Geosiga (privat), menggantikan repositori publik Agelino/Geosiga. `plan/MAGMA.env` dan kredensial lain tidak boleh masuk ke repositori. Dokumen rahasia lain tidak boleh disimpan di folder proyek ini sama sekali.
 - Basis data server (11 Des 2026): MySQL (driver `mysql` Laravel). Lokal memakai XAMPP (MariaDB 10.11, kompatibel MySQL). Uji otomatis boleh memakai SQLite in-memory.
+- Arahan AI dan rute (11 Des 2026): AI daring menyesuaikan templat arahan per jenis bencana dengan rekomendasi resmi dan lokasi, tanpa menambah langkah atau mengubah status; AI menentukan asal/tujuan rute, mesin routing menghitung jalurnya. Rincian di `plan/PM/KEPUTUSAN.md`.
 - Jadwal (11 Des 2026): tanpa jadwal per tanggal; sprint dieksekusi berurutan; seluruh kode selesai paling lambat 12 Des 2026.
 - Fitur bawaan (11 Des 2026): edukasi (materi pemda) dan berita (siaran resmi MAGMA), selain peringatan, popup tindakan, paket evakuasi, dan asisten.
 - Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).

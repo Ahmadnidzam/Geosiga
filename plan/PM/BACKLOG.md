@@ -15,7 +15,8 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | BE-04 | Penjadwal pengambilan data dan cache | 1 | Wajib | Belum | Polling ≥ 3 detik |
 | BE-05 | Deteksi perubahan dan aturan tingkat peringatan | 1 | Wajib | Belum | |
 | BE-06 | API JSON untuk aplikasi mobile (halaman pemda memakai Blade, tanpa API terpisah) | 1 | Wajib | Belum | |
-| BE-07 | Penghubung AI daring untuk penjelasan dan ringkasan siaran resmi | 2 | Wajib | Belum | Ringkasan siaran menunggu izin panitia |
+| BE-07 | AI daring (z.ai): arahan spesifik dari templat + rekomendasi resmi + zona, penentuan asal/tujuan/zona hindari untuk rute, ringkasan berita; validasi hasil dan cadangan templat | 2 | Wajib | Belum | Batas AI di KEPUTUSAN (Arahan AI); ringkasan berita menunggu izin panitia |
+| BE-11 | Templat arahan per jenis bencana dan tingkat (gunung api, gempa, tsunami, gerakan tanah, hujan lebat) ala BPBD, beserta sumber; data awal (seed) berlabel CONTOH sampai disetujui tim | 1 | Wajib | Belum | Isi perlu disetujui tim; sumber panduan BPBD/BNPB publik |
 | BE-08 | Sisi server role pemda: autentikasi tanpa pendaftaran publik, akun dibuat admin, model dan migrasi panduan serta titik kumpul, validasi masukan dan unggahan | 3 | Wajib | Belum | Unggah wajib login dan validasi jenis/ukuran (Ketentuan Teknis 7.1) |
 | BE-09 | Edukasi sisi server: model dan migrasi materi edukasi, unggahan tervalidasi (jenis/ukuran) hanya oleh akun pemda, API daftar dan isi materi untuk mobile | 3 | Wajib | Belum | Fitur bawaan (keputusan 11 Des) |
 | BE-10 | Berita sisi server: ambil siaran resmi MAGMA (laporan aktivitas gunung api, laporan khusus, pemberitahuan letusan, tanggapan gerakan tanah, kajian gempa), simpan dengan sumber dan waktu terbit, API untuk mobile | 1 | Wajib | Belum | Fitur bawaan (keputusan 11 Des); ringkasan AI lewat BE-07, tanpa AI tampil judul resmi + tautan |
@@ -27,6 +28,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | MB-06 | Model luring Qwen3.5-2B Q4_0 lewat llama.cpp, serta panduan berbasis aturan untuk ponsel bermemori kecil | 2 | Wajib | Belum | |
 | MB-07 | Aksesibilitas: suara, teks besar, layar berkedip, getar | 3 | Wajib | Belum | |
 | MB-08 | Mode latihan berlabel "SIMULASI" | 3 | Penting | Belum | |
+| MB-11 | Pustaka `geosiga_map`: peta dasar Magelang luring, lapis zona/titik/rute, rute dihitung di perangkat, cadangan arah garis lurus | 2 | Wajib | Belum | Menunggu keputusan mesin routing; aset dari `tools/map-assets/` (U-02) |
 | MB-09 | Edukasi di aplikasi: daftar dan baca materi dari pemda, tersimpan untuk dibaca luring | 3 | Wajib | Belum | Fitur bawaan; memakai BE-09 |
 | MB-10 | Berita di aplikasi: daftar siaran resmi terbaru (ringkasan AI berlabel bila ada), sumber, waktu terbit, tautan asli, keterangan bukan kanal resmi; tersimpan untuk dibaca luring | 2 | Wajib | Belum | Fitur bawaan; memakai BE-10 |
 | AD-02 | Tampilan Blade role pemda: kelola materi edukasi (unggah, ubah, hapus) | 3 | Wajib | Belum | Memakai BE-09 |

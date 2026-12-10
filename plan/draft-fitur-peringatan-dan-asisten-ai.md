@@ -64,6 +64,8 @@ Isi popup, dari atas ke bawah:
 
 ## 4. Pembagian tugas: keputusan dan penulisan
 
+> Diperbarui 11 Des 2026: AI daring kini juga menyesuaikan templat arahan dan menentukan asal/tujuan rute, dalam batas yang tercatat di `plan/PM/KEPUTUSAN.md` (baris Arahan AI dan Rute evakuasi). Tabel di bawah adalah rancangan awal.
+
 | Tugas | Pelaksana | Keterangan |
 |---|---|---|
 | Menentukan jenis kejadian dan tingkat | Aturan tetap di backend | Berdasarkan angka resmi MAGMA dan BMKG |

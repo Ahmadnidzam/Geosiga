@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Membaca data API MAGMA (12 endpoint contoh). Mencatat keputusan alur arahan AI, rute evakuasi, paket otomatis, dan alamat API. Butir baru BE-11 (templat arahan) dan MB-11 (pustaka peta); BE-07 diperjelas. Berkas: `plan/PM/*`, `plan/draft-fitur-peringatan-dan-asisten-ai.md`, `AGENTS.md`. Butir: BE-07, BE-11, MB-11.
+
 - Jadwal per tanggal dihapus; sprint dieksekusi berurutan dengan target seluruh kode selesai 12 Des. Edukasi dan berita ditetapkan sebagai fitur bawaan: butir baru BE-09, BE-10, AD-02, MB-09, MB-10. Hosting dibahas saat Sprint 3. Berkas: `plan/PM/*`, `plan/PRD-geosiga.md`, `AGENTS.md`. Butir: BE-09, BE-10, AD-02, MB-09, MB-10, OPS-01.
 
 - Menyelaraskan butir backlog dengan stack Laravel + Blade dan MySQL: BE-01 (MySQL), BE-06 (API hanya untuk mobile), BE-08 (sisi server role pemda) dan AD-01 (tampilan Blade) dipisah tanpa tumpang tindih. Menandai `plan/usulan-agent-pm.md` sebagai dokumen lama. Berkas: `plan/PM/BACKLOG.md`, `plan/usulan-agent-pm.md`. Butir: BE-01, BE-06, BE-08, AD-01.
