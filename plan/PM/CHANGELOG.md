@@ -4,6 +4,9 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Membuat agent `pm` (primary), perintah `/status` `/sprint` `/backlog` `/changelog`, dan plugin pengingat CHANGELOG untuk opencode 1.19.6; agent, perintah, dan plugin terverifikasi termuat, logika plugin diuji 4 skenario. Berkas: `.opencode/agents/pm.md`, `.opencode/commands/*.md`, `.opencode/plugins/pengingat-pm.ts`. Butir: SETUP-03.
+- Menyusun usulan struktur folder repositori dan alur data antarfolder. Berkas: `plan/struktur-folder.md`. Butir: SETUP-04.
+
 - Membuat repositori Git privat dan `.gitignore` untuk kredensial. Berkas: `.gitignore`. Butir: SETUP-01.
 - Menunda keputusan hosting sampai semua pengujian lulus; menambah butir OPS-01. Berkas: `AGENTS.md`, `plan/PRD-geosiga.md`. Butir: OPS-01.
 - Membuat `plan/PM/` (BACKLOG, SPRINT, CHANGELOG, KEPUTUSAN) dan aturan manajemen kerja di `AGENTS.md`. Jadwal sprint disesuaikan (usulan). Berkas: `plan/PM/*`, `AGENTS.md`. Butir: SETUP-02.

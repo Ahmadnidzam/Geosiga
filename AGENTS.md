@@ -45,6 +45,7 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Mesin routing offline (usulan: GraphHopper).
 - Basis data server (usulan: SQLite).
 - Arti/kepanjangan nama GEOSIGA.
+- Struktur folder repositori (usulan: `plan/struktur-folder.md`).
 
 ## Manajemen kerja (wajib setiap sesi)
 Daftar pekerjaan, jadwal, dan keputusan ada di `plan/PM/`; itu sumber kebenaran, bukan daftar di berkas ini.
@@ -53,6 +54,7 @@ Daftar pekerjaan, jadwal, dan keputusan ada di `plan/PM/`; itu sumber kebenaran,
 - **Setelah perubahan:** tambah entri di `plan/PM/CHANGELOG.md`, perbarui status butir, dan sebut ID butir di pesan commit.
 - **Keputusan baru:** catat di `plan/PM/KEPUTUSAN.md`.
 - **Permintaan di luar PRD:** tanya dulu dan catat sebagai usulan.
+- Di opencode: agent `pm` (Tab) dan perintah `/status`, `/sprint`, `/backlog`, `/changelog` ada di `.opencode/`. Plugin `.opencode/plugins/pengingat-pm.ts` mengingatkan bila ada perubahan yang belum tercatat di CHANGELOG.
 
 ## Cara bekerja
 - Bagian bertanda **(usulan)** di dokumen konsep belum diputuskan tim; jangan perlakukan sebagai keputusan.

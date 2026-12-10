@@ -30,6 +30,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | Hosting | — | OPS-01 |
 | Arti nama GEOSIGA | — | DOC-01 |
 | Jadwal sprint yang disesuaikan | Lihat `SPRINT.md` | — |
+| Struktur folder repositori | Lihat `plan/struktur-folder.md` | BE-01, MB-01, AD-01 |
 
 ## Menunggu pihak lain
 
