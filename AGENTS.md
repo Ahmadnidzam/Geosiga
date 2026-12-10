@@ -14,10 +14,40 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Jangan pernah memprediksi atau menafsirkan ulang status gunung api; status selalu mengikuti MAGMA (8.3).
 - Setiap tampilan info bencana mencantumkan "Sumber: MAGMA Indonesia, PVMBG", waktu update, dan "bukan kanal peringatan resmi PVMBG" (8.1).
 - Data cache kedaluwarsa tidak boleh ditampilkan sebagai data terkini (8.4).
-- Semua panggilan API MAGMA lewat backend; Secret Key/token tidak boleh ada di klien (2.5-2.6). Login paling banyak 1x per jam, polling minimal 3 detik, cache wajib (3.2, 3.4).
+- Semua pemakaian API MAGMA wajib mengikuti bagian "Aturan penggunaan API MAGMA" di bawah.
 - Komponen runtime harus open source. Layanan proprietary (AI API, notif, peta) hanya boleh dipakai jika tersedia pengganti open source atau ada izin tertulis panitia (10.5-10.6).
 - Jangan memakai logo PVMBG, Badan Geologi, atau ESDM yang memberi kesan layanan resmi (8.5).
 - Patuhi UU PDP No. 27/2022: data pengguna hanya statistik agregat anonim.
+
+## Aturan penggunaan API MAGMA (wajib, Ketentuan Teknis 2–6 dan 8)
+Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MAGMA. Pelanggaran dapat berujung pencabutan akses atau diskualifikasi. Bila ragu apakah sebuah langkah melanggar, berhenti dan tanyakan.
+
+**Kredensial dan token (2)**
+- Hanya satu pasang kredensial tim (App ID + Secret Key). Dilarang memakai kredensial tim lain atau lebih dari satu pasang (3.5).
+- Secret Key dan token hanya dibaca dari environment variable di server. Dilarang menulisnya di kode sumber, berkas yang di-commit, riwayat Git, log, pesan error, keluaran AI, atau kode klien (2.5).
+- Login dan semua permintaan ke MAGMA hanya dari `server/`. `mobile/` dan `dashboard/` tidak pernah menyimpan token dan hanya memanggil server GEOSIGA (2.6).
+- Token dipakai ulang untuk setiap permintaan dan disimpan aman di sisi server (2.3).
+- Bila kredensial atau token terbuka ke publik atau hilang: hentikan pekerjaan dan beri tahu pengguna agar segera dilaporkan ke panitia (2.7). Kebocoran kedua dihitung pelanggaran (2.9).
+
+**Batas pemakaian (3)**
+- Login paling banyak 1 kali per jam per kredensial (3.2). Jangan login ulang di setiap permintaan, setiap restart saat pengembangan, atau di setiap uji; simpan dan pakai ulang token.
+- Patuhi batas permintaan per menit dan per hari sesuai dokumentasi API resmi (3.1). Saat ditolak karena batas, tunggu sesuai `Retry-After`; jangan mengulang terus-menerus.
+- Cache wajib. Polling tidak boleh lebih cepat dari sekali per 3 detik per endpoint (3.4); pakai interval sewajarnya sesuai kebutuhan data.
+- Dilarang berupaya melewati batas pemakaian dengan cara apa pun (3.5).
+- Uji otomatis tidak memanggil API MAGMA asli; pakai data contoh atau tiruan (mock). Panggilan ke API asli hanya bila memang perlu dan sesedikit mungkin.
+
+**Larangan akses (5)**
+- Hanya akses endpoint yang tercantum di dokumentasi API resmi (5.1). Jangan menebak atau mencoba endpoint lain.
+- Dilarang scanning, fuzzing, brute force, uji penetrasi, melewati autentikasi atau otorisasi, dan apa pun yang bisa membebani atau mengganggu layanan (5.2–5.4).
+- Situs magma.esdm.go.id tidak boleh di-scrape; data hanya lewat API.
+
+**Kerentanan (6)**
+- Bila tanpa sengaja menemukan kerentanan pada API atau sistem PVMBG: hentikan, jangan dimanfaatkan atau disebarkan, dan beri tahu pengguna agar dilaporkan secara tertutup ke panitia dalam 1×24 jam (6.1–6.3).
+
+**Penyajian data (8)**
+- Status dan tingkat aktivitas ditampilkan persis seperti dari MAGMA; tidak diubah, ditafsirkan ulang, atau diprakirakan (8.2–8.3).
+- Setiap tampilan mencantumkan sumber, waktu terbit atau pembaruan, dan keterangan bukan kanal peringatan resmi PVMBG (8.1). Data cache menyertakan waktu pembaruan dan tidak ditampilkan sebagai data terkini bila kedaluwarsa (8.4).
+- Akses API berakhir setelah masa pengembangan (kecuali finalis); aplikasi harus tetap menampilkan keadaan "data tidak tersedia" dengan jujur, bukan data lama sebagai data terkini (2.10).
 
 ## Anti-goal
 - Bukan kanal peringatan resmi.

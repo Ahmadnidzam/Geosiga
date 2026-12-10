@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Menambah bagian "Aturan penggunaan API MAGMA" di `AGENTS.md` (kredensial, batas pemakaian, larangan akses, kerentanan, penyajian data; Ketentuan Teknis 2–6 dan 8). Berkas: `AGENTS.md`. Butir: tanpa butir (aturan proyek).
+
 - Struktur folder disetujui. Membuat kerangka aplikasi Flutter (`id.geosiga.geosiga`, minSdk 33) dengan pustaka lokal `packages/geosiga_map`; `flutter analyze` dan `flutter test` lulus. Berkas: `mobile/`. Butir: SETUP-04, MB-01.
 - Membuat kerangka dasbor React + TypeScript (Vite); lint, build, dan `npm audit` (0 kerentanan) lulus. Berkas: `dashboard/`. Butir: AD-01.
 - Memasang Rust 1.100.1 (MSVC) lewat rustup; build Axum uji coba berhasil. Butir: BE-01 (prasyarat).
