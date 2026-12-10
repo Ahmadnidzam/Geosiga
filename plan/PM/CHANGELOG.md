@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Jadwal per tanggal dihapus; sprint dieksekusi berurutan dengan target seluruh kode selesai 12 Des. Edukasi dan berita ditetapkan sebagai fitur bawaan: butir baru BE-09, BE-10, AD-02, MB-09, MB-10. Hosting dibahas saat Sprint 3. Berkas: `plan/PM/*`, `plan/PRD-geosiga.md`, `AGENTS.md`. Butir: BE-09, BE-10, AD-02, MB-09, MB-10, OPS-01.
+
 - Menyelaraskan butir backlog dengan stack Laravel + Blade dan MySQL: BE-01 (MySQL), BE-06 (API hanya untuk mobile), BE-08 (sisi server role pemda) dan AD-01 (tampilan Blade) dipisah tanpa tumpang tindih. Menandai `plan/usulan-agent-pm.md` sebagai dokumen lama. Berkas: `plan/PM/BACKLOG.md`, `plan/usulan-agent-pm.md`. Butir: BE-01, BE-06, BE-08, AD-01.
 
 - Basis data server diputuskan MySQL (lokal memakai XAMPP MariaDB 10.11). Berkas: `AGENTS.md`, `plan/PM/KEPUTUSAN.md`, `plan/PRD-geosiga.md`, `plan/struktur-folder.md`, `plan/konsep-geosiga.md`. Butir: BE-01, BE-04.

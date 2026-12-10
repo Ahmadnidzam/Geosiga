@@ -70,8 +70,10 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Wilayah demo: Kabupaten Magelang (Merapi).
 - Repositori kode (11 Des 2026): https://github.com/Ahmadnidzam/Geosiga (privat), menggantikan repositori publik Agelino/Geosiga. `plan/MAGMA.env` dan kredensial lain tidak boleh masuk ke repositori. Dokumen rahasia lain tidak boleh disimpan di folder proyek ini sama sekali.
 - Basis data server (11 Des 2026): MySQL (driver `mysql` Laravel). Lokal memakai XAMPP (MariaDB 10.11, kompatibel MySQL). Uji otomatis boleh memakai SQLite in-memory.
+- Jadwal (11 Des 2026): tanpa jadwal per tanggal; sprint dieksekusi berurutan; seluruh kode selesai paling lambat 12 Des 2026.
+- Fitur bawaan (11 Des 2026): edukasi (materi pemda) dan berita (siaran resmi MAGMA), selain peringatan, popup tindakan, paket evakuasi, dan asisten.
 - Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).
-- Hosting (11 Des 2026): ditunda, dibahas setelah semua pengujian aplikasi lulus. Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
+- Hosting (11 Des 2026): dibahas saat giliran Sprint 3 (OPS-01). Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
 
 ## Belum diputuskan (tanyakan dulu, jangan asumsikan)
 - Mesin routing offline (usulan: GraphHopper).

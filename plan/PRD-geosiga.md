@@ -31,6 +31,8 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 **Aplikasi mobile (Flutter, Android 13 ke atas)**
 
 - Beranda berisi status di sekitar pengguna dan ringkasan siaran resmi.
+- **Berita** (fitur bawaan, 11 Des 2026): daftar siaran resmi MAGMA terbaru dengan sumber, waktu terbit, dan tautan asli; ringkasan AI berlabel bila tersedia; tersimpan untuk dibaca luring.
+- **Edukasi** (fitur bawaan, 11 Des 2026): materi dari pemda/BPBD yang bisa dibaca, termasuk saat luring.
 - Notifikasi bertingkat dan popup tindakan berisi langkah, peta, serta rute bila tahapnya mewajibkan. Notifikasi push memakai FCM, dengan notifikasi dalam aplikasi sebagai cadangan dan kanal push yang bisa ditukar.
 - Penyimpanan paket kejadian di perangkat sampai situasi dinyatakan terkendali.
 - Asisten AI: daring memakai z.ai API, luring memakai model Qwen3.5-2B (llama.cpp) yang hanya menjawab dari data tersimpan. Pada ponsel dengan memori tidak cukup, asisten luring memakai panduan berbasis aturan tanpa model.
@@ -39,7 +41,7 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 
 **Halaman pemda (Laravel Blade, bagian dari server)**
 
-- Login, pengelolaan panduan dan titik kumpul, serta peta ringkasan status.
+- Login, pengelolaan panduan, titik kumpul, dan materi edukasi, serta peta ringkasan status.
 
 **Dokumentasi wajib lomba**
 

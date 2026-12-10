@@ -17,6 +17,8 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | BE-06 | API JSON untuk aplikasi mobile (halaman pemda memakai Blade, tanpa API terpisah) | 1 | Wajib | Belum | |
 | BE-07 | Penghubung AI daring untuk penjelasan dan ringkasan siaran resmi | 2 | Wajib | Belum | Ringkasan siaran menunggu izin panitia |
 | BE-08 | Sisi server role pemda: autentikasi tanpa pendaftaran publik, akun dibuat admin, model dan migrasi panduan serta titik kumpul, validasi masukan dan unggahan | 3 | Wajib | Belum | Unggah wajib login dan validasi jenis/ukuran (Ketentuan Teknis 7.1) |
+| BE-09 | Edukasi sisi server: model dan migrasi materi edukasi, unggahan tervalidasi (jenis/ukuran) hanya oleh akun pemda, API daftar dan isi materi untuk mobile | 3 | Wajib | Belum | Fitur bawaan (keputusan 11 Des) |
+| BE-10 | Berita sisi server: ambil siaran resmi MAGMA (laporan aktivitas gunung api, laporan khusus, pemberitahuan letusan, tanggapan gerakan tanah, kajian gempa), simpan dengan sumber dan waktu terbit, API untuk mobile | 1 | Wajib | Belum | Fitur bawaan (keputusan 11 Des); ringkasan AI lewat BE-07, tanpa AI tampil judul resmi + tautan |
 | MB-01 | Kerangka aplikasi Flutter (Android 13) | 0 | Wajib | Selesai | 11 Des; minSdk 33, pustaka `geosiga_map` terhubung; analyze dan test lulus |
 | MB-02 | Beranda status beserta sumber, waktu, dan keterangan bukan kanal resmi | 1 | Wajib | Belum | |
 | MB-03 | Popup tindakan berisi langkah, peta, dan rute | 2 | Wajib | Belum | |
@@ -25,8 +27,11 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | MB-06 | Model luring Qwen3.5-2B Q4_0 lewat llama.cpp, serta panduan berbasis aturan untuk ponsel bermemori kecil | 2 | Wajib | Belum | |
 | MB-07 | Aksesibilitas: suara, teks besar, layar berkedip, getar | 3 | Wajib | Belum | |
 | MB-08 | Mode latihan berlabel "SIMULASI" | 3 | Penting | Belum | |
+| MB-09 | Edukasi di aplikasi: daftar dan baca materi dari pemda, tersimpan untuk dibaca luring | 3 | Wajib | Belum | Fitur bawaan; memakai BE-09 |
+| MB-10 | Berita di aplikasi: daftar siaran resmi terbaru (ringkasan AI berlabel bila ada), sumber, waktu terbit, tautan asli, keterangan bukan kanal resmi; tersimpan untuk dibaca luring | 2 | Wajib | Belum | Fitur bawaan; memakai BE-10 |
+| AD-02 | Tampilan Blade role pemda: kelola materi edukasi (unggah, ubah, hapus) | 3 | Wajib | Belum | Memakai BE-09 |
 | AD-01 | Tampilan Blade role pemda: halaman login, kelola panduan dan titik kumpul, peta ringkasan (MapLibre + OpenFreeMap) | 3 | Wajib | Belum | Memakai BE-08; kerangka React dihapus 11 Des |
-| OPS-01 | Hosting yang dapat diakses panitia, dengan HTTPS | 3 | Wajib | Terblokir | Dibahas setelah semua pengujian lulus (keputusan 11 Des) |
+| OPS-01 | Hosting yang dapat diakses panitia, dengan HTTPS | 3 | Wajib | Belum | Dibahas saat Sprint 3 dimulai (keputusan 11 Des) |
 | DOC-01 | Dokumentasi lomba, daftar komponen dan lisensi, hasil audit dependensi, pengungkapan AI, alternatif open source untuk layanan proprietary | 3 | Wajib | Belum | |
 | DOC-02 | Video demo | 3 | Wajib | Belum | |
 | U-01 | Uji: model luring dijalankan dari dalam aplikasi Flutter | 0 | Wajib | Belum | |
