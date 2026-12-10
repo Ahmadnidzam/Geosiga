@@ -6,7 +6,7 @@ GEOSIGA adalah aplikasi pendamping warga pada bencana geologi (pra, saat, pasca)
 Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_API_Hack_2026.pdf`.
 
 ## Status
-- Sprint 0 (11 Des 2026); kerangka `mobile/` sudah ada, `server/` (Laravel) belum. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
+- Sprint 0 (11 Des 2026); kerangka `mobile/` dan `server/` (Laravel 13, MySQL) sudah ada. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
 - Akses API MAGMA sudah diuji berhasil (10–11 Des 2026); alamat dasar `https://vsi.esdm.go.id/data`; kredensial berakhir 13 Des 2026 pukul 07.00 WIB. Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
 - Kerahasiaan: informasi dan kredensial dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
 

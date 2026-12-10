@@ -9,7 +9,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | SETUP-02 | `plan/PM/` dan aturan manajemen kerja di `AGENTS.md` | 0 | Wajib | Selesai | 11 Des |
 | SETUP-03 | Agent PM, perintah `/sprint` `/backlog` `/changelog` `/status`, dan plugin pengingat di opencode | 0 | Penting | Selesai | 11 Des; diverifikasi di opencode 1.19.6 |
 | SETUP-04 | Rancangan struktur folder repositori (`plan/struktur-folder.md`) | 0 | Wajib | Selesai | Disetujui 11 Des |
-| BE-01 | Kerangka server Laravel (API mobile + halaman pemda Blade), konfigurasi lewat environment variable, `.env.example` | 0 | Wajib | Belum | PHP 8.5 dan Composer tersedia; basis data MySQL (lokal XAMPP) |
+| BE-01 | Kerangka server Laravel (API mobile + halaman pemda Blade), konfigurasi lewat environment variable, `.env.example` | 0 | Wajib | Selesai | PHP 8.5 dan Composer tersedia; basis data MySQL (lokal XAMPP) |
 | BE-02 | Klien MAGMA: login sekali, token disimpan, retry sesuai `Retry-After` | 0 | Wajib | Belum | Login ≤ 1×/jam |
 | BE-03 | Klien BMKG: gempa terkini, gempa dirasakan, peringatan dini cuaca | 1 | Wajib | Belum | Maks. 60 permintaan/menit/IP |
 | BE-04 | Penjadwal pengambilan data dan cache | 1 | Wajib | Belum | Polling ≥ 3 detik |
