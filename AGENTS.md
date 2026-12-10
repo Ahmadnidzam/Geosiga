@@ -6,7 +6,7 @@ GEOSIGA adalah aplikasi pendamping warga pada bencana geologi (pra, saat, pasca)
 Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_API_Hack_2026.pdf`.
 
 ## Status
-- Tahap persiapan; belum ada kode aplikasi. Perencanaan ada di `plan/` (mulai dari `plan/konsep-geosiga.md` bagian 10).
+- Sprint 0 (11 Des 2026); belum ada kode aplikasi. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
 - Akses API MAGMA sudah diuji berhasil (10 Des 2026). Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
 - Kerahasiaan: informasi dan kredensial dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
 
@@ -46,12 +46,13 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Basis data server (usulan: SQLite).
 - Arti/kepanjangan nama GEOSIGA.
 
-## Pekerjaan sesi berikutnya (belum dimulai)
-1. ~~Menyiapkan repositori Git lokal yang terhubung ke GitHub, dengan berkas rahasia diabaikan.~~ Selesai 11 Des 2026.
-2. Membuat `plan/PM/` (backlog, sprint, catatan perubahan, daftar keputusan), agent PM, perintahnya, dan plugin pengingat, sesuai `plan/usulan-agent-pm.md`.
-3. Menetapkan mesin routing (usulan: GraphHopper) dan mode perjalanan rute, lalu membangun aset peta Kabupaten Magelang mengikuti `plan/rancangan-peta-dan-rute.md`.
-4. Melakukan pengujian U-1 sampai U-5 sesuai `plan/PRD-geosiga.md`, dan mencatat hasilnya.
-5. Menyiapkan proyek Firebase; tim perlu satu akun Google.
+## Manajemen kerja (wajib setiap sesi)
+Daftar pekerjaan, jadwal, dan keputusan ada di `plan/PM/`; itu sumber kebenaran, bukan daftar di berkas ini.
+- **Awal sesi:** baca `plan/PM/SPRINT.md` dan `plan/PM/BACKLOG.md`; cek `plan/PM/KEPUTUSAN.md` sebelum bertanya hal yang mungkin sudah diputuskan.
+- **Sebelum mengubah kode:** sebutkan ID butir backlog yang dikerjakan. Bila belum ada, tambahkan lebih dulu.
+- **Setelah perubahan:** tambah entri di `plan/PM/CHANGELOG.md`, perbarui status butir, dan sebut ID butir di pesan commit.
+- **Keputusan baru:** catat di `plan/PM/KEPUTUSAN.md`.
+- **Permintaan di luar PRD:** tanya dulu dan catat sebagai usulan.
 
 ## Cara bekerja
 - Bagian bertanda **(usulan)** di dokumen konsep belum diputuskan tim; jangan perlakukan sebagai keputusan.
