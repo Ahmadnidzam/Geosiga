@@ -1,6 +1,6 @@
 # Rancangan Struktur Folder Repositori
 
-> Status: **disetujui 11 Des 2026**. Kerangka `mobile/` dan `dashboard/` dibuat sesuai rancangan ini.
+> Status: **disetujui 11 Des 2026**; diperbarui 11 Des 2026 setelah stack server diganti ke Laravel fullstack (Blade). Folder `dashboard/` dihapus; halaman pemda menjadi bagian dari `server/`.
 > Rujukan: `plan/PRD-geosiga.md` (bagian Files touched), `plan/rancangan-peta-dan-rute.md`.
 
 ## 1. Tingkat atas
@@ -12,38 +12,45 @@ GEOSIGA/
 ├── .gitignore
 ├── .opencode/                  agent PM, perintah, plugin pengingat (SETUP-03)
 ├── plan/                       perencanaan; plan/PM/ = status kerja
-├── server/                     backend Axum (Rust)
+├── server/                     Laravel fullstack: API untuk mobile + halaman pemda (Blade)
 ├── mobile/                     aplikasi Flutter (Android 13+)
-├── dashboard/                  dasbor pemda React
 ├── tools/                      skrip sekali jalan di komputer pengembang
 └── docs/                       dokumentasi wajib lomba
 ```
 
 Satu repositori untuk semua bagian, karena panitia meminta kode sumber dan riwayat Git sebagai satu kesatuan.
 
-## 2. `server/` (Axum, Rust)
+## 2. `server/` (Laravel fullstack, Blade)
+
+Satu aplikasi Laravel melayani dua hal: API JSON untuk `mobile/` dan halaman web pemda (Blade) dengan login.
 
 ```
 server/
-├── Cargo.toml
+├── composer.json
 ├── .env.example                daftar variabel lingkungan tanpa nilai rahasia
-├── migrations/                 skema basis data (menunggu keputusan; usulan SQLite)
-├── src/
-│   ├── main.rs                 rakit konfigurasi, penjadwal, dan router
-│   ├── config.rs               baca environment variable
-│   ├── sources/
-│   │   ├── magma.rs            klien MAGMA: login ≤ 1×/jam, token di memori/penyimpanan server (BE-02)
-│   │   └── bmkg.rs             klien BMKG (BE-03)
-│   ├── scheduler.rs            jadwal ambil data + cache, interval ≥ 3 detik (BE-04)
-│   ├── alerts/
-│   │   ├── detect.rs           deteksi perubahan (BE-05)
-│   │   └── rules.rs            aturan tetap tingkat peringatan 1–3 (BE-05)
-│   ├── ai.rs                   penghubung z.ai + teks templat cadangan (BE-07)
-│   ├── push.rs                 kanal push yang bisa ditukar: FCM + cadangan (MB-04)
-│   ├── api/                    endpoint untuk mobile dan dasbor (BE-06, BE-08)
-│   └── db.rs
-└── tests/
+├── config/magma.php            alamat API, App ID, Secret Key dari env (BE-01)
+├── app/
+│   ├── Services/
+│   │   ├── Magma/              klien MAGMA: login ≤ 1×/jam, token disimpan di cache server (BE-02)
+│   │   ├── Bmkg/               klien BMKG (BE-03)
+│   │   ├── Alerts/             deteksi perubahan + aturan tetap tingkat peringatan 1–3 (BE-05)
+│   │   ├── Ai/                 penghubung z.ai + teks templat cadangan (BE-07)
+│   │   └── Push/               kanal push yang bisa ditukar: FCM + cadangan (MB-04)
+│   ├── Console/ atau routes/console.php   jadwal ambil data lewat scheduler Laravel (BE-04)
+│   ├── Http/Controllers/
+│   │   ├── Api/                endpoint JSON untuk mobile (BE-06)
+│   │   └── Pemda/              halaman pemda: panduan, titik kumpul, peta ringkasan (BE-08, AD-01)
+│   └── Models/
+├── database/migrations/        skema basis data (menunggu keputusan; usulan SQLite)
+├── resources/views/pemda/      tampilan Blade role pemerintah (AD-01)
+├── routes/
+│   ├── api.php                 rute API mobile
+│   └── web.php                 rute halaman pemda (wajib login)
+└── tests/                      Feature dan Unit; API MAGMA asli diganti tiruan (Http::fake)
 ```
+
+- Pendaftaran akun publik dimatikan; akun pemda dibuat oleh admin, sesuai larangan fungsi unggah dan administrasi tanpa autentikasi (Ketentuan Teknis 7.1).
+- Peta ringkasan di halaman pemda memakai MapLibre GL JS dengan OpenFreeMap (open source, tanpa kunci API).
 
 ## 3. `mobile/` (Flutter)
 
@@ -72,19 +79,7 @@ mobile/
 └── test/
 ```
 
-## 4. `dashboard/` (React)
-
-```
-dashboard/
-├── package.json
-├── src/
-│   ├── api/                    klien ke server GEOSIGA
-│   ├── pages/                  login, panduan, titik kumpul, peta ringkasan (AD-01)
-│   └── components/
-└── public/
-```
-
-## 5. `tools/` dan `docs/`
+## 4. `tools/` dan `docs/`
 
 ```
 tools/
@@ -93,35 +88,35 @@ tools/
 docs/
 ├── instalasi.md                petunjuk instalasi dan penggunaan
 ├── komponen-dan-lisensi.md     nama, versi, sumber, lisensi; alternatif open source layanan proprietary
-├── audit-dependensi/           hasil cargo audit, npm audit, dan pemeriksaan Flutter
+├── audit-dependensi/           hasil composer audit, npm audit, dan pemeriksaan Flutter
 └── pengungkapan-ai.md          asisten AI yang dipakai saat pengembangan dan dalam aplikasi
 ```
 
-## 6. Yang tidak masuk Git
+## 5. Yang tidak masuk Git
 
 | Berkas | Alasan | Cara mendapatkannya |
 |---|---|---|
 | `server/.env`, `plan/MAGMA.env` | Kredensial | Salin dari `.env.example`, isi lokal |
 | Model GGUF (sekitar 1,16 GB) | Melebihi batas berkas GitHub 100 MB | Diunduh saat pemasangan; sumber dan versi dicatat di `docs/` |
 | Data OSM mentah (sekitar 900 MB) dan data rute hasil bangun | Terlalu besar | Dibangun ulang dengan `tools/map-assets/` |
-| `target/`, `build/`, `node_modules/`, `.dart_tool/` | Hasil build | Dibangun ulang |
+| `vendor/`, `node_modules/`, `public/build/`, `build/`, `.dart_tool/` | Dependensi dan hasil build | Dibangun ulang |
 
 Pola `.gitignore` ditambahkan bersamaan dengan pembuatan masing-masing kerangka.
 
-## 7. Alur data antarfolder
+## 6. Alur data antarfolder
 
 ```
 MAGMA API ─┐
-           ├─> server/sources ─> scheduler (cache) ─> alerts ─┬─> api ─┬─> mobile/core/api ─> features
-BMKG ──────┘                                                  │        └─> dashboard/src/api
-                                                              ├─> ai (penjelasan; templat bila gagal)
-                                                              └─> push ─> mobile/core/notifications
+           ├─> server Services ─> scheduler (cache) ─> Alerts ─┬─> routes/api.php ─> mobile/core/api ─> features
+BMKG ──────┘                                                   ├─> halaman pemda (Blade, routes/web.php)
+                                                               ├─> Ai (penjelasan; templat bila gagal)
+                                                               └─> Push ─> mobile/core/notifications
 ```
 
-- Kredensial MAGMA hanya ada di `server/`. `mobile/` dan `dashboard/` hanya berbicara dengan server GEOSIGA.
+- Kredensial MAGMA hanya ada di `server/` (env). `mobile/` dan browser pemda hanya berbicara dengan server GEOSIGA; token MAGMA tidak pernah dikirim ke Blade atau JavaScript.
 - Peta dan rute luring hidup sepenuhnya di `mobile/` (`packages/geosiga_map` + `assets/map`), dengan aset dari `tools/map-assets/`.
 
-## 8. Catatan
+## 7. Catatan
 
-- Lingkungan pengembangan (11 Des 2026): Rust 1.100.1 (MSVC), Flutter 3.35.7, Node 24, Java 23.
-- Nama subfolder di `server/src` dan `mobile/lib` boleh berubah saat implementasi; yang dijaga adalah pemisahan sumber data, aturan, dan tampilan.
+- Lingkungan pengembangan (11 Des 2026): PHP 8.5.13, Composer 2.8.9, Flutter 3.35.7, Node 24, Java 23.
+- Nama subfolder di `server/app` dan `mobile/lib` boleh berubah saat implementasi; yang dijaga adalah pemisahan sumber data, aturan, dan tampilan.

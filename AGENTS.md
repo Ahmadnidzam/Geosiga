@@ -6,7 +6,7 @@ GEOSIGA adalah aplikasi pendamping warga pada bencana geologi (pra, saat, pasca)
 Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_API_Hack_2026.pdf`.
 
 ## Status
-- Sprint 0 (11 Des 2026); kerangka `mobile/` dan `dashboard/` sudah ada, `server/` belum. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
+- Sprint 0 (11 Des 2026); kerangka `mobile/` sudah ada, `server/` (Laravel) belum. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
 - Akses API MAGMA sudah diuji berhasil (10 Des 2026). Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
 - Kerahasiaan: informasi dan kredensial dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
 
@@ -25,7 +25,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 **Kredensial dan token (2)**
 - Hanya satu pasang kredensial tim (App ID + Secret Key). Dilarang memakai kredensial tim lain atau lebih dari satu pasang (3.5).
 - Secret Key dan token hanya dibaca dari environment variable di server. Dilarang menulisnya di kode sumber, berkas yang di-commit, riwayat Git, log, pesan error, keluaran AI, atau kode klien (2.5).
-- Login dan semua permintaan ke MAGMA hanya dari `server/`. `mobile/` dan `dashboard/` tidak pernah menyimpan token dan hanya memanggil server GEOSIGA (2.6).
+- Login dan semua permintaan ke MAGMA hanya dari `server/`. `mobile/` dan halaman pemda di browser (Blade/JavaScript) tidak pernah menerima atau menyimpan token dan hanya memanggil server GEOSIGA (2.6).
 - Token dipakai ulang untuk setiap permintaan dan disimpan aman di sisi server (2.3).
 - Bila kredensial atau token terbuka ke publik atau hilang: hentikan pekerjaan dan beri tahu pengguna agar segera dilaporkan ke panitia (2.7). Kebocoran kedua dihitung pelanggaran (2.9).
 
@@ -61,7 +61,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Mode simulasi/latihan harus berlabel jelas "SIMULASI".
 
 ## Sudah diputuskan (10 Des 2026) - jangan tanya ulang
-- Stack: server Axum (Rust), mobile Flutter, dasbor pemda React; Android 13 minimum.
+- Stack (diganti 11 Des 2026): server Laravel (PHP) fullstack, dengan halaman role pemerintah memakai Blade; mobile Flutter; Android 13 minimum. Tidak memakai Axum maupun React.
 - Sumber data: MAGMA utama, Data Terbuka BMKG resmi sebagai pelengkap.
 - AI daring: z.ai API. AI luring: Qwen3.5-2B varian Q4_0 dengan llama.cpp.
 - Sasaran aksesibilitas: tuli dan tunanetra.
@@ -69,7 +69,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Pencatatan perubahan: Git sebagai catatan, ditambah plugin pengingat di opencode.
 - Wilayah demo: Kabupaten Magelang (Merapi).
 - Repositori kode (11 Des 2026): https://github.com/Ahmadnidzam/Geosiga (privat), menggantikan repositori publik Agelino/Geosiga. `plan/MAGMA.env` dan kredensial lain tidak boleh masuk ke repositori. Dokumen rahasia lain tidak boleh disimpan di folder proyek ini sama sekali.
-- Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `dashboard/`, `tools/`, `docs/`).
+- Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).
 - Hosting (11 Des 2026): ditunda, dibahas setelah semua pengujian aplikasi lulus. Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
 
 ## Belum diputuskan (tanyakan dulu, jangan asumsikan)

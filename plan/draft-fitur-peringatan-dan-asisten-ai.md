@@ -199,7 +199,7 @@ Ketentuan ringkasan:
 
 ## 11. Belum diputuskan dan perlu diperhatikan
 
-- **Platform diputuskan 10 Desember 2026:** mobile memakai Flutter, server memakai Axum (Rust), dan dasbor pemda memakai React.
+- **Platform diputuskan 10 Desember 2026, diganti 11 Desember 2026:** mobile memakai Flutter; server memakai Laravel (PHP) fullstack dengan halaman pemda Blade.
 - **Kanal notifikasi diputuskan 10 Desember 2026:** push memakai FCM, dengan notifikasi dalam aplikasi sebagai cadangan dan kanal push yang dibuat bisa ditukar. Pemakaiannya dicatat dalam dokumentasi berdasarkan jawaban tertulis panitia.
 - **Spesifikasi minimum perangkat** (memori dan penyimpanan) belum ditetapkan. Hasil uji pada perangkat rujukan menunjukkan pemakaian memori puncak sekitar 2,5 GB.
 - **Isi panduan pemda/BPBD** harus disiapkan sebelum fitur ini dapat diuji.

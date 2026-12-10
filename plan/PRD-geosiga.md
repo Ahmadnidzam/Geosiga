@@ -21,7 +21,7 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 
 ### Yang dibangun untuk lomba
 
-**Server (Axum, Rust)**
+**Server (Laravel, PHP)**
 
 - Mengambil data MAGMA (status gunung api, laporan aktivitas, kajian gempa, tanggapan gerakan tanah, laporan khusus, zona bahaya per titik) dan data BMKG (gempa terkini, gempa yang dirasakan, peringatan dini cuaca) sesuai jadwal, dengan cache.
 - Mendeteksi perubahan (misalnya level naik, gempa baru, peringatan baru) dan menentukan tingkat peringatan serta pengguna yang terdampak memakai aturan tetap.
@@ -37,7 +37,7 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 - Aksesibilitas: pembacaan suara, teks besar, layar berkedip, dan getar.
 - Mode latihan berlabel jelas "SIMULASI".
 
-**Dasbor pemda (React)**
+**Halaman pemda (Laravel Blade, bagian dari server)**
 
 - Login, pengelolaan panduan dan titik kumpul, serta peta ringkasan status.
 
@@ -72,7 +72,7 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 - **Aturan lomba:** tidak menafsirkan ulang status gunung api; atribusi dan keterangan bukan kanal resmi di setiap tampilan; panggilan MAGMA hanya lewat backend dengan login maksimal 1 per jam dan polling minimal 3 detik; komponen runtime open source; HTTPS untuk demo daring.
 - **Ketentuan penyedia:** atribusi BMKG wajib dan maksimal 60 permintaan per menit per IP; z.ai tidak boleh dipakai untuk pengambilan keputusan dan pemakaiannya wajib diungkapkan.
 - **Kerahasiaan:** kredensial dan informasi dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
-- **Stack:** server Axum (Rust), mobile Flutter, dasbor React. Model luring Qwen3.5-2B varian Q4_0 dengan llama.cpp (diputuskan 10 Desember 2026).
+- **Stack:** server Laravel (PHP) fullstack dengan Blade untuk halaman pemda, mobile Flutter (diganti 11 Desember 2026 dari Axum + React). Model luring Qwen3.5-2B varian Q4_0 dengan llama.cpp (diputuskan 10 Desember 2026).
 - **Perangkat rujukan pengujian:** Redmi Note 10 5G (Android 13, RAM 7,5 GB).
 - **Tenggat:** pengembangan berakhir 13 Desember 2026 dan hasil dikumpulkan sebelum 14 Desember 2026.
 
@@ -109,6 +109,6 @@ Catatan hosting: aturan lomba mewajibkan HTTPS untuk aplikasi yang didemokan sec
 
 ## Files touched
 
-Belum ada. Struktur yang direncanakan: `server/` (Axum), `mobile/` (Flutter), `dashboard/` (React), `docs/` (dokumentasi lomba), dan `plan/` (perencanaan).
+Belum ada. Struktur yang direncanakan: `server/` (Laravel, termasuk halaman pemda), `mobile/` (Flutter), `docs/` (dokumentasi lomba), dan `plan/` (perencanaan).
 
 Berkas berikut tidak boleh masuk ke repositori: `plan/MAGMA.env` dan berkas kredensial lain.

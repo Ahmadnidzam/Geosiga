@@ -9,7 +9,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 10 Des 2026 | Kartu gempa | Satu peristiwa satu kartu; fakta dari BMKG, kajian MAGMA ditempelkan |
 | 10 Des 2026 | Pembagian tugas AI | Tingkat peringatan dan langkah ditentukan aturan tetap di server; AI hanya menulis penjelasan |
 | 10 Des 2026 | Panduan | Langkah dari panduan pemda/BPBD; rekomendasi resmi MAGMA ditambahkan setelah terbit |
-| 10 Des 2026 | Stack | Server Axum (Rust), mobile Flutter, dasbor React; Android 13 minimum |
+| 10 Des 2026 | Stack | ~~Server Axum (Rust), mobile Flutter, dasbor React~~; diganti 11 Des |
 | 10 Des 2026 | AI daring | z.ai API, mengikuti ketentuan penyedianya |
 | 10 Des 2026 | AI luring | Qwen3.5-2B Q4_0 dengan llama.cpp; panduan berbasis aturan sebagai pengganti |
 | 10 Des 2026 | Aksesibilitas | Sasaran tuli dan tunanetra |
@@ -20,7 +20,8 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 10 Des 2026 | Pengujian | Baterai/panas jangka panjang dan ponsel RAM kecil tidak diuji |
 | 11 Des 2026 | Repositori | https://github.com/Ahmadnidzam/Geosiga (privat) |
 | 11 Des 2026 | Struktur folder | Disetujui sesuai `plan/struktur-folder.md` |
-| 11 Des 2026 | Kerangka dasbor | React + TypeScript dengan Vite (dipilih saat kerangka dibuat) |
+| 11 Des 2026 | ~~Kerangka dasbor~~ | ~~React + TypeScript dengan Vite~~; dibatalkan, digantikan baris Stack 11 Des |
+| 11 Des 2026 | Stack | Server Laravel (PHP) fullstack; halaman role pemerintah memakai Blade (tanpa React); mobile Flutter; Android 13 minimum |
 | 11 Des 2026 | Hosting | Ditunda; dibahas setelah semua pengujian aplikasi lulus. Hotspot + laptop tidak lagi menjadi hosting penilaian |
 
 ## Belum diputuskan
