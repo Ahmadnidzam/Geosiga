@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Menyelaraskan butir backlog dengan stack Laravel + Blade dan MySQL: BE-01 (MySQL), BE-06 (API hanya untuk mobile), BE-08 (sisi server role pemda) dan AD-01 (tampilan Blade) dipisah tanpa tumpang tindih. Menandai `plan/usulan-agent-pm.md` sebagai dokumen lama. Berkas: `plan/PM/BACKLOG.md`, `plan/usulan-agent-pm.md`. Butir: BE-01, BE-06, BE-08, AD-01.
+
 - Basis data server diputuskan MySQL (lokal memakai XAMPP MariaDB 10.11). Berkas: `AGENTS.md`, `plan/PM/KEPUTUSAN.md`, `plan/PRD-geosiga.md`, `plan/struktur-folder.md`, `plan/konsep-geosiga.md`. Butir: BE-01, BE-04.
 
 - Stack server diganti dari Axum (Rust) ke Laravel (PHP) fullstack dengan Blade untuk role pemerintah; React tidak dipakai. Kerangka `dashboard/` dihapus. Dokumen rencana, struktur folder, backlog, dan keputusan diperbarui. Berkas: `AGENTS.md`, `plan/*`, `dashboard/` (dihapus). Butir: BE-01, AD-01.

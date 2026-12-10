@@ -1,5 +1,7 @@
 # Usulan: Agent PM, Sprint, Backlog, dan Pencatatan Perubahan
 
+> Catatan 11 Des 2026: dokumen ini usulan awal dan tidak diperbarui lagi. Backlog dan sprint terkini ada di `plan/PM/`; stack terkini (Laravel + Blade, MySQL) ada di `plan/PM/KEPUTUSAN.md`.
+>
 > Status: **disetujui 10 Desember 2026**. Penyiapan agent PM, repositori Git, dan plugin pengingat dilakukan pada sesi berikutnya. Repositori kode: https://github.com/Agelino/Geosiga (publik, masih kosong).
 
 ## Tujuan
