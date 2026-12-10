@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Setup kunci: Firebase dibuat (`google-services.json` di `mobile/android/app/`, paket `id.geosiga.geosiga`); kunci service account dipindah ke luar repo dan pola `*firebase-adminsdk*.json` ditambahkan ke `.gitignore`; kunci z.ai dan kredensial MAGMA diisi di `server/.env` (tidak di-commit). Status MB-04, U-05, BE-02 dan daftar Menunggu diperbarui; catatan lanjutan di SPRINT. Butir: MB-04, U-05, BE-02.
+
 - BE-01 selesai: kerangka Laravel 13 di `server/` dengan MySQL (XAMPP, basis data `geosiga`), `config/magma.php` (alamat dasar, kredensial dari env, batas resmi), entri z.ai dan FCM di `config/services.php`, `.env.example` tanpa nilai rahasia, `GET /api/health`, tanpa rute pendaftaran publik. Uji: 5 lulus (SQLite in-memory); `composer audit` bersih. Berkas pedoman AI bawaan Laravel di `server/` dihapus; aturan proyek tetap di `AGENTS.md` akar. Butir: BE-01.
 
 - Membaca data API MAGMA (12 endpoint contoh). Mencatat keputusan alur arahan AI, rute evakuasi, paket otomatis, dan alamat API. Butir baru BE-11 (templat arahan) dan MB-11 (pustaka peta); BE-07 diperjelas. Berkas: `plan/PM/*`, `plan/draft-fitur-peringatan-dan-asisten-ai.md`, `AGENTS.md`. Butir: BE-07, BE-11, MB-11.

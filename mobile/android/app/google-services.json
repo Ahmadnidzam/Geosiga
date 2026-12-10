@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "831009418301",
+    "project_id": "geosiga-2d542",
+    "storage_bucket": "geosiga-2d542.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:831009418301:android:29984089965a969fbd8e54",
+        "android_client_info": {
+          "package_name": "id.geosiga.geosiga"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9-j6RcPiPxmGp5jzJxzAHBoxtfx9RLjY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

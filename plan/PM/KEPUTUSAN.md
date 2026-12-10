@@ -44,6 +44,6 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 |---|---|---|
 | Izin mengirim isi MAGMA ke layanan AI | Panitia | U-05, ringkasan siaran resmi |
 | Nama layer peta KRB | Panitia | Zona bahaya di peta |
-| Kunci API z.ai | Tim | U-05 |
-| Proyek Firebase (satu akun Google) | Tim | MB-04 |
-| Isi panduan pemda/BPBD Magelang | Tim | MB-03, pengujian asisten |
+| ~~Kunci API z.ai~~ | Tim | Terpenuhi 11 Des: tersimpan di `server/.env` |
+| ~~Proyek Firebase~~ | Tim | Terpenuhi 11 Des: proyek dibuat, `google-services.json` di `mobile/android/app/`, kunci service account di luar repo (path di `FCM_CREDENTIALS`) |
+| ~~Isi panduan pemda/BPBD Magelang~~ | Tim | Diputuskan 11 Des: templat disusun dari contoh arahan publik BPBD/BNPB di internet (BE-11), dengan sumber dicantumkan |

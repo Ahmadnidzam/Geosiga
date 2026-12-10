@@ -16,3 +16,7 @@ credentials*.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Firebase service account keys (must stay outside the repo)
+*firebase-adminsdk*.json
+service-account*.json

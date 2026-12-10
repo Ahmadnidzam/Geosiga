@@ -10,7 +10,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | SETUP-03 | Agent PM, perintah `/sprint` `/backlog` `/changelog` `/status`, dan plugin pengingat di opencode | 0 | Penting | Selesai | 11 Des; diverifikasi di opencode 1.19.6 |
 | SETUP-04 | Rancangan struktur folder repositori (`plan/struktur-folder.md`) | 0 | Wajib | Selesai | Disetujui 11 Des |
 | BE-01 | Kerangka server Laravel (API mobile + halaman pemda Blade), konfigurasi lewat environment variable, `.env.example` | 0 | Wajib | Selesai | PHP 8.5 dan Composer tersedia; basis data MySQL (lokal XAMPP) |
-| BE-02 | Klien MAGMA: login sekali, token disimpan, retry sesuai `Retry-After` | 0 | Wajib | Belum | Login ≤ 1×/jam |
+| BE-02 | Klien MAGMA: login sekali, token disimpan, retry sesuai `Retry-After` | 0 | Wajib | Belum | Login ≤ 1×/jam; kredensial sudah di `server/.env`; data tiruan dari contoh respons 11 Des; kredensial berakhir 13 Des 07.00 WIB |
 | BE-03 | Klien BMKG: gempa terkini, gempa dirasakan, peringatan dini cuaca | 1 | Wajib | Belum | Maks. 60 permintaan/menit/IP |
 | BE-04 | Penjadwal pengambilan data dan cache | 1 | Wajib | Belum | Polling ≥ 3 detik |
 | BE-05 | Deteksi perubahan dan aturan tingkat peringatan | 1 | Wajib | Belum | |
@@ -23,7 +23,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | MB-01 | Kerangka aplikasi Flutter (Android 13) | 0 | Wajib | Selesai | 11 Des; minSdk 33, pustaka `geosiga_map` terhubung; analyze dan test lulus |
 | MB-02 | Beranda status beserta sumber, waktu, dan keterangan bukan kanal resmi | 1 | Wajib | Belum | |
 | MB-03 | Popup tindakan berisi langkah, peta, dan rute | 2 | Wajib | Belum | |
-| MB-04 | Notifikasi bertingkat: FCM, cadangan notifikasi dalam aplikasi, kanal push yang bisa ditukar | 2 | Wajib | Belum | Proyek Firebase belum ada |
+| MB-04 | Notifikasi bertingkat: FCM, cadangan notifikasi dalam aplikasi, kanal push yang bisa ditukar | 2 | Wajib | Belum | Firebase siap (11 Des); kunci service account di luar repo |
 | MB-05 | Penyimpanan paket kejadian di perangkat | 2 | Wajib | Belum | |
 | MB-06 | Model luring Qwen3.5-2B Q4_0 lewat llama.cpp, serta panduan berbasis aturan untuk ponsel bermemori kecil | 2 | Wajib | Belum | |
 | MB-07 | Aksesibilitas: suara, teks besar, layar berkedip, getar | 3 | Wajib | Belum | |
@@ -40,6 +40,6 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | U-02 | Uji: peta dasar, penimpaan lapisan, dan rute saat luring | 0 | Wajib | Terblokir | Menunggu keputusan mesin routing; rincian `plan/rancangan-peta-dan-rute.md` |
 | U-03 | Uji: notifikasi lokal bertingkat, getar, dan layar penuh | 0 | Wajib | Belum | |
 | U-04 | Uji: pembacaan suara berbahasa Indonesia | 0 | Wajib | Belum | |
-| U-05 | Uji: AI daring (z.ai API) | 1 | Wajib | Terblokir | Menunggu kunci API z.ai; isi MAGMA asli menunggu izin panitia |
+| U-05 | Uji: AI daring (z.ai API) | 1 | Wajib | Belum | Kunci z.ai di `server/.env` (11 Des); isi MAGMA asli menunggu izin panitia |
 
 Tidak diuji (keputusan 10 Des 2026): pemakaian baterai dan panas selama pemakaian lama, serta ponsel dengan RAM lebih kecil.
