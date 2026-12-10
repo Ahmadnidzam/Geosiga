@@ -6,7 +6,7 @@ GEOSIGA adalah aplikasi pendamping warga pada bencana geologi (pra, saat, pasca)
 Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_API_Hack_2026.pdf`.
 
 ## Status
-- Sprint 0 (11 Des 2026); belum ada kode aplikasi. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
+- Sprint 0 (11 Des 2026); kerangka `mobile/` dan `dashboard/` sudah ada, `server/` belum. Perencanaan ada di `plan/`; status kerja di `plan/PM/`.
 - Akses API MAGMA sudah diuji berhasil (10 Des 2026). Kredensial ada di `plan/MAGMA.env`; jangan tampilkan nilainya dan jangan masukkan ke repositori.
 - Kerahasiaan: informasi dan kredensial dari PVMBG tidak boleh dibagikan ke pihak lain tanpa persetujuan tertulis.
 
@@ -39,13 +39,13 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Pencatatan perubahan: Git sebagai catatan, ditambah plugin pengingat di opencode.
 - Wilayah demo: Kabupaten Magelang (Merapi).
 - Repositori kode (11 Des 2026): https://github.com/Ahmadnidzam/Geosiga (privat), menggantikan repositori publik Agelino/Geosiga. `plan/MAGMA.env` dan kredensial lain tidak boleh masuk ke repositori. Dokumen rahasia lain tidak boleh disimpan di folder proyek ini sama sekali.
+- Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `dashboard/`, `tools/`, `docs/`).
 - Hosting (11 Des 2026): ditunda, dibahas setelah semua pengujian aplikasi lulus. Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
 
 ## Belum diputuskan (tanyakan dulu, jangan asumsikan)
 - Mesin routing offline (usulan: GraphHopper).
 - Basis data server (usulan: SQLite).
 - Arti/kepanjangan nama GEOSIGA.
-- Struktur folder repositori (usulan: `plan/struktur-folder.md`).
 
 ## Manajemen kerja (wajib setiap sesi)
 Daftar pekerjaan, jadwal, dan keputusan ada di `plan/PM/`; itu sumber kebenaran, bukan daftar di berkas ini.

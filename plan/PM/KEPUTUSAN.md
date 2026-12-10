@@ -19,6 +19,8 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 10 Des 2026 | Peta dan rute | Peta dasar Magelang di aplikasi; rute dan penanda lewat pustaka `geosiga_map` |
 | 10 Des 2026 | Pengujian | Baterai/panas jangka panjang dan ponsel RAM kecil tidak diuji |
 | 11 Des 2026 | Repositori | https://github.com/Ahmadnidzam/Geosiga (privat) |
+| 11 Des 2026 | Struktur folder | Disetujui sesuai `plan/struktur-folder.md` |
+| 11 Des 2026 | Kerangka dasbor | React + TypeScript dengan Vite (dipilih saat kerangka dibuat) |
 | 11 Des 2026 | Hosting | Ditunda; dibahas setelah semua pengujian aplikasi lulus. Hotspot + laptop tidak lagi menjadi hosting penilaian |
 
 ## Belum diputuskan
@@ -30,7 +32,6 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | Hosting | — | OPS-01 |
 | Arti nama GEOSIGA | — | DOC-01 |
 | Jadwal sprint yang disesuaikan | Lihat `SPRINT.md` | — |
-| Struktur folder repositori | Lihat `plan/struktur-folder.md` | BE-01, MB-01, AD-01 |
 
 ## Menunggu pihak lain
 

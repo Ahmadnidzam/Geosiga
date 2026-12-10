@@ -8,8 +8,8 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | SETUP-01 | Repositori Git privat dan `.gitignore` untuk kredensial | 0 | Wajib | Selesai | 11 Des |
 | SETUP-02 | `plan/PM/` dan aturan manajemen kerja di `AGENTS.md` | 0 | Wajib | Selesai | 11 Des |
 | SETUP-03 | Agent PM, perintah `/sprint` `/backlog` `/changelog` `/status`, dan plugin pengingat di opencode | 0 | Penting | Selesai | 11 Des; diverifikasi di opencode 1.19.6 |
-| SETUP-04 | Rancangan struktur folder repositori (`plan/struktur-folder.md`) | 0 | Wajib | Berjalan | Usulan; menunggu persetujuan tim |
-| BE-01 | Kerangka server Axum, konfigurasi lewat environment variable, `.env.example` | 0 | Wajib | Belum | Rust belum terpasang di laptop ini |
+| SETUP-04 | Rancangan struktur folder repositori (`plan/struktur-folder.md`) | 0 | Wajib | Selesai | Disetujui 11 Des |
+| BE-01 | Kerangka server Axum, konfigurasi lewat environment variable, `.env.example` | 0 | Wajib | Belum | Rust 1.100.1 (MSVC) terpasang 11 Des |
 | BE-02 | Klien MAGMA: login sekali, token disimpan, retry sesuai `Retry-After` | 0 | Wajib | Belum | Login ≤ 1×/jam |
 | BE-03 | Klien BMKG: gempa terkini, gempa dirasakan, peringatan dini cuaca | 1 | Wajib | Belum | Maks. 60 permintaan/menit/IP |
 | BE-04 | Penjadwal pengambilan data dan cache | 1 | Wajib | Belum | Polling ≥ 3 detik |
@@ -17,7 +17,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | BE-06 | API untuk aplikasi mobile dan dasbor | 1 | Wajib | Belum | |
 | BE-07 | Penghubung AI daring untuk penjelasan dan ringkasan siaran resmi | 2 | Wajib | Belum | Ringkasan siaran menunggu izin panitia |
 | BE-08 | Login dasbor pemda serta pengelolaan panduan dan titik kumpul | 3 | Wajib | Belum | Unggah wajib login dan validasi |
-| MB-01 | Kerangka aplikasi Flutter (Android 13) | 0 | Wajib | Belum | |
+| MB-01 | Kerangka aplikasi Flutter (Android 13) | 0 | Wajib | Selesai | 11 Des; minSdk 33, pustaka `geosiga_map` terhubung; analyze dan test lulus |
 | MB-02 | Beranda status beserta sumber, waktu, dan keterangan bukan kanal resmi | 1 | Wajib | Belum | |
 | MB-03 | Popup tindakan berisi langkah, peta, dan rute | 2 | Wajib | Belum | |
 | MB-04 | Notifikasi bertingkat: FCM, cadangan notifikasi dalam aplikasi, kanal push yang bisa ditukar | 2 | Wajib | Belum | Proyek Firebase belum ada |
@@ -25,7 +25,7 @@ Setiap commit menyebut ID butir yang dikerjakan. Butir bertanda usulan harus dis
 | MB-06 | Model luring Qwen3.5-2B Q4_0 lewat llama.cpp, serta panduan berbasis aturan untuk ponsel bermemori kecil | 2 | Wajib | Belum | |
 | MB-07 | Aksesibilitas: suara, teks besar, layar berkedip, getar | 3 | Wajib | Belum | |
 | MB-08 | Mode latihan berlabel "SIMULASI" | 3 | Penting | Belum | |
-| AD-01 | Dasbor React: login, panduan, titik kumpul, peta ringkasan | 3 | Wajib | Belum | |
+| AD-01 | Dasbor React: login, panduan, titik kumpul, peta ringkasan | 3 | Wajib | Berjalan | Kerangka React + TypeScript + Vite selesai 11 Des; lint, build, npm audit bersih |
 | OPS-01 | Hosting yang dapat diakses panitia, dengan HTTPS | 3 | Wajib | Terblokir | Dibahas setelah semua pengujian lulus (keputusan 11 Des) |
 | DOC-01 | Dokumentasi lomba, daftar komponen dan lisensi, hasil audit dependensi, pengungkapan AI, alternatif open source untuk layanan proprietary | 3 | Wajib | Belum | |
 | DOC-02 | Video demo | 3 | Wajib | Belum | |

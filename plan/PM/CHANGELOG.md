@@ -4,6 +4,10 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Struktur folder disetujui. Membuat kerangka aplikasi Flutter (`id.geosiga.geosiga`, minSdk 33) dengan pustaka lokal `packages/geosiga_map`; `flutter analyze` dan `flutter test` lulus. Berkas: `mobile/`. Butir: SETUP-04, MB-01.
+- Membuat kerangka dasbor React + TypeScript (Vite); lint, build, dan `npm audit` (0 kerentanan) lulus. Berkas: `dashboard/`. Butir: AD-01.
+- Memasang Rust 1.100.1 (MSVC) lewat rustup; build Axum uji coba berhasil. Butir: BE-01 (prasyarat).
+
 - Membuat agent `pm` (primary), perintah `/status` `/sprint` `/backlog` `/changelog`, dan plugin pengingat CHANGELOG untuk opencode 1.19.6; agent, perintah, dan plugin terverifikasi termuat, logika plugin diuji 4 skenario. Berkas: `.opencode/agents/pm.md`, `.opencode/commands/*.md`, `.opencode/plugins/pengingat-pm.ts`. Butir: SETUP-03.
 - Menyusun usulan struktur folder repositori dan alur data antarfolder. Berkas: `plan/struktur-folder.md`. Butir: SETUP-04.
 

@@ -1,6 +1,6 @@
 # Rancangan Struktur Folder Repositori
 
-> Status: **usulan**, 11 Des 2026. Perlu disetujui tim sebelum kerangka proyek (BE-01, MB-01, AD-01) dibuat.
+> Status: **disetujui 11 Des 2026**. Kerangka `mobile/` dan `dashboard/` dibuat sesuai rancangan ini.
 > Rujukan: `plan/PRD-geosiga.md` (bagian Files touched), `plan/rancangan-peta-dan-rute.md`.
 
 ## 1. Tingkat atas
@@ -123,5 +123,5 @@ BMKG ──────┘                                                  │ 
 
 ## 8. Catatan
 
-- Rust belum terpasang di laptop ini (dicek 11 Des 2026); BE-01 butuh `rustup` lebih dulu. Flutter 3.35.7, Node 24, dan Java 23 sudah ada.
+- Lingkungan pengembangan (11 Des 2026): Rust 1.100.1 (MSVC), Flutter 3.35.7, Node 24, Java 23.
 - Nama subfolder di `server/src` dan `mobile/lib` boleh berubah saat implementasi; yang dijaga adalah pemisahan sumber data, aturan, dan tampilan.
