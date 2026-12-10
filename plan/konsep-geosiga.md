@@ -104,6 +104,7 @@ Rincian masing-masing keputusan ada di `plan/draft-fitur-peringatan-dan-asisten-
 14. **Hosting demo:** jaringan lokal lewat hotspot satu ponsel yang menghubungkan ponsel lain dan laptop, dengan server di laptop.
 15. **Repositori kode:** https://github.com/Agelino/Geosiga (publik).
 16. **Stack diganti (11 Des 2026):** server memakai Laravel (PHP) fullstack, dengan halaman role pemerintah memakai Blade; Axum dan React tidak dipakai. Menggantikan butir 6.
-17. **Peta dan rute:** peta dasar Kabupaten Magelang disimpan di aplikasi; rute dan penanda digambar di atasnya melalui pustaka `geosiga_map`. Rincian di `plan/rancangan-peta-dan-rute.md`.
+17. **Basis data (11 Des 2026):** MySQL.
+18. **Peta dan rute:** peta dasar Kabupaten Magelang disimpan di aplikasi; rute dan penanda digambar di atasnya melalui pustaka `geosiga_map`. Rincian di `plan/rancangan-peta-dan-rute.md`.
 
 Masih terbuka pada 10 Des 2026: mesin routing (usulan GraphHopper), basis data server (usulan SQLite), arti nama GEOSIGA, izin mengirim isi MAGMA ke layanan AI, dan nama layer peta KRB.

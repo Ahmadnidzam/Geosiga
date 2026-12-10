@@ -22,6 +22,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 11 Des 2026 | Struktur folder | Disetujui sesuai `plan/struktur-folder.md` |
 | 11 Des 2026 | ~~Kerangka dasbor~~ | ~~React + TypeScript dengan Vite~~; dibatalkan, digantikan baris Stack 11 Des |
 | 11 Des 2026 | Stack | Server Laravel (PHP) fullstack; halaman role pemerintah memakai Blade (tanpa React); mobile Flutter; Android 13 minimum |
+| 11 Des 2026 | Basis data | MySQL (driver `mysql` Laravel; MySQL Community berlisensi GPLv2). Lokal: XAMPP MariaDB 10.11 yang kompatibel MySQL |
 | 11 Des 2026 | Hosting | Ditunda; dibahas setelah semua pengujian aplikasi lulus. Hotspot + laptop tidak lagi menjadi hosting penilaian |
 
 ## Belum diputuskan
@@ -29,7 +30,6 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | Hal | Usulan | Menahan |
 |---|---|---|
 | Mesin routing offline dan mode perjalanan | GraphHopper; jalan kaki sebagai bawaan | U-02 |
-| Basis data server | SQLite | BE-04 |
 | Hosting | — | OPS-01 |
 | Arti nama GEOSIGA | — | DOC-01 |
 | Jadwal sprint yang disesuaikan | Lihat `SPRINT.md` | — |

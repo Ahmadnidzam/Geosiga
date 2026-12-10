@@ -4,6 +4,8 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 11 Des 2026
 
+- Basis data server diputuskan MySQL (lokal memakai XAMPP MariaDB 10.11). Berkas: `AGENTS.md`, `plan/PM/KEPUTUSAN.md`, `plan/PRD-geosiga.md`, `plan/struktur-folder.md`, `plan/konsep-geosiga.md`. Butir: BE-01, BE-04.
+
 - Stack server diganti dari Axum (Rust) ke Laravel (PHP) fullstack dengan Blade untuk role pemerintah; React tidak dipakai. Kerangka `dashboard/` dihapus. Dokumen rencana, struktur folder, backlog, dan keputusan diperbarui. Berkas: `AGENTS.md`, `plan/*`, `dashboard/` (dihapus). Butir: BE-01, AD-01.
 
 - Menambah bagian "Aturan penggunaan API MAGMA" di `AGENTS.md` (kredensial, batas pemakaian, larangan akses, kerentanan, penyajian data; Ketentuan Teknis 2–6 dan 8). Berkas: `AGENTS.md`. Butir: tanpa butir (aturan proyek).

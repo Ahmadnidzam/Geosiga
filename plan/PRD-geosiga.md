@@ -100,7 +100,7 @@ Model luring sudah terbukti berjalan di perangkat rujukan lewat program baris pe
 | Kanal notifikasi saat aplikasi tertutup | FCM, dengan notifikasi dalam aplikasi sebagai cadangan dan kanal push yang bisa ditukar | Diputuskan 10 Desember 2026 |
 | Wilayah demo | Kabupaten Magelang (Merapi) | Diputuskan 10 Desember 2026 |
 | Hosting demo | Panitia mewajibkan deploy yang dapat diakses untuk penilaian (arahan panitia, 10 Des). Rencana hotspot + laptop tidak cukup | Ditunda 11 Desember 2026: dibahas setelah semua pengujian lulus |
-| Basis data server | Usulan: SQLite | Belum diputuskan |
+| Basis data server | MySQL (lokal: XAMPP MariaDB 10.11) | Diputuskan 11 Desember 2026 |
 | Mesin routing offline | Usulan: GraphHopper (lisensi Apache-2.0); integrasi dengan Flutter belum diverifikasi | Belum diputuskan |
 | Izin mengirim isi MAGMA ke layanan AI | Perlu konfirmasi tertulis panitia | Menunggu |
 | Nama layer peta KRB | Perlu dari panitia | Menunggu |

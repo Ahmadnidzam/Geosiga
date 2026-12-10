@@ -41,7 +41,7 @@ server/
 │   │   ├── Api/                endpoint JSON untuk mobile (BE-06)
 │   │   └── Pemda/              halaman pemda: panduan, titik kumpul, peta ringkasan (BE-08, AD-01)
 │   └── Models/
-├── database/migrations/        skema basis data (menunggu keputusan; usulan SQLite)
+├── database/migrations/        skema basis data MySQL
 ├── resources/views/pemda/      tampilan Blade role pemerintah (AD-01)
 ├── routes/
 │   ├── api.php                 rute API mobile
