@@ -171,7 +171,7 @@ void main() {
     expect(sent?['consent_alerts'], isTrue);
     expect(sent?['consent_pemda'], isFalse);
     expect(sent?['policy_version'], DeviceSession.policyVersion);
-    expect(find.text('Minta bantuan'), findsOneWidget);
+    expect(find.byTooltip('Minta bantuan'), findsOneWidget);
     expect((await DeviceSession.load()).token, 't0k');
   });
 

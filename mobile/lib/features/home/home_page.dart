@@ -130,6 +130,13 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('GEOSIGA'),
         actions: [
+          // Help (MB-12): only with consent; the dialog asks to confirm first.
+          if (widget.session.choice == 'granted')
+            IconButton(
+              tooltip: 'Minta bantuan',
+              icon: const Icon(Icons.sos, color: Palette.danger, size: 32),
+              onPressed: _askHelp,
+            ),
           IconButton(
             tooltip: 'Latihan (simulasi)',
             icon: const Icon(Icons.school_outlined),
@@ -159,9 +166,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      bottomNavigationBar: widget.session.choice == 'granted'
-          ? _HelpBar(onPressed: _askHelp)
-          : null,
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: ListView(
@@ -275,7 +279,7 @@ class _HomePageState extends State<HomePage> {
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
             style: FilledButton.styleFrom(backgroundColor: Palette.danger),
-            child: const Text('Kirim'),
+            child: const Text('Ya'),
           ),
         ],
       ),
@@ -319,28 +323,6 @@ class _HomePageState extends State<HomePage> {
             as Map<String, dynamic>?;
     return fmtTime(feed?['fetched_at'] ?? p.savedAt.toIso8601String());
   }
-}
-
-class _HelpBar extends StatelessWidget {
-  const _HelpBar({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: Palette.danger,
-          minimumSize: const Size.fromHeight(56),
-        ),
-        icon: const Icon(Icons.sos),
-        label: const Text('Minta bantuan'),
-      ),
-    ),
-  );
 }
 
 class _Banner extends StatelessWidget {
