@@ -5,16 +5,22 @@ Tidak ada jadwal per tanggal (keputusan 11 Des 2026): sprint dikerjakan beruruta
 
 | Urutan | Tujuan | Syarat selesai | Status |
 |---|---|---|---|
-| Sprint 0 | Kerangka proyek berdiri dan pengujian awal selesai | BE-01, BE-02, MB-01 selesai; U-01, U-03, U-04 lulus atau hasilnya dicatat; U-02 berjalan bila mesin routing sudah diputuskan | Berjalan |
-| Sprint 1 | Data mengalir: MAGMA dan BMKG diambil terjadwal, perubahan terdeteksi, berita resmi terkumpul, dan tersaji ke aplikasi | BE-03 sampai BE-06, BE-10, BE-11, MB-02 selesai | Belum mulai |
-| Sprint 2 | Peringatan bekerja: tingkat peringatan, notifikasi, popup tindakan, paket offline, penjelasan AI, dan berita di aplikasi | BE-07, MB-03 sampai MB-06, MB-10, MB-11 selesai; U-05 dicatat | Belum mulai |
+| Sprint 0 | Kerangka proyek berdiri dan pengujian awal selesai | BE-01, BE-02, MB-01 selesai; U-01, U-03, U-04 lulus atau hasilnya dicatat; U-02 berjalan (GraphHopper) | Berjalan |
+| Sprint 1 | Data mengalir: MAGMA dan BMKG diambil terjadwal, perubahan terdeteksi, berita resmi terkumpul, dan tersaji ke aplikasi | BE-03 sampai BE-06, BE-10, BE-11, MB-02 selesai | Kode selesai; menunggu uji checkpoint dengan data asli |
+| Sprint 2 | Peringatan bekerja: tingkat peringatan, notifikasi, popup tindakan, paket offline, penjelasan AI, dan berita di aplikasi | BE-07, BE-12, BE-13, MB-03 sampai MB-06, MB-10, MB-11, MB-12, DOC-03 selesai; U-05 dicatat | Belum mulai |
 | Sprint 3 | Siap dikumpulkan: aksesibilitas, halaman pemda, edukasi, hosting, dokumentasi, audit, dan video demo | MB-07, MB-09, BE-08, BE-09, AD-01, AD-02, OPS-01, DOC-01, DOC-02 selesai | Belum mulai |
 
 Hosting (OPS-01) dibahas saat Sprint 3 dimulai.
 
-## Lanjut dari sini (akhir sesi 11 Des 2026)
-- Selesai di Sprint 0: SETUP-01..04, MB-01, BE-01 (Laravel 13 + MySQL, `/api/health`, 5 uji lulus).
-- Berikutnya: **BE-02** klien MAGMA. Alamat dasar `https://vsi.esdm.go.id/data`; login sekali lalu token disimpan di cache server; patuhi 60/menit, 5.000/hari, `Retry-After`; uji memakai `Http::fake` dengan data tiruan, bukan API asli. Endpoint `volcano/var` (daftar) sering timeout, pakai `var/{kode}`; `cap/feed` sempat 500.
-- Sesudah itu: U-01, U-03, U-04 (perlu HP), lalu Sprint 1.
-- Siap dipakai: kredensial MAGMA, kunci z.ai, dan Firebase sudah terisi di `server/.env` (jangan ditampilkan). XAMPP MySQL harus dinyalakan dulu; basis data `geosiga` sudah dimigrasi.
-- Masih terbuka: mesin routing (usulan GraphHopper), izin panitia untuk AI, nama layer KRB (`map-layer/layers` kosong; `my-location` cukup untuk zona per titik).
+## Lanjut dari sini (11 Des 2026, checkpoint Sprint 1)
+- Selesai: Sprint 0 kecuali U-01 dan U-02; kode Sprint 1 (BE-03..BE-06, BE-10, BE-11, MB-02). Mesin routing: GraphHopper.
+- Uji manual dilakukan sekali setelah semua kode (server, web pemda, mobile) selesai (keputusan pengguna 11 Des). Data BMKG asli sudah berhasil diambil.
+- **Uji checkpoint dengan data asli (saat uji akhir):**
+  1. `php artisan geosiga:fetch magma.volcano-status` → 1 login + 1 permintaan; cek `GET /api/status` menampilkan status Merapi persis seperti MAGMA.
+  2. Jalankan tugas lain sekali: `magma.eruption`, `magma.ground-movement`, `magma.press-release`, `magma.earthquake-review`, `magma.volcano-report`, `bmkg.earthquake`, `bmkg.weather` (6 permintaan MAGMA, token dipakai ulang).
+  3. `php artisan serve --host=0.0.0.0 --port=8000`, lalu di HP `flutter run --dart-define=GEOSIGA_API=http://<IP-laptop>:8000`; cek beranda, lalu matikan server dan cek banner "Data tidak terkini".
+  4. Opsional: `php artisan schedule:work` beberapa menit; pastikan tidak ada peringatan ganda dan `stale` tetap false.
+- Sesudah checkpoint: U-01 (model luring di HP; lokasi berkas model perlu ditanyakan), U-02 (GraphHopper di Flutter), Sprint 2.
+- Catatan: uji otomatis memakai `Http::fake`; `Http::preventStrayRequests()` aktif di `tests/TestCase.php`. Dokumentasi endpoint resmi: Postman dari panitia. Daftar `volcano/var` sering timeout, pakai `var/{kode}`; `cap/feed` sempat 500.
+- Siap dipakai: kredensial MAGMA, kunci z.ai, dan Firebase di `server/.env` (jangan ditampilkan). XAMPP MySQL harus menyala; basis data `geosiga` sudah dimigrasi dan templat arahan sudah di-seed.
+- Masih terbuka: mode perjalanan rute (usulan jalan kaki), izin panitia untuk AI, nama layer KRB, persetujuan tim atas templat CONTOH. Pengguna terdampak ditentukan dari lokasi yang disetujui warga (BE-12).

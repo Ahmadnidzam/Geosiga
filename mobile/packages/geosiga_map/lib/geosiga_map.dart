@@ -1,6 +1,11 @@
-/// GEOSIGA map library.
-///
-/// Draws four layers over an offline base map of Kabupaten Magelang:
-/// base map, zones, points, and route. See `plan/rancangan-peta-dan-rute.md`.
-/// Implementation follows test U-02 once the routing engine is decided.
+/// GEOSIGA map library: offline vector base map of Kabupaten Magelang with
+/// zone, point, and route layers, plus on-device A* routing (walk, motorbike).
+/// See plan/rancangan-peta-dan-rute.md and plan/PM/KEPUTUSAN.md (11 Des 2026).
 library;
+
+export 'package:latlong2/latlong.dart' show Distance, LatLng, LengthUnit;
+
+export 'src/base_map.dart';
+export 'src/geosiga_map_view.dart';
+export 'src/road_graph.dart';
+export 'src/straight_line.dart';

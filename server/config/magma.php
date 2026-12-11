@@ -8,6 +8,9 @@ return [
     'secret_key' => env('MAGMA_SECRET_KEY'),
     'timeout' => (int) env('MAGMA_TIMEOUT', 30),
 
+    // Volcanoes whose activity reports (VAR) are collected as news. Demo area: Magelang (Merapi).
+    'report_volcanoes' => array_filter(explode(',', env('MAGMA_REPORT_VOLCANOES', 'MER'))),
+
     // Official limits: 1 successful login per hour, 60 requests/minute,
     // 5000 requests/day; polling no faster than once per 3 s per endpoint.
     'limits' => [

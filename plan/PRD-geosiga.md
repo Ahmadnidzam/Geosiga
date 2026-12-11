@@ -51,7 +51,7 @@ Warga bingung harus berbuat apa saat bencana geologi mengancam. Status resmi sud
 
 - Pengelolaan atau penampungan dana donasi.
 - Prakiraan cuaca, CCTV, seismogram, dan rincian pemberitahuan abu vulkanik.
-- Akun untuk warga dan versi iOS.
+- Akun untuk warga dan versi iOS. (Persetujuan privasi warga diminta saat aplikasi pertama dibuka, tanpa akun; lihat KEPUTUSAN 11 Des 2026.)
 - Fitur papan kebutuhan posko setelah bencana (usulan di konsep; belum disetujui).
 
 ## Acceptance criteria
@@ -90,7 +90,7 @@ Model luring sudah terbukti berjalan di perangkat rujukan lewat program baris pe
 | U-4 | Pembacaan suara berbahasa Indonesia | Teks panduan dibacakan dengan suara Indonesia |
 | U-5 | AI daring (z.ai API): koneksi, ketepatan isi terhadap sumber, bahasa, waktu respons, dan kegagalan | Hasil AI tidak mengubah angka atau status dari sumber; saat API gagal, aplikasi memakai teks templat |
 
-- **U-2 menunggu satu keputusan:** mesin routing (usulan GraphHopper). Wilayah demo sudah ditetapkan, yaitu Kabupaten Magelang.
+- **Mesin routing diputuskan (11 Des 2026):** GraphHopper. Wilayah demo sudah ditetapkan, yaitu Kabupaten Magelang.
 - **U-5 menunggu dua syarat:** kunci API z.ai dari tim, dan konfirmasi tertulis panitia untuk mengirim isi MAGMA ke layanan AI. Pengujian koneksi, waktu respons, dan kegagalan bisa memakai teks contoh buatan tim.
 - **U-3 menguji notifikasi lokal saja.** Notifikasi push lewat FCM diuji terpisah setelah proyek Firebase disiapkan oleh tim.
 - **Tidak diuji** (keputusan 10 Desember 2026): pemakaian baterai dan panas selama pemakaian lama, serta ponsel dengan RAM lebih kecil. Risiko ponsel bermemori kecil ditangani dengan panduan berbasis aturan tanpa model.
@@ -103,7 +103,7 @@ Model luring sudah terbukti berjalan di perangkat rujukan lewat program baris pe
 | Wilayah demo | Kabupaten Magelang (Merapi) | Diputuskan 10 Desember 2026 |
 | Hosting demo | Panitia mewajibkan deploy yang dapat diakses untuk penilaian (arahan panitia, 10 Des). Rencana hotspot + laptop tidak cukup | Ditunda 11 Desember 2026: dibahas setelah semua pengujian lulus |
 | Basis data server | MySQL (lokal: XAMPP MariaDB 10.11) | Diputuskan 11 Desember 2026 |
-| Mesin routing offline | Usulan: GraphHopper (lisensi Apache-2.0); integrasi dengan Flutter belum diverifikasi | Belum diputuskan |
+| Mesin routing offline | GraphHopper (lisensi Apache-2.0); integrasi dengan Flutter diverifikasi lewat U-02 | Diputuskan 11 Des 2026 |
 | Izin mengirim isi MAGMA ke layanan AI | Perlu konfirmasi tertulis panitia | Menunggu |
 | Nama layer peta KRB | Perlu dari panitia | Menunggu |
 

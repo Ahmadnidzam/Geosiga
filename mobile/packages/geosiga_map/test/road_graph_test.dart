@@ -1,0 +1,81 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geosiga_map/geosiga_map.dart';
+
+/// Builds a GSG1 file: nodes as (lat, lng) degrees, edges (a, b, metres, flags).
+ByteData graph(List<(double, double)> nodes, List<(int, int, int, int)> edges) {
+  final b = BytesBuilder()..add('GSG1'.codeUnits);
+  final head = ByteData(8)
+    ..setUint32(0, nodes.length, Endian.little)
+    ..setUint32(4, edges.length, Endian.little);
+  b.add(head.buffer.asUint8List());
+  for (final (lat, lng) in nodes) {
+    b.add(
+      (ByteData(8)
+            ..setInt32(0, (lat * 1e5).round(), Endian.little)
+            ..setInt32(4, (lng * 1e5).round(), Endian.little))
+          .buffer
+          .asUint8List(),
+    );
+  }
+  for (final (a, c, d, f) in edges) {
+    b.add(
+      (ByteData(12)
+            ..setInt32(0, a, Endian.little)
+            ..setInt32(4, c, Endian.little)
+            ..setUint16(8, d, Endian.little)
+            ..setUint8(10, f))
+          .buffer
+          .asUint8List(),
+    );
+  }
+  return ByteData.sublistView(b.toBytes());
+}
+
+void main() {
+  // 0 -- 1 -- 3   short way via 1 (footpath: walk only)
+  //  \       /
+  //   -- 2 --     long way via 2 (road: walk + motor, 2->3 one-way)
+  final g = RoadGraph.parse(
+    graph(
+      [(0, 0), (0, 0.01), (-0.01, 0.01), (0, 0.02)],
+      [(0, 1, 1100, 1), (1, 3, 1100, 1), (0, 2, 1600, 7), (2, 3, 1600, 3)],
+    ),
+  );
+  const from = LatLng(0, 0), to = LatLng(0, 0.02);
+
+  test('walking takes the short footpath', () {
+    final r = g.route(from, to)!;
+    expect(r.metres, 2200);
+    expect(r.points[1], const LatLng(0, 0.01));
+  });
+
+  test('motorbike avoids footpaths and respects one-way', () {
+    expect(g.route(from, to, mode: TravelMode.motor)!.metres, 3200);
+    expect(
+      g.route(to, from, mode: TravelMode.motor),
+      isNull,
+    ); // 3->2 is against the one-way
+  });
+
+  test('avoid zone forces the detour', () {
+    final zone = [
+      const LatLng(0.005, 0.005),
+      const LatLng(0.005, 0.015),
+      const LatLng(-0.005, 0.015),
+      const LatLng(-0.005, 0.005),
+    ];
+    expect(g.route(from, to, avoid: [zone])!.metres, 3200);
+  });
+
+  test('straight-line hint names direction and distance', () {
+    final s = StraightLine(from, to);
+    expect(s.direction, 'timur');
+    expect(s.describe(), contains('bukan rute'));
+  });
+
+  test('rejects foreign files', () {
+    expect(() => RoadGraph.parse(ByteData(16)), throwsFormatException);
+  });
+}

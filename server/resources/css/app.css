@@ -1,9 +1,146 @@
+/* Self-hosted open-source fonts (OFL): no third-party font CDN at runtime. */
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/*
+ * "Lembar lapangan": warm survey paper, basalt ink, one ink-blue accent.
+ * Level colors (I-IV) are reserved for official status badges and always carry text.
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Fraunces Variable', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --color-paper: #f4efe4;
+    --color-sheet: #fbf8f1;
+    --color-rule: #d8cfbd;
+    --color-ink: #1f1d1a;
+    --color-ink-soft: #57524a;
+    --color-basalt: #2a2724;
+    --color-accent: #234a7a;
+    --color-accent-strong: #173459;
+    --color-accent-wash: #e3e9f1;
+    --color-danger: #9b2c1f;
+    --color-danger-wash: #f7e4df;
+
+    --color-level-1: #2f6b3a;
+    --color-level-2: #f2c230;
+    --color-level-3: #d9661c;
+    --color-level-4: #b3201b;
+}
+
+@layer base {
+    html {
+        font-size: 17px;
+    }
+    body {
+        @apply bg-paper text-ink font-sans antialiased;
+        line-height: 1.6;
+    }
+    h1, h2, h3 {
+        @apply font-display text-basalt;
+        font-variation-settings: 'opsz' 72, 'SOFT' 30;
+        letter-spacing: -0.01em;
+    }
+    :focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* Contour lines: the region read as a survey sheet. */
+    .contours {
+        background-color: var(--color-basalt);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Cg fill='none' stroke='%23f4efe4' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M-20 130c40-30 70-34 110-22s70 14 110-12 80-30 140-8'/%3E%3Cpath d='M-20 110c40-28 76-32 112-20s66 10 104-14 86-26 144-6'/%3E%3Cpath d='M-20 88c44-26 80-28 114-16s62 6 98-16 90-22 148-4'/%3E%3Cpath d='M-20 64c48-22 84-24 116-12s58 2 92-18 94-18 152-2'/%3E%3Cpath d='M-20 40c52-18 88-20 118-8s54-2 86-20 98-14 156 0'/%3E%3Cpath d='M-20 16c56-14 92-16 120-4s50-6 80-22 102-10 160 2'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .sheet {
+        @apply bg-sheet border border-rule rounded-sm;
+        box-shadow: 0 1px 0 var(--color-rule), 0 12px 24px -18px rgb(42 39 36 / 0.35);
+    }
+    .eyebrow {
+        @apply font-mono text-xs uppercase tracking-[0.14em] text-ink-soft;
+    }
+    .btn, .btn-primary, .btn-quiet, .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-sm font-bold cursor-pointer transition-colors duration-150;
+        touch-action: manipulation;
+    }
+    .btn-primary {
+        @apply bg-accent text-white hover:bg-accent-strong;
+    }
+    .btn-quiet {
+        @apply border border-rule bg-sheet text-ink hover:border-ink-soft;
+    }
+    .btn-danger {
+        @apply border border-danger text-danger bg-sheet hover:bg-danger-wash;
+    }
+    .field {
+        @apply block w-full min-h-11 px-3 py-2 rounded-sm border border-ink-soft/50 bg-white text-ink;
+    }
+    .field:focus-visible {
+        outline-offset: 0;
+    }
+    .label {
+        @apply block font-bold mb-1;
+    }
+    .hint {
+        @apply text-sm text-ink-soft mt-1;
+    }
+    .error {
+        @apply text-sm text-danger mt-1 font-bold;
+    }
+    .level {
+        @apply inline-flex items-center gap-2 px-2.5 py-1 rounded-sm font-bold text-sm border;
+    }
+    .level-1 { @apply bg-level-1 text-white border-level-1; }
+    .level-2 { @apply bg-level-2 text-ink border-[#c99a12]; }
+    .level-3 { @apply bg-level-3 text-ink border-[#b24f10]; }
+    .level-4 { @apply bg-level-4 text-white border-level-4; }
+    .data {
+        @apply font-mono tabular-nums;
+    }
+    .nav-link {
+        @apply flex items-center gap-3 min-h-11 px-3 rounded-sm text-paper/80 hover:text-paper hover:bg-white/5;
+    }
+    .nav-link[aria-current='page'] {
+        @apply text-paper bg-white/10;
+        box-shadow: inset 3px 0 0 var(--color-paper);
+    }
+    .table-ledger {
+        @apply w-full text-left border-collapse;
+    }
+    .table-ledger th {
+        @apply font-mono text-xs uppercase tracking-[0.14em] text-ink-soft font-normal py-2 px-3 border-b-2 border-basalt;
+    }
+    .table-ledger td {
+        @apply py-3 px-3 border-b border-rule align-top;
+    }
+    .map {
+        @apply w-full rounded-sm border border-rule bg-[#e9e3d6];
+        min-height: 22rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .reveal {
+        animation: reveal 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .reveal:nth-child(2) { animation-delay: 60ms; }
+    .reveal:nth-child(3) { animation-delay: 120ms; }
+    .reveal:nth-child(4) { animation-delay: 180ms; }
+}
+@keyframes reveal {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@media print {
+    /* Personal data pages must not be printed or exported in bulk. */
+    .no-print { display: none !important; }
 }

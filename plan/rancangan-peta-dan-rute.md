@@ -1,5 +1,7 @@
 # Rancangan: Pustaka Peta, Rute Evakuasi, dan Peta Dasar Luring
 
+> **Pembaruan 11 Des 2026:** rute dihitung di HP dengan A* atas graf jalan OSM yang dibundel (GraphHopper di server opsional), peta dasar vektor sederhana dengan flutter_map, mode jalan kaki dan motor. Lihat `plan/PM/KEPUTUSAN.md`.
+>
 > Status: arah rancangan disetujui 10 Desember 2026. Belum ada yang dibangun atau diuji. Bagian bertanda **(usulan)** masih perlu disetujui.
 > Rujukan: `plan/PRD-geosiga.md` (bagian Rencana pengujian, U-2).
 
@@ -86,7 +88,7 @@ Dilaksanakan pada sesi berikutnya di Redmi Note 10 5G.
 
 ## 9. Pekerjaan sesi berikutnya
 
-1. Menetapkan mesin routing (usulan GraphHopper) dan mode perjalanan.
+1. Menetapkan mode perjalanan (mesin routing: GraphHopper, diputuskan 11 Des 2026).
 2. Membangun aset peta Kabupaten Magelang (U-2a).
 3. Membuat kerangka aplikasi Flutter dan menjalankan U-1, U-2b sampai U-2e, U-3, dan U-4 sesuai urutan di `plan/PRD-geosiga.md`.
 4. Mencatat hasil dan keputusan baru di `plan/PM/`.

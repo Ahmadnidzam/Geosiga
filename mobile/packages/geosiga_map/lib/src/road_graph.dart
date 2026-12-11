@@ -1,0 +1,259 @@
+import 'dart:isolate';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:latlong2/latlong.dart';
+
+enum TravelMode { walk, motor }
+
+/// A computed route along OSM roads.
+class RouteResult {
+  const RouteResult({
+    required this.points,
+    required this.metres,
+    required this.mode,
+  });
+
+  final List<LatLng> points;
+  final double metres;
+  final TravelMode mode;
+
+  /// Rough travel time: walking 4.5 km/h, motorbike 25 km/h on village roads.
+  Duration get duration => Duration(
+    seconds: (metres / (mode == TravelMode.walk ? 1.25 : 6.9)).round(),
+  );
+}
+
+/// Road graph from `magelang_graph.bin` (format in tools/map-assets/build_magelang.py).
+/// Routes are computed on the device with A*, so they work without signal.
+class RoadGraph {
+  RoadGraph._(
+    this._lat,
+    this._lng,
+    this._start,
+    this._to,
+    this._metres,
+    this._walk,
+    this._motor,
+  );
+
+  final Int32List _lat, _lng; // e5 degrees
+  final Int32List
+  _start; // CSR: neighbours of node i are _to[_start[i] .. _start[i+1])
+  final Int32List _to;
+  final Uint16List _metres;
+  final Uint8List _walk, _motor; // 1 when the directed half-edge is allowed
+
+  int get nodeCount => _lat.length;
+
+  factory RoadGraph.parse(ByteData data) {
+    if (data.lengthInBytes < 12 ||
+        String.fromCharCodes(data.buffer.asUint8List(data.offsetInBytes, 4)) !=
+            'GSG1') {
+      throw const FormatException('Not a GEOSIGA road graph file');
+    }
+    final n = data.getUint32(4, Endian.little);
+    final m = data.getUint32(8, Endian.little);
+    final lat = Int32List(n), lng = Int32List(n);
+    var o = 12;
+    for (var i = 0; i < n; i++, o += 8) {
+      lat[i] = data.getInt32(o, Endian.little);
+      lng[i] = data.getInt32(o + 4, Endian.little);
+    }
+    final edgeBase = o;
+    final degree = Int32List(n + 1);
+    for (var e = 0; e < m; e++) {
+      final p = edgeBase + e * 12;
+      degree[data.getInt32(p, Endian.little)]++;
+      degree[data.getInt32(p + 4, Endian.little)]++;
+    }
+    final start = Int32List(n + 1);
+    for (var i = 0; i < n; i++) {
+      start[i + 1] = start[i] + degree[i];
+    }
+    final fill = Int32List.fromList(start);
+    final to = Int32List(2 * m),
+        metres = Uint16List(2 * m),
+        walk = Uint8List(2 * m),
+        motor = Uint8List(2 * m);
+    for (var e = 0; e < m; e++) {
+      final p = edgeBase + e * 12;
+      final a = data.getInt32(p, Endian.little),
+          b = data.getInt32(p + 4, Endian.little);
+      final d = data.getUint16(p + 8, Endian.little), f = data.getUint8(p + 10);
+      for (final (from, dest, motorBit) in [(a, b, 2), (b, a, 4)]) {
+        final k = fill[from]++;
+        to[k] = dest;
+        metres[k] = d;
+        walk[k] = f & 1;
+        motor[k] = (f & motorBit) != 0 ? 1 : 0;
+      }
+    }
+    return RoadGraph._(lat, lng, start, to, metres, walk, motor);
+  }
+
+  LatLng point(int i) => LatLng(_lat[i] / 1e5, _lng[i] / 1e5);
+
+  /// Nearest node touching an edge usable by [mode], in or out (linear scan:
+  /// ~1e6 ops, fine once per route).
+  int nearest(LatLng p, TravelMode mode) {
+    final allowed = mode == TravelMode.walk ? _walk : _motor;
+    final usable = Uint8List(_lat.length);
+    for (var u = 0; u < _lat.length; u++) {
+      for (var e = _start[u]; e < _start[u + 1]; e++) {
+        if (allowed[e] == 1) usable[u] = usable[_to[e]] = 1;
+      }
+    }
+    final la = (p.latitude * 1e5).round(), lo = (p.longitude * 1e5).round();
+    final k = math.cos(p.latitude * math.pi / 180);
+    var best = -1;
+    var bestD = double.infinity;
+    for (var i = 0; i < _lat.length; i++) {
+      if (usable[i] == 0) continue;
+      final dy = (_lat[i] - la).toDouble(), dx = (_lng[i] - lo) * k;
+      final d = dx * dx + dy * dy;
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /// A* from [from] to [to]; edges touching [avoid] polygons are skipped.
+  /// Returns null when no road path exists (caller shows a straight-line hint).
+  RouteResult? route(
+    LatLng from,
+    LatLng to, {
+    TravelMode mode = TravelMode.walk,
+    List<List<LatLng>> avoid = const [],
+  }) {
+    final s = nearest(from, mode), t = nearest(to, mode);
+    if (s < 0 || t < 0) return null;
+    final allowed = mode == TravelMode.walk ? _walk : _motor;
+    final blocked = Uint8List(_lat.length);
+    if (avoid.isNotEmpty) {
+      for (var i = 0; i < _lat.length; i++) {
+        final p = point(i);
+        if (avoid.any((poly) => _inside(p, poly))) blocked[i] = 1;
+      }
+      blocked[s] =
+          0; // the user may already stand inside a zone and must be able to leave it
+    }
+
+    final g = Float64List(_lat.length)
+      ..fillRange(0, _lat.length, double.infinity);
+    final prev = Int32List(_lat.length)..fillRange(0, _lat.length, -1);
+    final closed = Uint8List(_lat.length);
+    final heap = _Heap();
+    final target = point(t);
+    double h(int i) => _metres2(point(i), target);
+    g[s] = 0;
+    heap.push(s, h(s));
+    while (heap.isNotEmpty) {
+      final u = heap.pop();
+      if (u == t) break;
+      if (closed[u] == 1) continue;
+      closed[u] = 1;
+      for (var e = _start[u]; e < _start[u + 1]; e++) {
+        final v = _to[e];
+        if (allowed[e] == 0 || blocked[v] == 1 || closed[v] == 1) continue;
+        final cost = g[u] + _metres[e];
+        if (cost < g[v]) {
+          g[v] = cost;
+          prev[v] = u;
+          heap.push(v, cost + h(v));
+        }
+      }
+    }
+    if (g[t].isInfinite) return null;
+    final path = <LatLng>[];
+    for (var v = t; v != -1; v = prev[v]) {
+      path.add(point(v));
+    }
+    return RouteResult(
+      points: path.reversed.toList(),
+      metres: g[t],
+      mode: mode,
+    );
+  }
+
+  /// Parse and route in a background isolate so the UI never freezes.
+  static Future<RouteResult?> routeInBackground(
+    ByteData graph,
+    LatLng from,
+    LatLng to, {
+    TravelMode mode = TravelMode.walk,
+    List<List<LatLng>> avoid = const [],
+  }) => Isolate.run(
+    () => RoadGraph.parse(graph).route(from, to, mode: mode, avoid: avoid),
+  );
+}
+
+/// Great-circle distance in metres (admissible A* heuristic).
+double _metres2(LatLng a, LatLng b) =>
+    const Distance().as(LengthUnit.Meter, a, b);
+
+bool _inside(LatLng p, List<LatLng> poly) {
+  var inside = false;
+  for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    final a = poly[i], b = poly[j];
+    if ((a.latitude > p.latitude) != (b.latitude > p.latitude) &&
+        p.longitude <
+            (b.longitude - a.longitude) *
+                    (p.latitude - a.latitude) /
+                    (b.latitude - a.latitude) +
+                a.longitude) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/// Binary min-heap of (node, priority); stale entries are skipped by the caller.
+class _Heap {
+  final _node = <int>[];
+  final _key = <double>[];
+
+  bool get isNotEmpty => _node.isNotEmpty;
+
+  void push(int n, double k) {
+    _node.add(n);
+    _key.add(k);
+    var i = _node.length - 1;
+    while (i > 0) {
+      final p = (i - 1) >> 1;
+      if (_key[p] <= _key[i]) break;
+      _swap(i, p);
+      i = p;
+    }
+  }
+
+  int pop() {
+    final top = _node.first;
+    final lastN = _node.removeLast(), lastK = _key.removeLast();
+    if (_node.isNotEmpty) {
+      _node[0] = lastN;
+      _key[0] = lastK;
+      var i = 0;
+      while (true) {
+        final l = 2 * i + 1, r = l + 1;
+        var m = i;
+        if (l < _node.length && _key[l] < _key[m]) m = l;
+        if (r < _node.length && _key[r] < _key[m]) m = r;
+        if (m == i) break;
+        _swap(i, m);
+        i = m;
+      }
+    }
+    return top;
+  }
+
+  void _swap(int a, int b) {
+    final n = _node[a], k = _key[a];
+    _node[a] = _node[b];
+    _key[a] = _key[b];
+    _node[b] = n;
+    _key[b] = k;
+  }
+}

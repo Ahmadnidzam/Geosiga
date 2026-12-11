@@ -1,23 +1,192 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const GeosigaApp());
+import 'core/a11y.dart';
+import 'core/alert_notifier.dart';
+import 'core/device_session.dart';
+import 'core/geosiga_api.dart';
+import 'core/push.dart';
+import 'core/theme.dart';
+import 'features/action/action_page.dart';
+import 'features/assistant/assistant_page.dart';
+import 'features/consent/consent_page.dart';
+import 'features/education/education_page.dart';
+import 'features/home/home_page.dart';
+import 'features/news/news_page.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await A11y.load();
+  runApp(GeosigaApp(session: await DeviceSession.load()));
 }
 
-/// Root widget. Features (home, action popup, assistant, education,
-/// simulation) are added under lib/features/ per plan/struktur-folder.md.
-class GeosigaApp extends StatelessWidget {
-  const GeosigaApp({super.key});
+/// Root widget: consent comes first (MB-12), then home. Features live under
+/// lib/features/ per plan/struktur-folder.md.
+class GeosigaApp extends StatefulWidget {
+  const GeosigaApp({super.key, required this.session, this.api});
+
+  final DeviceSession session;
+  final GeosigaApi? api;
+
+  @override
+  State<GeosigaApp> createState() => _GeosigaAppState();
+}
+
+class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
+  late final GeosigaApi _api = widget.api ?? GeosigaApi();
+  final _nav = GlobalKey<NavigatorState>();
+
+  /// Real app only: tests inject [GeosigaApp.api] and skip platform plugins.
+  bool get _live => widget.api == null;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (_live) _startServices();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Opening the app counts as having seen an emergency alert.
+    if (_live && state == AppLifecycleState.resumed) {
+      AlertNotifier.instance.acknowledge();
+      Push.start(_api, widget.session);
+    }
+  }
+
+  Future<void> _startServices() async {
+    await AlertNotifier.instance.init(onOpen: _openAlert);
+    final launch = await AlertNotifier.instance.launchPayload();
+    if (launch != null) _openAlert(launch);
+    await AlertNotifier.instance.acknowledge();
+    if (widget.session.choice != null) {
+      await AlertNotifier.instance.requestPermissions();
+    }
+    await Push.start(_api, widget.session);
+  }
+
+  /// A notification was tapped: show its action popup from the latest
+  /// (possibly stored) alert list.
+  Future<void> _openAlert(String? payload) async {
+    final q = widget.session.alertsQuery;
+    try {
+      final p = await _api.load(q == null ? 'alerts' : 'alerts?$q');
+      final alert = ((p.body['alerts'] as List?) ?? [])
+          .cast<Map<String, dynamic>>()
+          .where((a) => '${a['id']}' == payload)
+          .firstOrNull;
+      if (alert != null) {
+        _nav.currentState?.push(
+          MaterialPageRoute<void>(builder: (_) => ActionPage(alert: alert)),
+        );
+      }
+    } on Exception {
+      // Nothing stored: the home screen explains that data is unavailable.
+    }
+  }
+
+  void _changed() {
+    setState(() {});
+    if (_live) _startServices();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'GEOSIGA',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+      navigatorKey: _nav,
+      // Large text multiplies the user's system text size (MB-07).
+      builder: (context, child) => ValueListenableBuilder(
+        valueListenable: A11y.largeText,
+        builder: (context, large, _) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: large
+                ? TextScaler.linear(
+                    MediaQuery.textScalerOf(context).scale(1) * 1.3,
+                  )
+                : MediaQuery.textScalerOf(context),
+          ),
+          child: child!,
+        ),
       ),
-      home: const Scaffold(
-        body: Center(child: Text('GEOSIGA')),
+      theme: geosigaTheme(),
+      home: widget.session.choice == null
+          ? ConsentPage(api: _api, session: widget.session, onDone: _changed)
+          : _Shell(
+              api: _api,
+              session: widget.session,
+              onConsentChanged: _changed,
+            ),
+    );
+  }
+}
+
+/// Three top-level screens; each keeps its state while switching tabs.
+class _Shell extends StatefulWidget {
+  const _Shell({
+    required this.api,
+    required this.session,
+    required this.onConsentChanged,
+  });
+
+  final GeosigaApi api;
+  final DeviceSession session;
+  final VoidCallback onConsentChanged;
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          HomePage(
+            api: widget.api,
+            session: widget.session,
+            onConsentChanged: widget.onConsentChanged,
+          ),
+          NewsPage(api: widget.api),
+          EducationPage(api: widget.api),
+          AssistantPage(api: widget.api, session: widget.session),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.warning_amber_outlined),
+            selectedIcon: Icon(Icons.warning_amber),
+            label: 'Peringatan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.campaign_outlined),
+            selectedIcon: Icon(Icons.campaign),
+            label: 'Berita',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Edukasi',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.support_agent_outlined),
+            selectedIcon: Icon(Icons.support_agent),
+            label: 'Asisten',
+          ),
+        ],
       ),
     );
   }

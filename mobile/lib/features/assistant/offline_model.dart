@@ -1,0 +1,144 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:llama_flutter_android/llama_flutter_android.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'assistant.dart';
+
+/// Qwen3.5-2B Q4_0 on llama.cpp (KEPUTUSAN 10 Des 2026), Apache-2.0,
+/// © Qwen team; GGUF by unsloth. Pinned revision and checksum so the phone
+/// only ever loads this exact file.
+class OfflineModel {
+  OfflineModel._();
+
+  static final instance = OfflineModel._();
+
+  static const fileName = 'Qwen3.5-2B-Q4_0.gguf';
+  static const sizeBytes = 1214873856;
+  static const sha256Hex =
+      'cd70221bebaee0503e0f6717e174250cd7825aa88438b3aabec9ad55731d9bb1';
+  static const url = String.fromEnvironment(
+    'GEOSIGA_MODEL_URL',
+    defaultValue:
+        'https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/f6d5376be1edb4d416d56da11e5397a961aca8ae/$fileName',
+  );
+
+  /// Peak memory measured at ~2.5 GB on a 7.5 GB phone; below 6 GB total the
+  /// rule-based assistant is used instead (PRD: low-memory fallback).
+  static const minTotalRam = 6 * 1024 * 1024 * 1024;
+
+  LlamaController? _llama;
+
+  Future<File> _file() async =>
+      File('${(await getApplicationSupportDirectory()).path}/$fileName');
+
+  Future<bool> get downloaded async => (await _file()).existsSync();
+
+  /// Whether this phone has enough memory; false off Android.
+  Future<bool> get supported async {
+    if (defaultTargetPlatform != TargetPlatform.android || kIsWeb) return false;
+    try {
+      final total = await const MethodChannel(
+        'geosiga/memory',
+      ).invokeMethod<int>('totalBytes');
+      return (total ?? 0) >= minTotalRam;
+    } on Exception {
+      // no channel (tests, other platforms) or platform error
+      return false;
+    }
+  }
+
+  /// Downloads to a .part file, checks SHA-256, then renames. [onProgress] gets 0..1.
+  Future<void> download(void Function(double) onProgress) async {
+    final target = await _file();
+    final part = File('${target.path}.part');
+    final res = await http.Client().send(http.Request('GET', Uri.parse(url)));
+    if (res.statusCode != 200) throw HttpException('HTTP ${res.statusCode}');
+    final sink = part.openWrite();
+    var got = 0;
+    try {
+      await for (final chunk in res.stream) {
+        sink.add(chunk);
+        got += chunk.length;
+        onProgress(got / sizeBytes);
+      }
+    } finally {
+      await sink.close();
+    }
+    final digest = await compute(_sha256, part.path);
+    if (digest != sha256Hex) {
+      await part.delete();
+      throw const FormatException('Berkas model rusak (checksum tidak cocok)');
+    }
+    await part.rename(target.path);
+  }
+
+  Future<void> delete() async {
+    await _llama?.dispose();
+    _llama = null;
+    final f = await _file();
+    if (f.existsSync()) await f.delete();
+  }
+
+  /// Ask the model only to pick an intent; the answer text then comes from
+  /// [RuleAssistant], so the model can never add steps (draft §8, uji 10 Des).
+  /// Returns null when the model is unavailable or answers outside the list.
+  Future<AskIntent?> classify(String question) async {
+    if (!await downloaded || !await supported) return null;
+    try {
+      if (_llama == null) {
+        _llama = LlamaController();
+        await _llama!.loadModel(
+          modelPath: (await _file()).path,
+          threads: 4,
+          contextSize: 1024,
+        );
+      }
+      final out = StringBuffer();
+      await for (final t in _llama!.generateChat(
+        template: 'chatml',
+        maxTokens: 8,
+        temperature: 0,
+        messages: [
+          ChatMessage(role: 'system', content: _system),
+          ChatMessage(
+            role: 'user',
+            content: '${question.replaceAll('\n', ' ')} /no_think',
+          ),
+        ],
+      )) {
+        out.write(t);
+      }
+      return parseIntent(out.toString());
+    } on Object catch (e) {
+      debugPrint('offline model unavailable: $e');
+      return null;
+    }
+  }
+
+  static const _system =
+      'Klasifikasikan pertanyaan warga tentang bencana ke SATU label: '
+      'todo (apa yang harus dilakukan), where (ke mana pergi, titik kumpul, rute), status (status atau level terakhir), '
+      'contacts (nomor atau kontak darurat), helpMessage (minta tolong, menulis pesan bantuan), '
+      'prepare (persiapan sebelum bencana), unknown (lainnya). Jawab hanya labelnya.';
+
+  @visibleForTesting
+  static AskIntent? parseIntent(String raw) {
+    final word = raw
+        .replaceAll(RegExp(r'<think>[\s\S]*?</think>'), '')
+        .trim()
+        .split(RegExp(r'\W+'))
+        .firstOrNull;
+    return AskIntent.values
+        .where((i) => i.name.toLowerCase() == word?.toLowerCase())
+        .firstOrNull;
+  }
+}
+
+Future<String> _sha256(String path) async =>
+    (await sha256.bind(File(path).openRead()).first).toString();

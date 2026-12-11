@@ -31,6 +31,25 @@ return [
     'zai' => [
         'key' => env('ZAI_API_KEY'),
         'base_url' => env('ZAI_BASE_URL', 'https://api.z.ai/api/paas/v4'),
+        'model' => env('ZAI_MODEL', 'glm-4.5-flash'),
+        'timeout' => (int) env('ZAI_TIMEOUT', 20),
+    ],
+
+    // BMKG open data (public, no key). Limit: 60 requests/minute/IP; BMKG must be credited as source.
+    'bmkg' => [
+        'quake_url' => env('BMKG_QUAKE_URL', 'https://data.bmkg.go.id/DataMKG/TEWS'),
+        'nowcast_url' => env('BMKG_NOWCAST_URL', 'https://www.bmkg.go.id/alerts/nowcast/id'),
+        'timeout' => (int) env('BMKG_TIMEOUT', 20),
+        'per_minute' => 60,
+    ],
+
+    // SMS Gateway for Android (capcom6, Apache-2.0) for phone OTP. URL is the local server
+    // (http://<phone-ip>:8080) or the cloud API base; credentials come from env only.
+    'sms_gateway' => [
+        'url' => env('SMS_GATEWAY_URL'),
+        'username' => env('SMS_GATEWAY_USERNAME'),
+        'password' => env('SMS_GATEWAY_PASSWORD'),
+        'timeout' => (int) env('SMS_GATEWAY_TIMEOUT', 15),
     ],
 
     'fcm' => [

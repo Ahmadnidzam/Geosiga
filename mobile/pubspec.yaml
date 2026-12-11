@@ -36,6 +36,18 @@ dependencies:
   cupertino_icons: ^1.0.8
   geosiga_map:
     path: packages/geosiga_map
+  flutter_tts: ^4.2.5
+  flutter_local_notifications: ^20.1.0
+  http: ^1.7.0
+  shared_preferences: ^2.5.5
+  geolocator: ^14.0.2
+  url_launcher: ^6.3.2
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+  timezone: ^0.10.1
+  llama_flutter_android: ^0.2.6
+  crypto: ^3.0.8
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +70,19 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/kebijakan-privasi.md
+    # Offline map of Kabupaten Magelang, (c) OpenStreetMap contributors (ODbL); built by tools/map-assets/.
+    - assets/map/
+
+  # Atkinson Hyperlegible, SIL OFL 1.1 (assets/fonts/OFL.txt); bundled for offline use.
+  fonts:
+    - family: Atkinson
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

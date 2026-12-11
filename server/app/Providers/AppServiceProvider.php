@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Push\FcmPush;
+use App\Services\Push\PushChannel;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(PushChannel::class, FcmPush::class);
     }
 
     /**

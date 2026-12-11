@@ -1,0 +1,68 @@
+# Kebijakan Privasi GEOSIGA
+
+Versi 2026-12-11
+
+GEOSIGA membantu Anda bersiap dan bertindak saat bencana geologi. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG. Kebijakan ini menjelaskan data apa yang kami proses, untuk apa, dan apa hak Anda, sesuai Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
+
+## Siapa pengendali data
+
+Tim pengembang GEOSIGA (peserta MAGMA API Hack 2026).
+Kontak: [ISI KONTAK TIM SEBELUM RILIS]
+
+## Dasar pemrosesan
+
+Kami memproses data Anda hanya berdasarkan persetujuan eksplisit yang Anda berikan di layar persetujuan saat aplikasi pertama dibuka (UU PDP Pasal 20 ayat (2) huruf a). Ada dua persetujuan terpisah. Anda boleh memberi yang pertama saja.
+
+Anda harus berusia 18 tahun ke atas, atau didampingi orang tua/wali yang menyetujui atas nama Anda (Pasal 25).
+
+## Persetujuan 1: peringatan di sekitar Anda
+
+Data yang diproses:
+- Lokasi GPS terakhir perangkat (lintang, bujur, dan waktunya).
+- Token notifikasi perangkat (Firebase Cloud Messaging).
+- Permintaan bantuan bila Anda menekan tombol "Minta bantuan" (lokasi dan waktu).
+
+Tujuan: menentukan apakah Anda berada di wilayah yang terkena peringatan, lalu mengirim notifikasi peringatan ke perangkat Anda.
+
+Kami tidak meminta akun, email, atau kata sandi. Perangkat Anda dikenali dengan kode acak yang hanya disimpan sebagai hash di server.
+
+## Persetujuan 2: nama dan nomor HP untuk pemda/BPBD setempat
+
+Data yang diproses:
+- Nama yang Anda isi.
+- Nomor HP yang sudah Anda verifikasi lewat kode SMS.
+- Lokasi terakhir dan permintaan bantuan dari Persetujuan 1.
+
+Penerima: hanya akun pemda/BPBD kabupaten/kota tempat Anda berada.
+
+Kapan terlihat: hanya selama wilayah Anda sedang terdampak, yaitu ada peringatan tingkat 2 ke atas untuk wilayah itu, sampai peringatan berakhir atau tingkatnya turun. Di luar waktu itu pemda hanya melihat jumlah (statistik), bukan data perorangan.
+
+Tujuan: membantu pemda/BPBD menjangkau dan menolong warga di wilayah terdampak.
+
+Pengamanan: setiap kali petugas membuka data Anda, kami mencatat siapa, kapan, dan data siapa yang dibuka. Tidak ada fitur unduh atau ekspor massal. Nama, nomor HP, dan token notifikasi disimpan terenkripsi.
+
+Bantuan tidak dijamin. Dalam keadaan darurat tetap hubungi 112 atau BPBD setempat.
+
+## Pihak lain yang terlibat
+
+- Google Firebase Cloud Messaging mengirim notifikasi ke perangkat Anda; yang diterima Google adalah token notifikasi dan isi peringatan.
+- Kode verifikasi dikirim lewat SMS dari ponsel gateway milik tim GEOSIGA.
+- Asisten AI daring hanya menerima nama wilayah dan isi peringatan resmi, tidak menerima koordinat, nama, maupun nomor HP Anda.
+- Data bencana berasal dari MAGMA Indonesia (PVMBG) dan Data Terbuka BMKG. Data Anda tidak dikirim ke mereka.
+
+## Berapa lama disimpan
+
+Data disimpan sampai Anda mencabut persetujuan, atau sampai layanan notifikasi menyatakan perangkat Anda tidak aktif lagi. Saat itu data perangkat, lokasi, nama, nomor HP, dan permintaan bantuan dihapus. Yang tersisa hanya catatan bahwa persetujuan pernah diberikan dan dicabut (tanggal dan versi kebijakan), sebagai bukti yang diwajibkan Pasal 24, tanpa data yang menunjuk diri Anda.
+
+## Hak Anda
+
+- Mendapat informasi tentang pemrosesan data Anda (kebijakan ini).
+- Melihat dan memperbaiki nama dan nomor HP Anda di menu Privasi.
+- Mencabut Persetujuan 2 saja: nama dan nomor HP langsung dihapus, peringatan tetap berjalan.
+- Mencabut semua persetujuan: seluruh data perangkat dihapus dari server.
+- Menolak sejak awal: Anda tetap bisa melihat peringatan dengan memilih wilayah sendiri, tanpa data apa pun dikirim ke server.
+- Mengajukan keberatan atau pertanyaan lewat kontak di atas.
+
+## Perubahan kebijakan
+
+Bila isi kebijakan berubah, aplikasi akan menampilkan versi baru dan meminta persetujuan Anda lagi.

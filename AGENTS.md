@@ -17,7 +17,7 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Semua pemakaian API MAGMA wajib mengikuti bagian "Aturan penggunaan API MAGMA" di bawah.
 - Komponen runtime harus open source. Layanan proprietary (AI API, notif, peta) hanya boleh dipakai jika tersedia pengganti open source atau ada izin tertulis panitia (10.5-10.6).
 - Jangan memakai logo PVMBG, Badan Geologi, atau ESDM yang memberi kesan layanan resmi (8.5).
-- Patuhi UU PDP No. 27/2022: data pengguna hanya statistik agregat anonim.
+- Patuhi UU PDP No. 27/2022. Data individu (lokasi GPS, token notifikasi, permintaan bantuan) hanya diproses setelah persetujuan eksplisit terpisah saat aplikasi pertama dibuka, untuk menentukan penerima peringatan. Nama dan nomor HP hanya dengan persetujuan terpisah yang menyebut penerimanya (pemda/BPBD setempat), dan hanya terlihat oleh akun pemda wilayah itu saat wilayahnya terdampak, dengan log akses dan tanpa ekspor massal. Bukti persetujuan disimpan; persetujuan bisa dicabut dan datanya dihapus. Selain itu pemda melihat statistik agregat. Rincian di `plan/PM/KEPUTUSAN.md` (Data pribadi, 11 Des 2026).
 
 ## Aturan penggunaan API MAGMA (wajib, Ketentuan Teknis 2–6 dan 8)
 Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MAGMA. Pelanggaran dapat berujung pencabutan akses atau diskualifikasi. Bila ragu apakah sebuah langkah melanggar, berhenti dan tanyakan.
@@ -74,10 +74,11 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Jadwal (11 Des 2026): tanpa jadwal per tanggal; sprint dieksekusi berurutan; seluruh kode selesai paling lambat 12 Des 2026.
 - Fitur bawaan (11 Des 2026): edukasi (materi pemda) dan berita (siaran resmi MAGMA), selain peringatan, popup tindakan, paket evakuasi, dan asisten.
 - Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).
+- Rute (11 Des 2026, menggantikan GraphHopper di HP): graf jalan OpenStreetMap Magelang dibundel, rute A* dihitung di HP (luring); GraphHopper di server opsional untuk rute daring. Peta dasar luring: vektor sederhana OSM digambar flutter_map. Mode: jalan kaki (bawaan) dan motor.
+- Data pribadi warga (11 Des 2026): persetujuan saat pertama buka aplikasi (tanpa akun); data: lokasi GPS, token FCM, tombol minta bantuan, nama dan nomor HP; tujuan: menentukan penerima peringatan dan membantu pemda menjangkau warga di wilayah terdampak; disimpan sampai persetujuan dicabut.
 - Hosting (11 Des 2026): dibahas saat giliran Sprint 3 (OPS-01). Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
 
 ## Belum diputuskan (tanyakan dulu, jangan asumsikan)
-- Mesin routing offline (usulan: GraphHopper).
 - Arti/kepanjangan nama GEOSIGA.
 
 ## Manajemen kerja (wajib setiap sesi)
