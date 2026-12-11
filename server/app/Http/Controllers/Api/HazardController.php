@@ -73,13 +73,15 @@ class HazardController extends Controller
     public function news(): JsonResponse
     {
         $news = NewsItem::latest('published_at')->limit(30)
-            ->get(['id', 'kind', 'title', 'url', 'volcano_code', 'published_at', 'ai_summary']);
+            ->get(['id', 'kind', 'title', 'url', 'volcano_code', 'published_at', 'ai_summary'])
+            ->each(fn ($n) => $n->setAttribute('ai_summary_label', $n->ai_summary
+                ? 'Ringkasan AI dari isi laporan resmi; baca sumber aslinya untuk rincian.' : null));
 
         return $this->respond(['news' => $news],
             ['magma.press-release', 'magma.eruption', 'magma.volcano-report', 'magma.ground-movement', 'magma.earthquake-review']);
     }
 
-    /** Steps for one alert, optionally adapted by AI for a region (BE-07; template when AI is off or fails). */
+    /** Steps for one alert, written by AI from valid sources (BE-07; template when AI is off or fails). */
     public function alertGuidance(Request $request, HazardAlert $alert, GuidanceWriter $writer): JsonResponse
     {
         $slug = $request->validate(['region' => ['sometimes', 'string', 'exists:regions,slug']])['region'] ?? null;
@@ -89,7 +91,7 @@ class HazardController extends Controller
         return response()->json([
             'alert' => ['id' => $alert->id, 'kind' => $alert->kind, 'tier' => $alert->tier, 'official_level' => $alert->official_level, 'title' => $alert->title],
             'guidance' => $guidance + ['label' => $guidance['mode'] === 'ai'
-                ? 'Disesuaikan AI dari templat; langkah tetap dari sumber di bawah.'
+                ? 'Disusun AI hanya dari sumber di bawah; periksa dan ikuti arahan petugas.'
                 : ($guidance['is_example'] ? 'CONTOH templat, belum disahkan tim/pemda.' : 'Templat arahan.')],
             'meta' => ['disclaimer' => self::DISCLAIMER, 'generated_at' => now()->toIso8601String()],
         ]);

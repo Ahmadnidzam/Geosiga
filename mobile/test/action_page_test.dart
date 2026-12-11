@@ -71,7 +71,8 @@ void main() {
       expect(find.text('Status resmi: Level III (Siaga)'), findsOneWidget);
       expect(find.textContaining('CONTOH'), findsOneWidget);
       expect(
-        find.textContaining('Belum ada titik kumpul tersimpan'),
+        // No pemda points needed: the safe point is computed once GPS is known.
+        find.textContaining('Lokasi Anda belum didapat'),
         findsOneWidget,
       );
       expect(find.textContaining('SIMULASI'), findsNothing);

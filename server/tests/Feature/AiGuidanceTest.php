@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Models\GuidanceTemplate;
 use App\Models\HazardAlert;
+use App\Models\NewsItem;
 use App\Models\Region;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
+// Keputusan "Arahan AI (diubah)": AI writes steps only from valid material and cites it.
 class AiGuidanceTest extends TestCase
 {
     use RefreshDatabase;
@@ -22,10 +24,14 @@ class AiGuidanceTest extends TestCase
         Queue::fake();
         GuidanceTemplate::create(['kind' => 'volcano', 'tier' => 2, 'title' => 'Siaga', 'steps' => ['Siapkan tas siaga.', 'Menuju titik kumpul.'],
             'source' => 'BNPB', 'source_url' => 'https://bnpb.example', 'is_example' => true]);
-        Region::create(['slug' => 'r', 'name' => 'Kabupaten R', 'province' => 'P', 'volcanoes' => ['Merapi'], 'boundary' => ['type' => 'Polygon', 'coordinates' => []]])
-            ->assemblyPoints()->create(['name' => 'Balai Desa Krinjing', 'latitude' => -7.5, 'longitude' => 110.4]);
+        $region = Region::create(['slug' => 'r', 'name' => 'Kabupaten R', 'province' => 'P', 'volcanoes' => ['Merapi'], 'boundary' => ['type' => 'Polygon', 'coordinates' => []]]);
+        $region->assemblyPoints()->create(['name' => 'Balai Desa Krinjing', 'latitude' => -7.5, 'longitude' => 110.4]);
+        $region->localGuides()->create(['kind' => 'volcano', 'title' => 'Jalur Dukun', 'body' => 'Warga Dukun mengungsi lewat jalan desa ke barat.']);
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => 'n1', 'title' => 'Laporan aktivitas Merapi 2026-12-10',
+            'url' => 'https://magma.example/laporan', 'published_at' => now(),
+            'content' => ['rekomendasi' => 'Tidak beraktivitas di sektor barat daya sejauh 7 km dari puncak.']]);
         $this->alert = HazardAlert::create(['kind' => 'volcano', 'external_id' => 'Merapi:3:d', 'source' => 'MAGMA', 'tier' => 2,
-            'official_level' => 'Level III (Siaga)', 'title' => 'Merapi', 'published_at' => now()]);
+            'official_level' => 'Level III (Siaga)', 'title' => 'Merapi: Level III (Siaga)', 'area' => 'Merapi', 'published_at' => now()]);
         config(['services.zai.key' => 'k', 'services.zai.base_url' => 'https://zai.test/v4']);
     }
 
@@ -50,25 +56,36 @@ class AiGuidanceTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_ai_may_reorder_and_add_location_detail(): void
+    public function test_ai_writes_steps_from_official_recommendation_and_cites_sources(): void
     {
         config(['geosiga.ai.enabled' => true]);
-        $this->aiSays([['dari' => 2, 'teks' => 'Menuju titik kumpul Balai Desa Krinjing.'], ['dari' => 1, 'teks' => 'Siapkan tas siaga.']]);
+        $this->aiSays([
+            ['teks' => 'Jangan beraktivitas di sektor barat daya sejauh 7 km dari puncak Merapi.', 'sumber' => ['S2']],
+            ['teks' => 'Siapkan tas siaga, lalu ikuti rute ke titik aman di aplikasi lewat jalan desa ke barat.', 'sumber' => ['S1', 'P1']],
+        ]);
 
         $g = $this->guidance();
         $this->assertSame('ai', $g['mode']);
-        $this->assertSame('Menuju titik kumpul Balai Desa Krinjing.', $g['steps'][0]);
-        Http::assertSent(fn ($r) => str_contains($r->body(), 'Level III (Siaga)') && ! str_contains($r->body(), 'latitude'));
+        $this->assertCount(2, $g['steps']);
+        $this->assertSame([['S2'], ['S1', 'P1']], $g['step_sources']);
+        $this->assertSame(['S2', 'S1', 'P1'], array_column($g['sources'], 'id'));
+        $this->assertStringContainsString('Rekomendasi resmi PVMBG', $g['source']);
+        $this->assertStringContainsString('Disusun AI', $g['label']);
+        // Material sent: official recommendation, template, pemda guide; never assembly points or coordinates.
+        Http::assertSent(fn ($r) => str_contains($r->body(), 'sektor barat daya') && str_contains($r->body(), 'Jalur Dukun')
+            && str_contains($r->body(), 'Level III (Siaga)') && ! str_contains($r->body(), 'Krinjing') && ! str_contains($r->body(), 'latitude'));
     }
 
     public function test_rejected_ai_output_falls_back_to_template(): void
     {
         config(['geosiga.ai.enabled' => true]);
         foreach ([
-            [['dari' => 3, 'teks' => 'Langkah baru.']],                                  // not in template
-            [['dari' => 1, 'teks' => 'Status naik ke Level IV (Awas), segera pergi.']],  // changed status
-            [['dari' => 1, 'teks' => 'Gunung diperkirakan meletus malam ini.']],          // prediction
-            [['dari' => 1, 'teks' => 'A'], ['dari' => 1, 'teks' => 'B']],                  // duplicate
+            [['teks' => 'Langkah tanpa sumber.']],                                           // no source
+            [['teks' => 'Mengungsi ke stadion.', 'sumber' => ['S9']]],                       // unknown source
+            [['teks' => 'Status naik ke Level IV (Awas), segera pergi.', 'sumber' => ['S2']]], // changed status
+            [['teks' => 'Gunung diperkirakan meletus malam ini.', 'sumber' => ['S2']]],        // prediction
+            [['teks' => 'A', 'sumber' => ['S1']], ['teks' => 'A', 'sumber' => ['S1']]],        // repeated
+            array_fill(0, 8, ['teks' => 'x', 'sumber' => ['S1']]),                             // too many
         ] as $i => $bad) {
             cache()->flush();
             $this->aiSays($bad);
@@ -83,7 +100,7 @@ class AiGuidanceTest extends TestCase
     public function test_official_level_verbatim_is_allowed(): void
     {
         config(['geosiga.ai.enabled' => true]);
-        $this->aiSays([['dari' => 1, 'teks' => 'Merapi berstatus Level III (Siaga). Siapkan tas siaga.']]);
+        $this->aiSays([['teks' => 'Merapi berstatus Level III (Siaga). Siapkan tas siaga.', 'sumber' => ['S1']]]);
 
         $this->assertSame('ai', $this->guidance()['mode']);
     }

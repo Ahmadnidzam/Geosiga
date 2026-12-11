@@ -180,8 +180,14 @@ class HazardFetcher
             }
 
             $name = $latest['gunung_api']['nama'] ?? $code;
+            // Official text kept for AI summaries and steps; never shown as our own words.
+            $content = array_filter([
+                'visual' => $this->plain(($report['visual']['deskripsi'] ?? '').' '.($report['visual']['lainnya'] ?? '')),
+                'gempa' => $this->plain(implode(' ', (array) ($report['gempa']['deskripsi'] ?? []))),
+                'rekomendasi' => $this->plain((string) ($report['rekomendasi'] ?? '')),
+            ]);
             $this->news('laporan_aktivitas', $report['noticenumber'], "Laporan aktivitas {$name} {$report['tanggal']}",
-                $latest['url'] ?? null, Carbon::parse($report['tanggal'], 'Asia/Jakarta'), $code);
+                $latest['share']['url'] ?? $latest['url'] ?? null, Carbon::parse($report['tanggal'], 'Asia/Jakarta'), $code, $content);
         }
     }
 
@@ -245,14 +251,20 @@ class HazardFetcher
         }
     }
 
-    private function news(string $kind, string $id, string $title, ?string $url, Carbon $published, ?string $volcano = null): void
+    private function news(string $kind, string $id, string $title, ?string $url, Carbon $published, ?string $volcano = null, array $content = []): void
     {
         NewsItem::firstOrCreate(['kind' => $kind, 'external_id' => $id], [
             'title' => Str::limit($title, 250),
             'url' => $url,
             'volcano_code' => $volcano,
+            'content' => $content ?: null,
             'published_at' => $published,
         ]);
+    }
+
+    private function plain(string $text): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     }
 
     /** Prefer an ISO timestamp; otherwise read local time in its Indonesian zone (WIB/WITA/WIT). */

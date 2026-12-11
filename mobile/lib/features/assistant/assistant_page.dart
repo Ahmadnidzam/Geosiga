@@ -134,18 +134,18 @@ class _AssistantPageState extends State<AssistantPage> {
         return;
       }
     }
-    var i = intent ?? RuleAssistant.classify(question);
-    var byModel = false;
-    if (i == AskIntent.unknown && _modelReady) {
+    // Offline (keputusan "Peran AI"): every typed question goes to the offline
+    // AI first; it only picks what is asked, the answer comes from stored data.
+    // Rules are the fallback when the model is absent or unsure.
+    AskIntent? picked;
+    if (intent == null && _modelReady) {
       setState(() => _thinking = true);
-      final picked = await OfflineModel.instance.classify(question);
+      picked = await OfflineModel.instance.classify(question);
       if (!mounted) return;
       setState(() => _thinking = false);
-      if (picked != null && picked != AskIntent.unknown) {
-        i = picked;
-        byModel = true;
-      }
     }
+    final byModel = picked != null && picked != AskIntent.unknown;
+    final i = intent ?? (byModel ? picked : RuleAssistant.classify(question));
     final pos = i == AskIntent.helpMessage ? await currentPosition() : null;
     var a = brain.answer(i, lat: pos?.latitude, lng: pos?.longitude);
     if (byModel) {

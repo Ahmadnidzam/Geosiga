@@ -4,21 +4,28 @@ namespace App\Services\Ai;
 
 use App\Models\GuidanceTemplate;
 use App\Models\HazardAlert;
+use App\Models\NewsItem;
 use App\Models\Region;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /*
- * Action steps for one alert in one region (BE-07, keputusan "Arahan AI").
- * The fixed template always exists; AI may only pick/reorder template steps and add
- * location detail. Anything else (new steps, other levels, predictions) falls back to the template.
+ * Action steps for one alert in one region (BE-07, keputusan "Arahan AI (diubah)").
+ * The API rarely carries steps, so AI writes them, but only from valid material the server
+ * hands over (official MAGMA recommendation, BNPB-based template, pemda guides); every step
+ * must name its material. Anything else (no source, other status, prediction) falls back to
+ * the template, which always exists. AI never picks the destination: the phone computes it.
  */
 class GuidanceWriter
 {
+    private const MAX_STEPS = 7;
+
+    private const MAX_STEP_CHARS = 300;
+
     public function __construct(private ZaiClient $ai) {}
 
-    /** @return array{title: string, steps: list<string>, mode: string, source: string, source_url: ?string, is_example: bool}|null */
+    /** @return array{title: string, steps: list<string>, mode: string, source: string, source_url: ?string, is_example: bool, sources?: list<array>, step_sources?: list<list<string>>}|null */
     public function forAlert(HazardAlert $alert, ?Region $region): ?array
     {
         $template = GuidanceTemplate::where('kind', $alert->kind)->where('tier', '<=', max(1, (int) $alert->tier))
@@ -34,15 +41,17 @@ class GuidanceWriter
             'source_url' => $template->source_url,
             'is_example' => $template->is_example,
         ];
-        if (! config('geosiga.ai.enabled') || $region === null) {
+        if (! config('geosiga.ai.enabled')) {
             return $base;
         }
 
-        return Cache::remember("guidance:{$alert->id}:{$region->id}:{$template->updated_at?->timestamp}",
-            now()->addMinutes(config('geosiga.ai.cache_minutes')),
-            function () use ($alert, $region, $template, $base) {
+        $materials = $this->materials($alert, $region, $template);
+        $key = 'guidance:'.$alert->id.':'.($region->id ?? 0).':'.md5(json_encode($materials));
+
+        return Cache::remember($key, now()->addMinutes(config('geosiga.ai.cache_minutes')),
+            function () use ($alert, $materials, $base) {
                 try {
-                    return ['steps' => $this->adapt($alert, $region, $template), 'mode' => 'ai'] + $base;
+                    return $this->write($alert, $materials) + $base;
                 } catch (RuntimeException $e) {
                     Log::info('AI guidance fell back to template', ['alert' => $alert->id, 'reason' => $e->getMessage()]);
 
@@ -51,51 +60,95 @@ class GuidanceWriter
             });
     }
 
-    /** @return list<string> */
-    private function adapt(HazardAlert $alert, Region $region, GuidanceTemplate $template): array
+    /**
+     * Valid material, each with an id the AI must cite.
+     *
+     * @return array<string, array{label: string, url: ?string, isi: string|list<string>}>
+     */
+    public function materials(HazardAlert $alert, ?Region $region, GuidanceTemplate $template): array
     {
-        $system = AiGuard::rules()."\n\nTUGAS: ".'Anda menyusun arahan tindakan warga ala BPBD dalam Bahasa Indonesia sederhana. '
-            .'Hanya boleh memakai langkah dari daftar "langkah_templat": pilih, urutkan, dan boleh menambah detail lokasi '
-            .'(nama desa, titik kumpul, arah, jarak, sungai) dari data yang diberikan. Dilarang menambah langkah baru, '
-            .'menyebut atau mengubah tingkat/status selain "status_resmi" persis, atau memprediksi kejadian. '
-            .'Jawab JSON: {"langkah":[{"dari":<nomor langkah templat>,"teks":"..."}]}';
+        $m = ['S1' => ['label' => $template->source, 'url' => $template->source_url, 'isi' => $template->steps]];
+
+        if ($alert->kind === 'volcano' && $alert->area) {
+            $report = NewsItem::where('kind', 'laporan_aktivitas')
+                ->where('title', 'like', "Laporan aktivitas {$alert->area} %")
+                ->latest('published_at')->first();
+            if (! empty($report?->content['rekomendasi'])) {
+                $m['S2'] = ['label' => "Rekomendasi resmi PVMBG ({$report->title})", 'url' => $report->url,
+                    'isi' => $report->content['rekomendasi']];
+            }
+        }
+
+        $guides = $region?->localGuides()->where(fn ($q) => $q->whereNull('kind')->orWhere('kind', $alert->kind))
+            ->limit(3)->get() ?? [];
+        foreach ($guides as $i => $guide) {
+            $m['P'.($i + 1)] = ['label' => "Panduan pemda {$region->name}: {$guide->title}", 'url' => null,
+                'isi' => mb_substr($guide->body, 0, 1500)];
+        }
+
+        return $m;
+    }
+
+    /** @return array{steps: list<string>, step_sources: list<list<string>>, sources: list<array>, mode: string, source: string, source_url: ?string} */
+    private function write(HazardAlert $alert, array $materials): array
+    {
+        $system = AiGuard::rules()."\n\nTUGAS: ".'Susun 3 sampai '.self::MAX_STEPS.' langkah tindakan warga ala BPBD dalam Bahasa Indonesia sederhana, '
+            .'paling penting lebih dulu. Setiap langkah HANYA boleh berisi hal yang tertulis di "bahan", dan wajib menyebut id bahan '
+            .'yang dipakai di "sumber". Rekomendasi resmi PVMBG (bila ada) diutamakan. Jangan menyebut nama atau koordinat titik kumpul; '
+            .'tujuan evakuasi dihitung aplikasi, cukup tulis "ikuti rute ke titik aman di aplikasi" bila perlu. Status hanya boleh '
+            .'ditulis persis seperti "status_resmi". Dilarang memprediksi. '
+            .'Jawab JSON: {"langkah":[{"teks":"...","sumber":["S1"]}]}';
         $user = json_encode([
             'jenis' => $alert->kind,
             'status_resmi' => $alert->official_level,
-            'wilayah' => $region->name,
-            'titik_kumpul' => $region->assemblyPoints()->pluck('name')->all(),
-            'panduan_lokal' => $region->localGuides()->pluck('title')->all(),
-            'langkah_templat' => collect($template->steps)->map(fn ($s, $i) => ['nomor' => $i + 1, 'teks' => $s])->all(),
+            'judul_peringatan' => $alert->title,
+            'bahan' => collect($materials)->map(fn ($m, $id) => ['id' => $id, 'judul' => $m['label'], 'isi' => $m['isi']])->values()->all(),
         ], JSON_UNESCAPED_UNICODE);
 
-        $out = $this->ai->json($system, $user)['langkah'] ?? null;
+        [$steps, $used] = $this->validated($this->ai->json($system, $user)['langkah'] ?? null,
+            array_keys($materials), (string) $alert->official_level);
 
-        return $this->validated($out, $template->steps, (string) $alert->official_level);
+        $cited = array_values(array_unique(array_merge(...$used)));
+        $sources = array_map(fn ($id) => ['id' => $id, 'label' => $materials[$id]['label'], 'url' => $materials[$id]['url']], $cited);
+
+        return [
+            'steps' => $steps,
+            'step_sources' => $used,
+            'sources' => $sources,
+            'mode' => 'ai',
+            'source' => implode('; ', array_column($sources, 'label')),
+            'source_url' => $sources[0]['url'] ?? null,
+        ];
     }
 
-    /** @return list<string> */
-    public function validated(mixed $out, array $templateSteps, string $officialLevel): array
+    /**
+     * @param  list<string>  $materialIds
+     * @return array{0: list<string>, 1: list<list<string>>}
+     */
+    public function validated(mixed $out, array $materialIds, string $officialLevel): array
     {
-        if (! is_array($out) || $out === [] || count($out) > count($templateSteps)) {
+        if (! is_array($out) || $out === [] || count($out) > self::MAX_STEPS) {
             throw new RuntimeException('AI output shape');
         }
-        $used = [];
         $steps = [];
+        $used = [];
         foreach ($out as $step) {
-            $from = (int) ($step['dari'] ?? 0);
             $text = trim((string) ($step['teks'] ?? ''));
-            $original = $templateSteps[$from - 1] ?? null;
-            if ($original === null || isset($used[$from]) || $text === '' || mb_strlen($text) > mb_strlen($original) + 200) {
-                throw new RuntimeException('AI step not from template');
+            $ids = array_values(array_unique(array_filter((array) ($step['sumber'] ?? []), 'is_string')));
+            if ($text === '' || mb_strlen($text) > self::MAX_STEP_CHARS || in_array($text, $steps, true)) {
+                throw new RuntimeException('AI step empty, too long or repeated');
+            }
+            if ($ids === [] || array_diff($ids, $materialIds) !== []) {
+                throw new RuntimeException('AI step without valid source');
             }
             // Any level/status mention must be the official text verbatim (Ketentuan Teknis 8.3).
             if (AiGuard::violates($text, [$officialLevel])) {
                 throw new RuntimeException('AI changed status or predicted');
             }
-            $used[$from] = true;
             $steps[] = $text;
+            $used[] = $ids;
         }
 
-        return $steps;
+        return [$steps, $used];
     }
 }

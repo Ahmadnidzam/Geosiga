@@ -193,6 +193,10 @@ class RoadGraph {
       }
     }
     if (g[t].isInfinite) return null;
+    return _result(prev, t, w, mode);
+  }
+
+  RouteResult _result(Int32List prev, int t, Float32List? w, TravelMode mode) {
     final path = <LatLng>[];
     var metres = 0.0, zone = 0.0;
     for (var v = t; v != -1; v = prev[v]) {
@@ -215,6 +219,110 @@ class RoadGraph {
       zoneMetres: zone,
     );
   }
+
+  /// Nearest safe point by road (keputusan "Tujuan evakuasi"), computed here,
+  /// offline, without API or AI: the first road node, in the same weighted
+  /// cost order as [route], that lies outside every zone in [danger] (1 =
+  /// inside a PVMBG zone) and more than [buffer] metres by road from it.
+  /// Null when there is no zone data or no reachable safe node.
+  RouteResult? safePoint(
+    LatLng from,
+    Uint8List danger, {
+    TravelMode mode = TravelMode.walk,
+    Float32List? weights,
+    double buffer = 500,
+  }) {
+    final s = nearest(from, mode);
+    if (s < 0 || !danger.contains(1)) return null;
+    final allowed = mode == TravelMode.walk ? _walk : _motor;
+    final n = _lat.length;
+
+    // Road distance from the nearest zone node, explored only up to [buffer].
+    final near = Float64List(n)..fillRange(0, n, double.infinity);
+    final heap = _Heap();
+    for (var i = 0; i < n; i++) {
+      if (danger[i] == 1) {
+        near[i] = 0;
+        heap.push(i, 0);
+      }
+    }
+    while (heap.isNotEmpty) {
+      final u = heap.pop();
+      for (var e = _start[u]; e < _start[u + 1]; e++) {
+        final v = _to[e], d = near[u] + _metres[e];
+        if (d <= buffer && d < near[v]) {
+          near[v] = d;
+          heap.push(v, d);
+        }
+      }
+    }
+
+    // Dijkstra from the user until the first safe node.
+    final g = Float64List(n)..fillRange(0, n, double.infinity);
+    final prev = Int32List(n)..fillRange(0, n, -1);
+    final closed = Uint8List(n);
+    g[s] = 0;
+    heap.push(s, 0);
+    while (heap.isNotEmpty) {
+      final u = heap.pop();
+      if (closed[u] == 1) continue;
+      closed[u] = 1;
+      if (near[u].isInfinite) return _result(prev, u, weights, mode);
+      for (var e = _start[u]; e < _start[u + 1]; e++) {
+        final v = _to[e];
+        if (allowed[e] == 0 || closed[v] == 1) continue;
+        final k = weights == null ? 1.0 : math.max(weights[u], weights[v]);
+        final cost = g[u] + _metres[e] * k;
+        if (cost < g[v]) {
+          g[v] = cost;
+          prev[v] = u;
+          heap.push(v, cost);
+        }
+      }
+    }
+    return null;
+  }
+
+  /// Node mask: 1 where any of [zones] marks the node (weight above 1).
+  Uint8List dangerMask(List<HazardRaster> zones) {
+    final m = Uint8List(_lat.length);
+    for (var i = 0; i < _lat.length; i++) {
+      final p = point(i);
+      if (zones.any((z) => z.weightAt(p) > 1)) m[i] = 1;
+    }
+    return m;
+  }
+
+  /// Safe point and routes to [targets] in one background isolate (graph
+  /// parsed and rasters sampled once). [safeZones] are the zones a safe
+  /// point must be outside of; empty means no safe point is computed.
+  static Future<({RouteResult? safe, List<RouteResult?> routes})>
+  planInBackground(
+    ByteData graph,
+    LatLng from,
+    List<LatLng> targets, {
+    TravelMode mode = TravelMode.walk,
+    List<HazardRaster> hazards = const [],
+    List<HazardRaster> safeZones = const [],
+    double buffer = 500,
+  }) => Isolate.run(() {
+    final g = RoadGraph.parse(graph);
+    final w = hazards.isEmpty ? null : g.weights(hazards);
+    return (
+      safe: safeZones.isEmpty
+          ? null
+          : g.safePoint(
+              from,
+              g.dangerMask(safeZones),
+              mode: mode,
+              weights: w,
+              buffer: buffer,
+            ),
+      routes: [
+        for (final t in targets) g.route(from, t, mode: mode, weights: w),
+      ],
+    );
+  });
 
   /// Parse and route in a background isolate so the UI never freezes.
   static Future<RouteResult?> routeInBackground(

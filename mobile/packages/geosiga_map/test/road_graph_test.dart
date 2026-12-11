@@ -115,6 +115,26 @@ void main() {
     expect(out.zoneMetres, greaterThan(0));
   });
 
+  test('safe point: first road node outside the zone plus 500 m by road', () {
+    // A straight road east, nodes every 300 m; zone covers nodes 0-2.
+    final line = RoadGraph.parse(
+      graph(
+        [for (var i = 0; i < 8; i++) (0.0, i * 0.0027)],
+        [for (var i = 0; i < 7; i++) (i, i + 1, 300, 7)],
+      ),
+    );
+    final danger = Uint8List(8)..setAll(0, [1, 1, 1]);
+    final r = line.safePoint(const LatLng(0, 0), danger)!;
+    // Node 3 is 300 m from the zone, node 4 is 600 m: the first beyond 500 m.
+    expect(r.points.last, const LatLng(0, 0.0108));
+    expect(r.metres, 1200);
+
+    // Already 600 m clear of the zone: the safe point is where the user is.
+    expect(line.safePoint(const LatLng(0, 0.0108), danger)!.metres, 0);
+    // No zone data: nothing to compute.
+    expect(line.safePoint(const LatLng(0, 0), Uint8List(8)), isNull);
+  });
+
   test('turn-by-turn steps from the route shape', () {
     final r = RouteResult(
       points: const [LatLng(0, 0), LatLng(0, 0.005), LatLng(0.005, 0.005)],

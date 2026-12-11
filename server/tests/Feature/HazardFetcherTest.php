@@ -107,6 +107,28 @@ class HazardFetcherTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->url(), 'limit=10'));
     }
 
+    public function test_volcano_report_keeps_official_text(): void
+    {
+        config(['magma.report_volcanoes' => ['TST']]);
+        $this->magma([self::MAGMA.'/api/v2/volcano/var/TST' => Http::response(['data' => [[
+            'gunung_api' => ['nama' => 'Contoh'],
+            'laporan_terakhir' => ['noticenumber' => '202601011800', 'tanggal' => '2026-01-01',
+                'visual' => ['deskripsi' => 'Asap kawah nihil.', 'lainnya' => 'Guguran lava 1.900 m.'],
+                'gempa' => ['deskripsi' => ['14 kali gempa Hybrid.']],
+                'rekomendasi' => '1. Tidak beraktivitas di daerah potensi bahaya. Suhu 18&deg;C'],
+            'url' => self::MAGMA.'/api/v2/volcano/var/TST/x',
+            'share' => ['url' => 'https://example.test/laporan'],
+        ]]])]);
+
+        app(HazardFetcher::class)->run('magma.volcano-report');
+
+        $news = NewsItem::sole();
+        $this->assertSame('Laporan aktivitas Contoh 2026-01-01', $news->title);
+        $this->assertSame('1. Tidak beraktivitas di daerah potensi bahaya. Suhu 18°C', $news->content['rekomendasi']);
+        $this->assertSame('Asap kawah nihil. Guguran lava 1.900 m.', $news->content['visual']);
+        $this->assertSame('https://example.test/laporan', $news->url); // public page, not the token-only API URL
+    }
+
     public function test_failure_is_recorded_not_thrown(): void
     {
         $this->magma([self::MAGMA.'/*' => Http::response([], 500)]);

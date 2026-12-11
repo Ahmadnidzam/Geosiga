@@ -75,7 +75,6 @@ class _ActionPageState extends State<ActionPage> {
   Future<void> _computeRoute() async {
     final me = _me, map = _map, package = _package;
     if (me == null || map == null || package == null) return;
-    if (package.assemblyPoints.isEmpty) return;
     setState(() => _routing = true);
     final options = await EvacRoutes.plan(package, map, me, _mode);
     final inZone = await EvacRoutes.insideZone(me);
@@ -218,7 +217,7 @@ class _ActionPageState extends State<ActionPage> {
                 const SizedBox(height: 12),
                 Semantics(
                   header: true,
-                  child: Text('Menuju titik kumpul', style: t.titleLarge),
+                  child: Text('Menuju titik aman', style: t.titleLarge),
                 ),
                 const SizedBox(height: 8),
                 SegmentedButton<TravelMode>(
@@ -336,18 +335,19 @@ class _ActionPageState extends State<ActionPage> {
   }
 
   String _routeSummary() {
-    if ((_package?.assemblyPoints ?? []).isEmpty) {
-      return 'Belum ada titik kumpul tersimpan. Sambungkan internet sekali, atau ikuti arahan petugas.';
-    }
     if (_me == null) {
       return 'Lokasi Anda belum didapat. Nyalakan GPS untuk melihat rute.';
     }
     if (_routing) return 'Menghitung rute di HP...';
+    if (_options.isEmpty) {
+      return 'Tidak ada tujuan evakuasi: posisi Anda di luar zona PVMBG yang tersimpan (lebih dari 500 m), atau peta zona dan titik kumpul belum tersimpan. Ikuti arahan petugas.';
+    }
     if (_route != null) {
       final r = _route!;
       return '${_best?.name}: ${fmtMetres(r.metres)}, sekitar ${r.duration.inMinutes} menit '
           '${_mode == TravelMode.walk ? 'jalan kaki' : 'naik motor'}. '
           '${zoneNote(r, inside: _inZone)} '
+          '${_best!.computed ? '${EvacRoutes.safeNote} ' : ''}'
           'Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
     }
     return '${_best?.name ?? 'Titik kumpul'}: ${_routeNote ?? ''}';

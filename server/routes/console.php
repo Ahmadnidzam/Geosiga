@@ -21,3 +21,4 @@ Schedule::command('queue:work', ['--stop-when-empty', '--max-time=50'])->everyMi
 
 // PVMBG hazard map tiles (BE-15): once a day, agreed with the organisers; tiles stay cached on the server.
 Schedule::command('geosiga:hazard-map')->dailyAt('02:30')->timezone('Asia/Jakarta')->withoutOverlapping();
+Schedule::command('geosiga:summarize-news')->everyTenMinutes()->withoutOverlapping();

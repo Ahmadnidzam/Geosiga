@@ -72,7 +72,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Wilayah demo: Kabupaten Magelang (Merapi).
 - Repositori kode (11 Des 2026): https://github.com/Ahmadnidzam/Geosiga (privat), menggantikan repositori publik Agelino/Geosiga. `plan/MAGMA.env` dan kredensial lain tidak boleh masuk ke repositori. Dokumen rahasia lain tidak boleh disimpan di folder proyek ini sama sekali.
 - Basis data server (11 Des 2026): MySQL (driver `mysql` Laravel). Lokal memakai XAMPP (MariaDB 10.11, kompatibel MySQL). Uji otomatis boleh memakai SQLite in-memory.
-- Arahan AI dan rute (11 Des 2026): AI daring menyesuaikan templat arahan per jenis bencana dengan rekomendasi resmi dan lokasi, tanpa menambah langkah atau mengubah status; AI menentukan asal/tujuan rute, mesin routing menghitung jalurnya. Rincian di `plan/PM/KEPUTUSAN.md`.
+- Arahan AI dan rute (11 Des 2026, diubah): AI daring menulis langkah hanya dari bahan valid (rekomendasi resmi MAGMA bila ada, templat BNPB, panduan pemda, zona PVMBG), tiap langkah menyebut sumber, tanpa mengubah status; tujuan evakuasi dihitung sistem di HP (titik aman di luar zona PVMBG + 500 m), titik kumpul pemda opsional, AI tidak memilih tujuan. AI daring juga meringkas berita dan menjadi asisten; AI luring dipakai setiap kali luring. Rincian di `plan/PM/KEPUTUSAN.md`.
 - Jadwal (11 Des 2026): tanpa jadwal per tanggal; sprint dieksekusi berurutan; seluruh kode selesai paling lambat 12 Des 2026.
 - Fitur bawaan (11 Des 2026): edukasi (materi pemda) dan berita (siaran resmi MAGMA), selain peringatan, popup tindakan, paket evakuasi, dan asisten.
 - Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).

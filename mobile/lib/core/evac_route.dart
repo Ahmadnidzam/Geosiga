@@ -4,7 +4,8 @@ import 'evac_package.dart';
 import 'hazard_map.dart';
 import 'map_assets.dart';
 
-/// One assembly point and the road route to it (null: no connected road).
+/// One destination and the road route to it (null: no connected road):
+/// the computed safe point, or a pemda assembly point.
 class RouteOption {
   const RouteOption(this.place, this.route);
 
@@ -12,6 +13,9 @@ class RouteOption {
   final RouteResult? route;
 
   String get name => '${place['name']}';
+
+  /// True for the safe point computed on the phone (not a pemda location).
+  bool get computed => place['computed'] == true;
 
   LatLng get point => LatLng(
     (place['latitude'] as num).toDouble(),
@@ -24,19 +28,29 @@ class RouteOption {
       : route!.metres + route!.zoneMetres * HazardRaster.avoidWeight;
 }
 
-/// Routes to the three nearest assembly points on the phone, around PVMBG
-/// zones (MB-14). The first option is the best one.
+/// Destinations on the phone, offline (keputusan "Tujuan evakuasi"): first
+/// the nearest safe point computed from the PVMBG zones, then the three
+/// nearest pemda assembly points, all routed around the zones (MB-14).
 class EvacRoutes {
-  static List<HazardRaster>? _rasters;
+  static const safeName = 'Titik aman terdekat';
+  static const safeNote =
+      'Titik aman dihitung di HP dari peta zona PVMBG: titik jalan terdekat di luar '
+      'KRB dan zona rekomendasi, lebih dari 500 m lewat jalan dari zona. Bukan tempat '
+      'pengungsian resmi; ikuti arahan petugas.';
+
+  static List<HazardRaster>? _rasters, _avoid;
 
   /// Zone rasters for routing, decoded once per app run.
   static Future<List<HazardRaster>> rasters() async {
     if (_rasters != null) return _rasters!;
-    final out = <HazardRaster>[];
+    final out = <HazardRaster>[], avoid = <HazardRaster>[];
     for (final l in await HazardMapStore.load()) {
       final r = await l.raster();
-      if (r != null) out.add(r);
+      if (r == null) continue;
+      out.add(r);
+      if (l.role == HazardRole.avoid) avoid.add(r);
     }
+    _avoid = avoid;
     return _rasters = out;
   }
 
@@ -46,7 +60,7 @@ class EvacRoutes {
       (await rasters()).any((r) => r.weightAt(p) >= HazardRaster.avoidWeight);
 
   /// Call after new tiles are downloaded.
-  static void forgetRasters() => _rasters = null;
+  static void forgetRasters() => _rasters = _avoid = null;
 
   static Future<List<RouteOption>> plan(
     EvacPackage package,
@@ -62,17 +76,29 @@ class EvacRoutes {
             .compareTo(d.as(LengthUnit.Meter, me, RouteOption(b, null).point)),
       );
     final near = places.take(3).toList();
-    if (near.isEmpty) return const [];
-    final routes = await RoadGraph.routeManyInBackground(
+    final hazards = await rasters();
+    final r = await RoadGraph.planInBackground(
       map.graph,
       me,
       [for (final p in near) RouteOption(p, null).point],
       mode: mode,
-      hazards: await rasters(),
+      hazards: hazards,
+      safeZones: _avoid ?? const [],
     );
+    final safe = r.safe;
     return [
-      for (var i = 0; i < near.length; i++) RouteOption(near[i], routes[i]),
-    ]..sort((a, b) => a.score.compareTo(b.score));
+      // Already clear of every zone (0 m): no computed destination needed.
+      if (safe != null && safe.metres > 0)
+        RouteOption({
+          'name': safeName,
+          'latitude': safe.points.last.latitude,
+          'longitude': safe.points.last.longitude,
+          'computed': true,
+        }, safe),
+      ...[
+        for (var i = 0; i < near.length; i++) RouteOption(near[i], r.routes[i]),
+      ]..sort((a, b) => a.score.compareTo(b.score)),
+    ];
   }
 }
 

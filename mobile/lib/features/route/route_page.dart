@@ -254,7 +254,7 @@ class _RoutePageState extends State<RoutePage> {
               steps: steps,
               current: _navigating ? _stepIdx : null,
               destination: _sel?.name,
-              noPlaces: widget.package.assemblyPoints.isEmpty,
+              noPlaces: !_routing && _candidates.isEmpty,
               navigating: _navigating,
               onStart: _start,
               onStop: _stop,
@@ -287,6 +287,7 @@ class _RoutePageState extends State<RoutePage> {
       ...zoneTimes,
       if (_layers.isEmpty)
         'Peta zona belum tersimpan di HP; sambungkan internet sekali.',
+      if (_sel?.computed ?? false) EvacRoutes.safeNote,
       'Jalan: © OpenStreetMap contributors. Rute dihitung di HP; jalan bisa tertutup, ikuti petugas.',
       'GEOSIGA bukan kanal peringatan resmi PVMBG.',
     ].join('\n');
@@ -300,7 +301,7 @@ class _RoutePageState extends State<RoutePage> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(title: Text('Pilih titik kumpul')),
+            const ListTile(title: Text('Pilih tujuan')),
             for (var i = 0; i < _candidates.length; i++)
               ListTile(
                 minTileHeight: 56,
@@ -314,7 +315,8 @@ class _RoutePageState extends State<RoutePage> {
                   _candidates[i].route == null
                       ? 'Tidak ada jalan yang terhubung'
                       : '${_candidates[i].route!.duration.inMinutes} menit · ${fmtMetres(_candidates[i].route!.metres)}'
-                            '${_candidates[i].route!.zoneMetres > 0 ? ' · melewati zona bahaya' : ''}',
+                            '${_candidates[i].route!.zoneMetres > 0 ? ' · melewati zona bahaya' : ''}'
+                            '${_candidates[i].computed ? ' · hitungan sistem' : ' · titik kumpul pemda'}',
                 ),
                 onTap: () => Navigator.pop(c, i),
               ),
@@ -456,14 +458,14 @@ class _TopCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Ke: ${destination ?? 'titik kumpul'}',
+                                  'Ke: ${destination ?? 'titik aman'}',
                                   style: t.titleMedium,
                                 ),
                               ),
                               if (onPickDestination != null)
                                 const Icon(
                                   Icons.swap_vert,
-                                  semanticLabel: 'Ganti titik kumpul',
+                                  semanticLabel: 'Ganti tujuan',
                                 ),
                             ],
                           ),
@@ -599,12 +601,7 @@ class _Sheet extends StatelessWidget {
               ),
             ),
           ),
-          if (noPlaces)
-            Text(
-              'Belum ada titik kumpul tersimpan. Sambungkan internet sekali, atau ikuti arahan petugas.',
-              style: t.bodyLarge,
-            )
-          else if (routing)
+          if (routing)
             const Row(
               children: [
                 SizedBox.square(
@@ -615,9 +612,14 @@ class _Sheet extends StatelessWidget {
                 Text('Menghitung rute di HP...'),
               ],
             )
+          else if (noPlaces)
+            Text(
+              'Tidak ada tujuan evakuasi: posisi Anda di luar zona PVMBG yang tersimpan (lebih dari 500 m), atau peta zona dan titik kumpul belum tersimpan. Ikuti arahan petugas.',
+              style: t.bodyLarge,
+            )
           else if (r == null)
             Text(
-              'Tidak ada jalan yang terhubung ke titik kumpul. Ikuti arahan petugas atau telepon 112.',
+              'Tidak ada jalan yang terhubung ke tujuan. Ikuti arahan petugas atau telepon 112.',
               style: t.bodyLarge,
             )
           else ...[
