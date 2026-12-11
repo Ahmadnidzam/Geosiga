@@ -19,19 +19,26 @@ use Throwable;
 class HazardFetcher
 {
     /**
-     * Task => interval in minutes. MAGMA budget: 720 + 288 + 4 x 96 + 96 per extra
-     * report volcano ≈ 1,500 requests/day of the 5,000 allowed (Technical Provisions 3.1).
+     * Task => interval in minutes. MAGMA budget: 1,440 x 2 + 480 + 288 x 2 + 288 per
+     * report volcano + ≤24 logins ≈ 4,250 requests/day of the 5,000 allowed
+     * (Technical Provisions 3.1); PollingBudgetTest keeps it under 85%.
      */
     public const TASKS = [
-        'magma.volcano-status' => 2,
-        'magma.eruption' => 5,
-        'magma.ground-movement' => 15,
-        'magma.press-release' => 15,
-        'magma.earthquake-review' => 15,
-        'magma.volcano-report' => 15,
+        'magma.volcano-status' => 1,
+        'magma.eruption' => 1,
+        'magma.ground-movement' => 3,
+        'magma.press-release' => 5,
+        'magma.earthquake-review' => 5,
+        'magma.volcano-report' => 5,
         'bmkg.earthquake' => 1,
         'bmkg.weather' => 1,
     ];
+
+    /** Data is stale after three missed polls, minimum 5 minutes (Technical Provisions 8.4). */
+    public static function maxAgeMinutes(string $task): int
+    {
+        return max(5, 3 * self::TASKS[$task]);
+    }
 
     private const ZONES = ['WIB' => 'Asia/Jakarta', 'WITA' => 'Asia/Makassar', 'WIT' => 'Asia/Jayapura'];
 

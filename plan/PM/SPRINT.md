@@ -15,6 +15,7 @@ Hosting (OPS-01) dibahas saat Sprint 3 dimulai.
 ## Lanjut dari sini (11 Des 2026, checkpoint Sprint 1)
 - Selesai: Sprint 0 kecuali U-01 dan U-02; kode Sprint 1 (BE-03..BE-06, BE-10, BE-11, MB-02). Mesin routing: GraphHopper.
 - Uji manual dilakukan sekali setelah semua kode (server, web pemda, mobile) selesai (keputusan pengguna 11 Des). Data BMKG asli sudah berhasil diambil.
+- **Hasil 11 Des 13.11–13.18 WIB:** langkah 1, 2, dan 4 lulus (semua tugas `ok`, tanpa peringatan ganda; rincian di CHANGELOG). Tinggal langkah 3 (HP).
 - **Uji checkpoint dengan data asli (saat uji akhir):**
   1. `php artisan geosiga:fetch magma.volcano-status` → 1 login + 1 permintaan; cek `GET /api/status` menampilkan status Merapi persis seperti MAGMA.
   2. Jalankan tugas lain sekali: `magma.eruption`, `magma.ground-movement`, `magma.press-release`, `magma.earthquake-review`, `magma.volcano-report`, `bmkg.earthquake`, `bmkg.weather` (6 permintaan MAGMA, token dipakai ulang).

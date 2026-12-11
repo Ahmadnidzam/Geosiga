@@ -20,3 +20,6 @@ Thumbs.db
 # Firebase service account keys (must stay outside the repo)
 *firebase-adminsdk*.json
 service-account*.json
+
+# Claude Code session logs (local only)
+.claude/logs/

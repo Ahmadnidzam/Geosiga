@@ -37,12 +37,13 @@ class _HomePageState extends State<HomePage> {
   Payload? _alerts;
   String? _error;
   Timer? _timer;
+  bool _staleNoticeShown = false;
 
   @override
   void initState() {
     super.initState();
     _refresh();
-    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _refresh());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
   }
 
   @override
@@ -90,6 +91,7 @@ class _HomePageState extends State<HomePage> {
         _alerts = results[1];
         _error = null;
       });
+      _noticeStale(results[0].notCurrent || results[1].notCurrent);
       await _notifyNew(results[1]);
     } on Exception {
       if (!mounted) return;
@@ -99,6 +101,25 @@ class _HomePageState extends State<HomePage> {
             'Data tidak tersedia. Periksa koneksi lalu tarik ke bawah untuk mencoba lagi.',
       );
     }
+  }
+
+  /// Stale data is announced once per episode by snackbar; the footer keeps
+  /// marking it as not current while it lasts (Technical Provisions 8.4).
+  void _noticeStale(bool notCurrent) {
+    if (!notCurrent) {
+      _staleNoticeShown = false;
+      return;
+    }
+    if (_staleNoticeShown) return;
+    _staleNoticeShown = true;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Data tidak terkini. Terakhir diperbarui ${_lastUpdate(_status!)}.',
+        ),
+        duration: const Duration(seconds: 6),
+      ),
+    );
   }
 
   @override
@@ -158,16 +179,16 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             if (status != null) ...[
-              if (status.notCurrent || (alerts?.notCurrent ?? false))
-                _Banner(
-                  'Data tidak terkini. Terakhir diperbarui ${_lastUpdate(status)}.',
-                ),
               _Section('Peringatan aktif'),
               ..._alertCards(alerts),
               _Section('Tingkat aktivitas gunung api'),
               ..._volcanoTiles(status),
               const SizedBox(height: 16),
-              _Footer(status),
+              _Footer(
+                status,
+                updated: _lastUpdate(status),
+                notCurrent: status.notCurrent || (alerts?.notCurrent ?? false),
+              ),
             ],
           ],
         ),
@@ -350,12 +371,19 @@ class _Section extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer(this.payload);
+  const _Footer(
+    this.payload, {
+    required this.updated,
+    required this.notCurrent,
+  });
 
   final Payload payload;
+  final String updated;
+  final bool notCurrent;
 
   @override
   Widget build(BuildContext context) => Text(
+    'Diperbarui $updated${notCurrent ? ' · TIDAK TERKINI' : ''}\n'
     '${payload.meta['source'] ?? 'Sumber: MAGMA Indonesia, PVMBG'}\n'
     '${payload.meta['disclaimer'] ?? 'GEOSIGA bukan kanal peringatan resmi PVMBG.'}',
     style: Theme.of(context).textTheme.bodySmall,

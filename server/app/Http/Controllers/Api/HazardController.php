@@ -112,8 +112,7 @@ class HazardController extends Controller
         $feeds = [];
         foreach ($tasks as $task) {
             $fetchedAt = $states[$task]->fetched_at ?? null;
-            // Stale after three missed polls (minimum 5 minutes).
-            $maxAge = max(5, 3 * HazardFetcher::TASKS[$task]);
+            $maxAge = HazardFetcher::maxAgeMinutes($task);
             $feeds[$task] = [
                 'fetched_at' => $fetchedAt?->toIso8601String(),
                 'stale' => $fetchedAt === null || $fetchedAt->lt(now()->subMinutes($maxAge)),

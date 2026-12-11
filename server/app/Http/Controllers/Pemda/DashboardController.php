@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HelpRequest;
 use App\Models\SourceState;
 use App\Models\VolcanoStatus;
+use App\Services\Hazard\HazardFetcher;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -23,8 +24,8 @@ class DashboardController extends Controller
             'region' => $region,
             'volcanoes' => VolcanoStatus::whereIn('name', $region->volcanoes)->orderByDesc('level')->get(),
             'fetchedAt' => $state?->fetched_at,
-            // Same rule as the API (HazardController): stale after 3 polling intervals, min 5 minutes.
-            'stale' => $state?->fetched_at === null || $state->fetched_at->lt(now()->subMinutes(6)),
+            'stale' => $state?->fetched_at === null
+                || $state->fetched_at->lt(now()->subMinutes(HazardFetcher::maxAgeMinutes('magma.volcano-status'))),
             'threats' => $region->activeThreats(),
             'stats' => [
                 'pemda_consent' => $devices->count(),

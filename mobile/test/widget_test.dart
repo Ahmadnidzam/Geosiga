@@ -112,7 +112,10 @@ void main() {
     await tester.pumpWidget(await _app(api));
     await tester.pumpAndSettle();
 
+    // Snackbar announces it once; the footer keeps marking it after the snackbar goes.
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(find.textContaining('Data tidak terkini'), findsOneWidget);
+    expect(find.textContaining('TIDAK TERKINI'), findsOneWidget);
     expect(find.textContaining('Level III (Siaga)'), findsWidgets);
   });
 
