@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\EducationController;
 use App\Http\Controllers\Api\HazardController;
+use App\Http\Controllers\Api\HazardMapController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\RegionController;
 use App\Http\Middleware\AuthenticateDevice;
@@ -40,7 +41,16 @@ Route::controller(EducationController::class)->middleware('throttle:60,1')->pref
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/regions', [RegionController::class, 'index']);
     Route::get('/regions/{region:slug}', [RegionController::class, 'show']);
+    // Cached PVMBG hazard map tiles (BE-15); keys come from config, coordinates are integers.
+    Route::get('/regions/{region:slug}/hazard-map', [HazardMapController::class, 'show']);
 });
 
 // Online assistant (BE-14): z.ai over official data only; tight limit keeps AI cost and load low.
 Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:10,1');
+
+// Tile files for the evacuation package; many per download, so a looser limit.
+Route::middleware('throttle:600,1')->controller(HazardMapController::class)->group(function () {
+    Route::get('/hazard-map/{key}/{z}/{x}/{y}.png', 'tile')->whereIn('key', array_keys(config('geosiga.hazard_map.layers')))
+        ->whereNumber(['z', 'x', 'y']);
+    Route::get('/hazard-map/{key}/legend.png', 'legend')->whereIn('key', array_keys(config('geosiga.hazard_map.layers')));
+});

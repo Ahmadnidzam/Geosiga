@@ -63,6 +63,17 @@ class GeosigaApi {
     }
   }
 
+  /// Raw bytes of /api/[path] (map tiles); throws on any failure.
+  Future<List<int>> bytes(String path) async {
+    final res = await _client
+        .get(Uri.parse('$_base/api/$path'))
+        .timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) {
+      throw http.ClientException('HTTP ${res.statusCode}');
+    }
+    return res.bodyBytes;
+  }
+
   /// Write call to /api/[path] with the device token. Returns the decoded
   /// body (empty for 204). Throws [ApiError] with the server's message.
   Future<Map<String, dynamic>> send(

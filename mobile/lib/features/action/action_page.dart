@@ -4,11 +4,13 @@ import 'package:geosiga_map/geosiga_map.dart';
 
 import '../../core/a11y.dart';
 import '../../core/evac_package.dart';
+import '../../core/evac_route.dart';
 import '../../core/format.dart';
 import '../../core/location.dart';
 import '../../core/map_assets.dart';
 import '../../core/open_link.dart';
 import '../../core/theme.dart';
+import '../route/route_page.dart';
 
 /// Action popup (MB-03): what to do now for one alert, from the offline
 /// package, with a map and an on-device route to the nearest assembly point.
@@ -29,9 +31,8 @@ class _ActionPageState extends State<ActionPage> {
   EvacPackage? _package;
   MapAssets? _map;
   LatLng? _me;
-  RouteResult? _route;
+  List<RouteOption> _options = const [];
   String? _routeNote;
-  Map<String, dynamic>? _target;
   TravelMode _mode = TravelMode.walk;
   bool _routing = false;
 
@@ -66,41 +67,39 @@ class _ActionPageState extends State<ActionPage> {
     await _computeRoute();
   }
 
+  RouteOption? get _best => _options.isEmpty ? null : _options.first;
+  RouteResult? get _route => _best?.route;
+
+  /// Best of the three nearest assembly points, around PVMBG zones (MB-14).
   Future<void> _computeRoute() async {
-    final me = _me, map = _map, points = _package?.assemblyPoints ?? [];
-    if (me == null || points.isEmpty) return;
-    LatLng at(Map<String, dynamic> p) => LatLng(
-      (p['latitude'] as num).toDouble(),
-      (p['longitude'] as num).toDouble(),
-    );
-    // shortcut: nearest by straight distance, not by route length; AI choice of destination (BE-07) is off.
-    final target = points.reduce(
-      (x, y) =>
-          const Distance().as(LengthUnit.Meter, me, at(x)) <=
-              const Distance().as(LengthUnit.Meter, me, at(y))
-          ? x
-          : y,
-    );
-    setState(() {
-      _target = target;
-      _routing = true;
-    });
-    final route = map == null
-        ? null
-        : await RoadGraph.routeInBackground(
-            map.graph,
-            me,
-            at(target),
-            mode: _mode,
-          );
+    final me = _me, map = _map, package = _package;
+    if (me == null || map == null || package == null) return;
+    if (package.assemblyPoints.isEmpty) return;
+    setState(() => _routing = true);
+    final options = await EvacRoutes.plan(package, map, me, _mode);
     if (!mounted) return;
     setState(() {
       _routing = false;
-      _route = route;
-      _routeNote = route == null
-          ? StraightLine(me, at(target)).describe()
+      _options = options;
+      _routeNote = options.isNotEmpty && options.first.route == null
+          ? StraightLine(me, options.first.point).describe()
           : null;
     });
+  }
+
+  void _openRoute() {
+    final me = _me, map = _map, package = _package;
+    if (me == null || map == null || package == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoutePage(
+          package: package,
+          map: map,
+          me: me,
+          simulation: widget.simulation,
+        ),
+      ),
+    );
   }
 
   Future<void> _speak(Map<String, dynamic>? g) async {
@@ -115,7 +114,7 @@ class _ActionPageState extends State<ActionPage> {
           'Status resmi: ${a['official_level']}.',
         for (var i = 0; i < steps.length; i++) 'Langkah ${i + 1}. ${steps[i]}',
         if (_route != null)
-          'Titik kumpul terdekat: ${_target?['name']}, sekitar ${(_route!.metres / 1000).toStringAsFixed(1)} kilometer.',
+          'Titik kumpul tujuan: ${_best?.name}, sekitar ${(_route!.metres / 1000).toStringAsFixed(1)} kilometer.',
       ].join(' '),
     );
   }
@@ -245,29 +244,45 @@ class _ActionPageState extends State<ActionPage> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 380,
+            height: 240,
             child: _map == null
                 ? const Center(child: CircularProgressIndicator())
-                : GeosigaMapView(
-                    base: _map!.base,
-                    center: _me,
-                    route: _route,
-                    points: [
-                      if (_me != null)
-                        MapPoint(_me!, MapPointKind.user, 'Anda'),
-                      for (final p
-                          in _package?.assemblyPoints ??
-                              <Map<String, dynamic>>[])
-                        MapPoint(
-                          LatLng(
-                            (p['latitude'] as num).toDouble(),
-                            (p['longitude'] as num).toDouble(),
-                          ),
-                          MapPointKind.assembly,
-                          '${p['name']}',
+                : Semantics(
+                    button: true,
+                    label: 'Buka peta rute layar penuh',
+                    child: GestureDetector(
+                      onTap: _openRoute,
+                      child: AbsorbPointer(
+                        child: GeosigaMapView(
+                          base: _map!.base,
+                          center: _me,
+                          route: _route,
+                          interactive: false,
+                          points: [
+                            if (_best != null)
+                              MapPoint(
+                                _best!.point,
+                                MapPointKind.destination,
+                                _best!.name,
+                              ),
+                            if (_me != null)
+                              MapPoint(_me!, MapPointKind.user, 'Anda'),
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: _me == null || _map == null ? null : _openRoute,
+              icon: const Icon(Icons.directions),
+              label: const Text('Lihat rute dan petunjuk arah'),
+            ),
           ),
           if (guides.isNotEmpty)
             Padding(
@@ -327,10 +342,12 @@ class _ActionPageState extends State<ActionPage> {
     if (_routing) return 'Menghitung rute di HP...';
     if (_route != null) {
       final r = _route!;
-      return '${_target?['name']}: ${(r.metres / 1000).toStringAsFixed(1)} km, sekitar ${r.duration.inMinutes} menit '
-          '${_mode == TravelMode.walk ? 'jalan kaki' : 'naik motor'}. Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
+      return '${_best?.name}: ${fmtMetres(r.metres)}, sekitar ${r.duration.inMinutes} menit '
+          '${_mode == TravelMode.walk ? 'jalan kaki' : 'naik motor'}. '
+          '${r.zoneMetres > 0 ? 'Masih melewati zona bahaya ${fmtMetres(r.zoneMetres)} karena tidak ada jalan lain. ' : 'Menghindari KRB II–III dan zona rekomendasi PVMBG. '}'
+          'Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
     }
-    return '${_target?['name'] ?? 'Titik kumpul'}: ${_routeNote ?? ''}';
+    return '${_best?.name ?? 'Titik kumpul'}: ${_routeNote ?? ''}';
   }
 }
 

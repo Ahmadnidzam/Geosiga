@@ -78,4 +78,42 @@ void main() {
   test('rejects foreign files', () {
     expect(() => RoadGraph.parse(ByteData(16)), throwsFormatException);
   });
+
+  test('PVMBG zone colour makes the route go around, and is reported', () {
+    // One zoom-12 tile at (0, 0); KRB III pink around node 1 only.
+    final tile = Uint8List(256 * 256 * 4);
+    for (var y = 0; y < 6; y++) {
+      for (var x = 20; x < 40; x++) {
+        tile.setAll((y * 256 + x) * 4, [255, 132, 151, 255]);
+      }
+    }
+    final krb = HazardRaster('krb', 12, {
+      HazardLayer.tileKey(2048, 2048): tile,
+    });
+    expect(krb.weightAt(const LatLng(0, 0.01)), HazardRaster.avoidWeight);
+    expect(krb.weightAt(const LatLng(0, 0)), 1);
+
+    final w = g.weights([krb]);
+    final r = g.route(from, to, weights: w)!;
+    expect(r.metres, 3200); // detour via node 2, real length not weighted
+    expect(r.zoneMetres, 0);
+
+    // Starting inside the zone still finds the way out, and says so.
+    final out = g.route(const LatLng(0, 0.01), to, weights: w)!;
+    expect(out.zoneMetres, greaterThan(0));
+  });
+
+  test('turn-by-turn steps from the route shape', () {
+    final r = RouteResult(
+      points: const [LatLng(0, 0), LatLng(0, 0.005), LatLng(0.005, 0.005)],
+      metres: 1100,
+      mode: TravelMode.walk,
+    );
+    final steps = routeSteps(r, destination: 'Balai Desa');
+    expect(steps.map((s) => s.turn), [Turn.start, Turn.left, Turn.arrive]);
+    expect(steps.first.text, 'Mulai ke arah timur');
+    expect(steps.last.text, 'Tiba di Balai Desa');
+    expect(fmtMetres(steps.first.metres), '560 m');
+    expect(fmtMetres(1430), '1,4 km');
+  });
 }

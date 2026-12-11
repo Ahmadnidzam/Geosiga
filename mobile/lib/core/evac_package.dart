@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device_session.dart';
+import 'evac_route.dart';
 import 'geosiga_api.dart';
+import 'hazard_map.dart';
 
 /// Evacuation package kept on the phone (MB-05): region, assembly points,
 /// local guides, action-step templates and per-alert guidance, downloaded
@@ -85,6 +87,10 @@ class EvacPackage {
           'alerts/${a['id']}/guidance${slug == null ? '' : '?region=$slug'}',
         );
         guidance['${a['id']}'] = g['guidance'];
+      }
+      if (slug != null) {
+        await HazardMapStore.refresh(api, slug);
+        EvacRoutes.forgetRasters();
       }
       final next = EvacPackage(region, templates, guidance, DateTime.now());
       final prefs = await SharedPreferences.getInstance();

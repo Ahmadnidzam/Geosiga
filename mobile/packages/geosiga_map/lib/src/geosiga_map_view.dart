@@ -5,7 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'base_map.dart';
 import 'road_graph.dart';
 
-enum MapPointKind { user, assembly }
+enum MapPointKind { user, assembly, destination }
 
 class MapPoint {
   const MapPoint(this.point, this.kind, this.label);
@@ -26,6 +26,10 @@ class GeosigaMapView extends StatelessWidget {
     this.route,
     this.center,
     this.onTapPoint,
+    this.overlays = const [],
+    this.controller,
+    this.zoom = 13,
+    this.interactive = true,
   });
 
   final BaseMapData base;
@@ -35,9 +39,18 @@ class GeosigaMapView extends StatelessWidget {
   final LatLng? center;
   final ValueChanged<MapPoint>? onTapPoint;
 
+  /// PVMBG hazard tiles (HazardLayer.overlays), under routes and markers.
+  final List<OverlayImage> overlays;
+  final MapController? controller;
+  final double zoom;
+
+  /// False for small previews: no pan or zoom.
+  final bool interactive;
+
   static const _paper = Color(0xFFF4EFE4);
   static const _accent = Color(0xFF234A7A);
   static const _danger = Color(0xFF9B2C1F);
+  static const _route = Color(0xFF2F6FD6);
 
   @override
   Widget build(BuildContext context) {
@@ -47,15 +60,22 @@ class GeosigaMapView extends StatelessWidget {
     return ColoredBox(
       color: _paper,
       child: FlutterMap(
+        mapController: controller,
         options: MapOptions(
           initialCenter: center ?? fallback,
-          initialZoom: 13,
+          initialZoom: zoom,
+          interactionOptions: InteractionOptions(
+            flags: interactive
+                ? InteractiveFlag.all & ~InteractiveFlag.rotate
+                : InteractiveFlag.none,
+          ),
           minZoom: 9,
           maxZoom: 18,
           backgroundColor: _paper,
         ),
         children: [
           _ByZoom(base: base),
+          if (overlays.isNotEmpty) OverlayImageLayer(overlayImages: overlays),
           if (zones.isNotEmpty)
             PolygonLayer(
               polygons: [
@@ -73,10 +93,10 @@ class GeosigaMapView extends StatelessWidget {
               polylines: [
                 Polyline(
                   points: route!.points,
-                  strokeWidth: 9,
-                  color: Colors.white,
+                  strokeWidth: 10,
+                  color: const Color(0xFF15325A),
                 ),
-                Polyline(points: route!.points, strokeWidth: 5, color: _accent),
+                Polyline(points: route!.points, strokeWidth: 6, color: _route),
               ],
             ),
           MarkerLayer(
@@ -93,16 +113,21 @@ class GeosigaMapView extends StatelessWidget {
                     button: onTapPoint != null,
                     child: GestureDetector(
                       onTap: onTapPoint == null ? null : () => onTapPoint!(p),
-                      child: Icon(
-                        p.kind == MapPointKind.user
-                            ? Icons.my_location
-                            : Icons.flag,
-                        size: p.kind == MapPointKind.user ? 28 : 36,
-                        color: p.kind == MapPointKind.user ? _danger : _accent,
-                        shadows: const [
-                          Shadow(color: Colors.white, blurRadius: 6),
-                        ],
-                      ),
+                      child: switch (p.kind) {
+                        MapPointKind.user => const _UserDot(),
+                        MapPointKind.destination => const Icon(
+                          Icons.location_on,
+                          size: 44,
+                          color: _danger,
+                          shadows: [Shadow(color: Colors.white, blurRadius: 6)],
+                        ),
+                        MapPointKind.assembly => const Icon(
+                          Icons.flag,
+                          size: 32,
+                          color: _accent,
+                          shadows: [Shadow(color: Colors.white, blurRadius: 6)],
+                        ),
+                      },
                     ),
                   ),
                 ),
@@ -190,4 +215,25 @@ class _ByZoom extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Blue position dot with a white ring and soft halo.
+class _UserDot extends StatelessWidget {
+  const _UserDot();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: const Color(0xFF2F6FD6),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [
+          BoxShadow(color: Color(0x552F6FD6), blurRadius: 0, spreadRadius: 10),
+        ],
+      ),
+    ),
+  );
 }

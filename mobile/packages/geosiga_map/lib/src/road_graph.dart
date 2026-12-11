@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:latlong2/latlong.dart';
 
+import 'hazard.dart';
+
 enum TravelMode { walk, motor }
 
 /// A computed route along OSM roads.
@@ -12,11 +14,17 @@ class RouteResult {
     required this.points,
     required this.metres,
     required this.mode,
+    this.zoneMetres = 0,
   });
 
   final List<LatLng> points;
   final double metres;
   final TravelMode mode;
+
+  /// Length still inside an avoided zone (KRB II/III, recommended zone):
+  /// 0 when the route stays out; >0 only when no other road exists, e.g.
+  /// the user starts inside a zone.
+  final double zoneMetres;
 
   /// Rough travel time: walking 4.5 km/h, motorbike 25 km/h on village roads.
   Duration get duration => Duration(
@@ -120,17 +128,35 @@ class RoadGraph {
     return best;
   }
 
-  /// A* from [from] to [to]; edges touching [avoid] polygons are skipped.
+  /// Cost multiplier per node from PVMBG hazard rasters (1 = no zone).
+  Float32List weights(List<HazardRaster> hazards) {
+    final w = Float32List(_lat.length)..fillRange(0, _lat.length, 1);
+    if (hazards.isEmpty) return w;
+    for (var i = 0; i < _lat.length; i++) {
+      final p = point(i);
+      for (final h in hazards) {
+        final v = h.weightAt(p);
+        if (v > w[i]) w[i] = v;
+      }
+    }
+    return w;
+  }
+
+  /// A* from [from] to [to]; edges touching [avoid] polygons are skipped and
+  /// edges in hazard zones cost [weights] times their length, so routes go
+  /// around zones whenever a road allows it.
   /// Returns null when no road path exists (caller shows a straight-line hint).
   RouteResult? route(
     LatLng from,
     LatLng to, {
     TravelMode mode = TravelMode.walk,
     List<List<LatLng>> avoid = const [],
+    Float32List? weights,
   }) {
     final s = nearest(from, mode), t = nearest(to, mode);
     if (s < 0 || t < 0) return null;
     final allowed = mode == TravelMode.walk ? _walk : _motor;
+    final w = weights;
     final blocked = Uint8List(_lat.length);
     if (avoid.isNotEmpty) {
       for (var i = 0; i < _lat.length; i++) {
@@ -158,7 +184,7 @@ class RoadGraph {
       for (var e = _start[u]; e < _start[u + 1]; e++) {
         final v = _to[e];
         if (allowed[e] == 0 || blocked[v] == 1 || closed[v] == 1) continue;
-        final cost = g[u] + _metres[e];
+        final cost = g[u] + _metres[e] * (w == null ? 1 : math.max(w[u], w[v]));
         if (cost < g[v]) {
           g[v] = cost;
           prev[v] = u;
@@ -168,13 +194,25 @@ class RoadGraph {
     }
     if (g[t].isInfinite) return null;
     final path = <LatLng>[];
+    var metres = 0.0, zone = 0.0;
     for (var v = t; v != -1; v = prev[v]) {
       path.add(point(v));
+      final u = prev[v];
+      if (u == -1) continue;
+      for (var e = _start[u]; e < _start[u + 1]; e++) {
+        if (_to[e] != v) continue;
+        metres += _metres[e];
+        if (w != null && math.max(w[u], w[v]) >= HazardRaster.avoidWeight) {
+          zone += _metres[e];
+        }
+        break;
+      }
     }
     return RouteResult(
       points: path.reversed.toList(),
-      metres: g[t],
+      metres: metres,
       mode: mode,
+      zoneMetres: zone,
     );
   }
 
@@ -185,9 +223,33 @@ class RoadGraph {
     LatLng to, {
     TravelMode mode = TravelMode.walk,
     List<List<LatLng>> avoid = const [],
-  }) => Isolate.run(
-    () => RoadGraph.parse(graph).route(from, to, mode: mode, avoid: avoid),
-  );
+    List<HazardRaster> hazards = const [],
+  }) async => (await routeManyInBackground(
+    graph,
+    from,
+    [to],
+    mode: mode,
+    avoid: avoid,
+    hazards: hazards,
+  )).first;
+
+  /// Routes to several destinations in one isolate (graph parsed and zone
+  /// weights sampled once), for choosing the best assembly point.
+  static Future<List<RouteResult?>> routeManyInBackground(
+    ByteData graph,
+    LatLng from,
+    List<LatLng> targets, {
+    TravelMode mode = TravelMode.walk,
+    List<List<LatLng>> avoid = const [],
+    List<HazardRaster> hazards = const [],
+  }) => Isolate.run(() {
+    final g = RoadGraph.parse(graph);
+    final w = hazards.isEmpty ? null : g.weights(hazards);
+    return [
+      for (final t in targets)
+        g.route(from, t, mode: mode, avoid: avoid, weights: w),
+    ];
+  });
 }
 
 /// Great-circle distance in metres (admissible A* heuristic).
