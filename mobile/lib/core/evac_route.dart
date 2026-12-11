@@ -40,6 +40,11 @@ class EvacRoutes {
     return _rasters = out;
   }
 
+  /// Whether [p] lies in a zone routes avoid (KRB II-III or recommended
+  /// zone), read from the PVMBG tiles as published.
+  static Future<bool> insideZone(LatLng p) async =>
+      (await rasters()).any((r) => r.weightAt(p) >= HazardRaster.avoidWeight);
+
   /// Call after new tiles are downloaded.
   static void forgetRasters() => _rasters = null;
 
@@ -69,4 +74,16 @@ class EvacRoutes {
       for (var i = 0; i < near.length; i++) RouteOption(near[i], routes[i]),
     ]..sort((a, b) => a.score.compareTo(b.score));
   }
+}
+
+/// Zone sentence shown with a route, from the official tiles (MB-14).
+String zoneNote(RouteResult r, {required bool inside}) {
+  if (inside) {
+    return 'Lokasi Anda berada di dalam zona bahaya menurut peta PVMBG '
+        '(KRB II–III atau zona rekomendasi). Ini jalan tercepat keluar zona; '
+        '${fmtMetres(r.zoneMetres)} di antaranya masih di dalam zona.';
+  }
+  return r.zoneMetres > 0
+      ? 'Rute masih melewati zona bahaya ${fmtMetres(r.zoneMetres)} karena tidak ada jalan lain.'
+      : 'Rute menghindari KRB II–III dan zona rekomendasi PVMBG.';
 }

@@ -81,7 +81,9 @@ List<RouteStep> routeSteps(RouteResult r, {String destination = 'tujuan'}) {
 
 Turn _turn(double d) {
   final a = d.abs();
-  if (a < 30) return Turn.straight;
+  // Bends under 60° on the same road are not instructions (mountain roads
+  // would otherwise say "serong" every 100 m).
+  if (a < 60) return Turn.straight;
   if (a > 160) return Turn.uTurn;
   if (d > 0) {
     return a < 60 ? Turn.slightRight : (a < 125 ? Turn.right : Turn.sharpRight);

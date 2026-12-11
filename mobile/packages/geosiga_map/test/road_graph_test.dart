@@ -92,6 +92,18 @@ void main() {
     });
     expect(krb.weightAt(const LatLng(0, 0.01)), HazardRaster.avoidWeight);
     expect(krb.weightAt(const LatLng(0, 0)), 1);
+    // Merapi uses the dashed 060x legend style with translucent fills.
+    for (final c in [
+      [255, 50, 82, 153],
+      [255, 155, 189, 128],
+    ]) {
+      final t = Uint8List.fromList([for (var i = 0; i < 256 * 256; i++) ...c]);
+      final r = HazardRaster('krb', 12, {HazardLayer.tileKey(2048, 2047): t});
+      expect(
+        r.weightAt(const LatLng(0.0001, 0.0001)),
+        HazardRaster.avoidWeight,
+      );
+    }
 
     final w = g.weights([krb]);
     final r = g.route(from, to, weights: w)!;

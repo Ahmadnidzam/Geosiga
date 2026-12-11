@@ -32,6 +32,7 @@ class _ActionPageState extends State<ActionPage> {
   MapAssets? _map;
   LatLng? _me;
   List<RouteOption> _options = const [];
+  bool _inZone = false;
   String? _routeNote;
   TravelMode _mode = TravelMode.walk;
   bool _routing = false;
@@ -77,8 +78,10 @@ class _ActionPageState extends State<ActionPage> {
     if (package.assemblyPoints.isEmpty) return;
     setState(() => _routing = true);
     final options = await EvacRoutes.plan(package, map, me, _mode);
+    final inZone = await EvacRoutes.insideZone(me);
     if (!mounted) return;
     setState(() {
+      _inZone = inZone;
       _routing = false;
       _options = options;
       _routeNote = options.isNotEmpty && options.first.route == null
@@ -344,7 +347,7 @@ class _ActionPageState extends State<ActionPage> {
       final r = _route!;
       return '${_best?.name}: ${fmtMetres(r.metres)}, sekitar ${r.duration.inMinutes} menit '
           '${_mode == TravelMode.walk ? 'jalan kaki' : 'naik motor'}. '
-          '${r.zoneMetres > 0 ? 'Masih melewati zona bahaya ${fmtMetres(r.zoneMetres)} karena tidak ada jalan lain. ' : 'Menghindari KRB II–III dan zona rekomendasi PVMBG. '}'
+          '${zoneNote(r, inside: _inZone)} '
           'Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
     }
     return '${_best?.name ?? 'Titik kumpul'}: ${_routeNote ?? ''}';

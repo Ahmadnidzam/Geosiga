@@ -9,6 +9,7 @@ import '../../core/evac_package.dart';
 import '../../core/evac_route.dart';
 import '../../core/format.dart';
 import '../../core/hazard_map.dart';
+import '../../core/location.dart';
 import '../../core/map_assets.dart';
 import '../../core/theme.dart';
 
@@ -45,6 +46,7 @@ class _RoutePageState extends State<RoutePage> {
   List<RouteOption> _candidates = const [];
   int _pick = 0;
   bool _routing = true;
+  bool _inZone = false;
   bool _navigating = false;
   int _stepIdx = 0;
   StreamSubscription<Position>? _follow;
@@ -79,8 +81,10 @@ class _RoutePageState extends State<RoutePage> {
   Future<void> _compute() async {
     setState(() => _routing = true);
     final c = await EvacRoutes.plan(widget.package, widget.map, _me, _mode);
+    final inZone = await EvacRoutes.insideZone(_me);
     if (!mounted) return;
     setState(() {
+      _inZone = inZone;
       _candidates = c;
       _pick = 0;
       _routing = false;
@@ -117,6 +121,7 @@ class _RoutePageState extends State<RoutePage> {
     _say(
       '${widget.simulation ? 'Simulasi. ' : ''}${steps.first.text}, ${fmtMetres(steps.first.metres)}.',
     );
+    if (devLocationActive) return; // pinned test location: do not follow GPS
     _follow = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
@@ -194,26 +199,29 @@ class _RoutePageState extends State<RoutePage> {
             },
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: _navigating && steps.isNotEmpty
-                  ? _NextTurn(
-                      step: steps[_stepIdx],
-                      simulation: widget.simulation,
-                    )
-                  : _TopCard(
-                      destination: _sel?.name,
-                      mode: _mode,
-                      simulation: widget.simulation,
-                      onBack: () => Navigator.of(context).pop(),
-                      onPickDestination: _candidates.length > 1
-                          ? _chooseDestination
-                          : null,
-                      onMode: (m) {
-                        setState(() => _mode = m);
-                        _compute();
-                      },
-                    ),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: _navigating && steps.isNotEmpty
+                    ? _NextTurn(
+                        step: steps[_stepIdx],
+                        simulation: widget.simulation,
+                      )
+                    : _TopCard(
+                        destination: _sel?.name,
+                        mode: _mode,
+                        simulation: widget.simulation,
+                        onBack: () => Navigator.of(context).pop(),
+                        onPickDestination: _candidates.length > 1
+                            ? _chooseDestination
+                            : null,
+                        onMode: (m) {
+                          setState(() => _mode = m);
+                          _compute();
+                        },
+                      ),
+              ),
             ),
           ),
           Positioned(
@@ -258,6 +266,7 @@ class _RoutePageState extends State<RoutePage> {
                 ].join(' '),
               ),
               sources: _sourceText(),
+              inZone: _inZone,
             ),
           ),
         ],
@@ -413,6 +422,7 @@ class _TopCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 12, 12),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
@@ -509,6 +519,7 @@ class _NextTurn extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (simulation)
@@ -550,6 +561,7 @@ class _Sheet extends StatelessWidget {
     required this.onStop,
     required this.onRead,
     required this.sources,
+    required this.inZone,
   });
 
   final ScrollController scroll;
@@ -562,6 +574,7 @@ class _Sheet extends StatelessWidget {
   final bool navigating;
   final VoidCallback onStart, onStop, onRead;
   final String sources;
+  final bool inZone;
 
   @override
   Widget build(BuildContext context) {
@@ -630,19 +643,15 @@ class _Sheet extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  r.zoneMetres > 0
+                  r.zoneMetres > 0 || inZone
                       ? Icons.warning_amber
                       : Icons.verified_user_outlined,
-                  color: r.zoneMetres > 0 ? Palette.danger : Palette.accent,
+                  color: r.zoneMetres > 0 || inZone
+                      ? Palette.danger
+                      : Palette.accent,
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    r.zoneMetres > 0
-                        ? 'Rute masih melewati zona bahaya ${fmtMetres(r.zoneMetres)} karena tidak ada jalan lain. Segera keluar dari zona.'
-                        : 'Rute menghindari KRB II–III dan zona rekomendasi PVMBG.',
-                  ),
-                ),
+                Expanded(child: Text(zoneNote(r, inside: inZone))),
               ],
             ),
             const SizedBox(height: 12),

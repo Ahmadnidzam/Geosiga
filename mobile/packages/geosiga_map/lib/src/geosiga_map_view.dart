@@ -97,6 +97,16 @@ class GeosigaMapView extends StatelessWidget {
                   color: const Color(0xFF15325A),
                 ),
                 Polyline(points: route!.points, strokeWidth: 6, color: _route),
+                // Off-road stretch from the user to the first road, dotted.
+                for (final u in points.where(
+                  (p) => p.kind == MapPointKind.user,
+                ))
+                  Polyline(
+                    points: [u.point, route!.points.first],
+                    strokeWidth: 4,
+                    color: _route,
+                    pattern: const StrokePattern.dotted(),
+                  ),
               ],
             ),
           MarkerLayer(
@@ -133,7 +143,19 @@ class GeosigaMapView extends StatelessWidget {
                 ),
             ],
           ),
-          const SimpleAttributionWidget(source: Text(BaseMapData.attribution)),
+          // Own label instead of SimpleAttributionWidget: that one is a fixed
+          // Row that overflows with large system text.
+          Align(
+            alignment: Alignment.bottomLeft,
+            child: Container(
+              color: const Color(0xCCFFFFFF),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: const Text(
+                BaseMapData.attribution,
+                style: TextStyle(fontSize: 12, color: Color(0xFF1F1D1A)),
+              ),
+            ),
+          ),
         ],
       ),
     );

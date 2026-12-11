@@ -101,13 +101,16 @@ class HazardRaster {
     final py = ((fy - fy.floor()) * 256).floor().clamp(0, 255);
     final o = (py * 256 + px) * 4;
     final red = tile[o], green = tile[o + 1], blue = tile[o + 2];
-    if (tile[o + 3] < 128) return 1;
+    if (tile[o + 3] < 96) return 1; // translucent 060x fills are ~128
     bool near(int r, int g, int b) =>
         (red - r).abs() + (green - g).abs() + (blue - b).abs() < 60;
     switch (key) {
       case 'krb':
-        if (near(255, 132, 151) || near(255, 205, 222)) return avoidWeight;
-        if (near(255, 255, 102)) return 2; // KRB I
+        // Legend has two styles per level: 0701-0703 (solid) and 0601-0603
+        // (dashed, translucent fill, used around Merapi); suffix = KRB level.
+        if (near(255, 132, 151) || near(255, 50, 82)) return avoidWeight;
+        if (near(255, 205, 222) || near(255, 155, 190)) return avoidWeight;
+        if (near(255, 255, 102) || near(255, 255, 0)) return 2; // KRB I
         return 1;
       case 'rekomendasi':
         return avoidWeight; // every opaque pixel is inside a recommended zone
