@@ -244,4 +244,53 @@ void main() {
     );
     expect(find.text('Buka sumber asli'), findsOneWidget);
   });
+
+  testWidgets('typed question is answered by the online assistant', (
+    tester,
+  ) async {
+    // Tall screen so the answer below the intro and chips is built.
+    tester.view.physicalSize = const Size(1080, 4000);
+    addTearDown(tester.view.reset);
+    Map<String, dynamic>? asked;
+    final api = GeosigaApi(
+      client: MockClient((r) async {
+        if (r.url.path.endsWith('/assistant/ask')) {
+          asked = jsonDecode(r.body) as Map<String, dynamic>;
+          return http.Response(
+            jsonEncode({
+              'mode': 'ai',
+              'answer': 'Contoh berstatus Level III (Siaga).',
+              'sources': ['MAGMA Indonesia, PVMBG'],
+              'meta': {
+                'label': 'AI daring (z.ai)',
+                'disclaimer': 'GEOSIGA bukan kanal peringatan resmi.',
+              },
+            }),
+            200,
+          );
+        }
+        return _ok(r.url);
+      }),
+      baseUrl: 'http://x',
+    );
+    await tester.pumpWidget(await _app(api));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Asisten'));
+    // The assistant loads its stored package with real futures.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Gunung Contoh aman?');
+    await tester.tap(find.byTooltip('Kirim'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(asked, {'question': 'Gunung Contoh aman?', 'region': 'kab-a'});
+    expect(find.text('AI DARING'), findsOneWidget);
+    expect(find.text('Contoh berstatus Level III (Siaga).'), findsOneWidget);
+    expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);
+  });
 }

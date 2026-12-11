@@ -16,8 +16,6 @@ use RuntimeException;
  */
 class GuidanceWriter
 {
-    private const FORBIDDEN = '/\b(prediksi|diprediksi|diperkirakan|akan meletus|akan terjadi|pasti)\b/iu';
-
     public function __construct(private ZaiClient $ai) {}
 
     /** @return array{title: string, steps: list<string>, mode: string, source: string, source_url: ?string, is_example: bool}|null */
@@ -56,7 +54,7 @@ class GuidanceWriter
     /** @return list<string> */
     private function adapt(HazardAlert $alert, Region $region, GuidanceTemplate $template): array
     {
-        $system = 'Anda menyusun arahan tindakan warga ala BPBD dalam Bahasa Indonesia sederhana. '
+        $system = AiGuard::rules()."\n\nTUGAS: ".'Anda menyusun arahan tindakan warga ala BPBD dalam Bahasa Indonesia sederhana. '
             .'Hanya boleh memakai langkah dari daftar "langkah_templat": pilih, urutkan, dan boleh menambah detail lokasi '
             .'(nama desa, titik kumpul, arah, jarak, sungai) dari data yang diberikan. Dilarang menambah langkah baru, '
             .'menyebut atau mengubah tingkat/status selain "status_resmi" persis, atau memprediksi kejadian. '
@@ -91,9 +89,7 @@ class GuidanceWriter
                 throw new RuntimeException('AI step not from template');
             }
             // Any level/status mention must be the official text verbatim (Ketentuan Teknis 8.3).
-            $withoutOfficial = $officialLevel !== '' ? str_replace($officialLevel, '', $text) : $text;
-            if (preg_match('/\b(level|tingkat|status)\s+(I{1,3}|IV|[1-4]|normal|waspada|siaga|awas)\b/iu', $withoutOfficial)
-                || preg_match(self::FORBIDDEN, $text)) {
+            if (AiGuard::violates($text, [$officialLevel])) {
                 throw new RuntimeException('AI changed status or predicted');
             }
             $used[$from] = true;

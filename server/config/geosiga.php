@@ -18,8 +18,8 @@ return [
         'ground_movement' => 20,
     ],
 
-    // Online AI guidance (BE-07). Off until the organisers allow sending MAGMA content to z.ai
-    // (PVMBG information may not be shared with third parties without written consent).
+    // Online AI: guidance (BE-07) and assistant (BE-14). Event history may be sent to z.ai
+    // (keputusan "Data MAGMA untuk AI", 11 Des 2026); never credentials or personal data.
     'ai' => [
         'enabled' => (bool) env('GEOSIGA_AI_ENABLED', false),
         'cache_minutes' => 60,

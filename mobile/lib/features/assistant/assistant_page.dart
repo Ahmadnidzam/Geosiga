@@ -90,9 +90,50 @@ class _AssistantPageState extends State<AssistantPage> {
     );
   }
 
+  /// Free questions go to the online assistant first (BE-14, MB-13); it answers
+  /// only from official data on the server. Null = offline or not answerable.
+  Future<Answer?> _askOnline(String question) async {
+    try {
+      final r = await widget.api.send(
+        'POST',
+        'assistant/ask',
+        body: {
+          'question': question.trim(),
+          if (widget.session.regionSlug != null)
+            'region': widget.session.regionSlug,
+        },
+      );
+      if (r['mode'] != 'ai') return null;
+      final meta = (r['meta'] as Map<String, dynamic>?) ?? {};
+      final sources = ((r['sources'] as List?) ?? []).join('; ');
+      return Answer(
+        '${r['answer']}',
+        [
+          if (sources.isNotEmpty) 'Sumber: $sources',
+          '${meta['label'] ?? ''}',
+          '${meta['disclaimer'] ?? 'GEOSIGA bukan kanal peringatan resmi.'}',
+        ].where((s) => s.isNotEmpty).join(' · '),
+        label: 'AI DARING',
+      );
+    } on Exception {
+      return null;
+    }
+  }
+
   Future<void> _ask(String question, [AskIntent? intent]) async {
     final brain = _brain;
     if (brain == null || question.trim().isEmpty || _thinking) return;
+    if (intent == null) {
+      setState(() => _thinking = true);
+      final online = await _askOnline(question);
+      if (!mounted) return;
+      setState(() => _thinking = false);
+      if (online != null) {
+        setState(() => _chat.add((question.trim(), online)));
+        _input.clear();
+        return;
+      }
+    }
     var i = intent ?? RuleAssistant.classify(question);
     var byModel = false;
     if (i == AskIntent.unknown && _modelReady) {
@@ -112,6 +153,7 @@ class _AssistantPageState extends State<AssistantPage> {
         a.text,
         '${a.source} · Jenis pertanyaan dipilih AI luring (Qwen3.5-2B); isi jawaban dari data tersimpan.',
         openRoute: a.openRoute,
+        label: 'ASISTEN LURING (AI LURING + ATURAN)',
       );
     }
     if (!mounted) return;
@@ -203,8 +245,8 @@ class _AssistantPageState extends State<AssistantPage> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  'Asisten luring berbasis aturan: menjawab hanya dari data di HP Anda (paket evakuasi dan peringatan tersimpan). '
-                  'Tidak ada pertanyaan yang dikirim ke internet. Bukan kanal peringatan resmi.',
+                  'Saat online, pertanyaan yang Anda ketik dijawab AI daring dari data resmi di server GEOSIGA (tanpa lokasi atau data pribadi Anda). '
+                  'Tombol pertanyaan dan mode tanpa sinyal menjawab dari data di HP Anda. Bukan kanal peringatan resmi.',
                   style: t.bodyMedium,
                 ),
                 const SizedBox(height: 8),
@@ -249,12 +291,12 @@ class _AssistantPageState extends State<AssistantPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'ASISTEN LURING (ATURAN)',
+                              a!.label,
                               style: t.labelSmall?.copyWith(letterSpacing: 1.2),
                             ),
                             const SizedBox(height: 4),
                             SelectableText(
-                              a!.text,
+                              a.text,
                               style: t.bodyLarge?.copyWith(fontSize: 18),
                             ),
                             const SizedBox(height: 6),

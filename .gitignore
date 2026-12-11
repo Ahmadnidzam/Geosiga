@@ -22,4 +22,4 @@ Thumbs.db
 service-account*.json
 
 # Claude Code session logs (local only)
-.claude/logs/
+**/.claude/logs/

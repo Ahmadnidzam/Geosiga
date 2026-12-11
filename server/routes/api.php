@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\EducationController;
 use App\Http\Controllers\Api\HazardController;
@@ -40,3 +41,6 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/regions', [RegionController::class, 'index']);
     Route::get('/regions/{region:slug}', [RegionController::class, 'show']);
 });
+
+// Online assistant (BE-14): z.ai over official data only; tight limit keeps AI cost and load low.
+Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:10,1');

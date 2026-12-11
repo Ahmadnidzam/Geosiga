@@ -6,10 +6,18 @@ enum AskIntent { todo, where, status, contacts, helpMessage, prepare, unknown }
 /// One answer. Text only quotes stored data (draft §8): no step, status,
 /// place or route is ever written that is not in the stored package or alert.
 class Answer {
-  const Answer(this.text, this.source, {this.openRoute = false});
+  const Answer(
+    this.text,
+    this.source, {
+    this.openRoute = false,
+    this.label = 'ASISTEN LURING (ATURAN)',
+  });
 
   final String text;
   final String source;
+
+  /// Who answered, shown above the answer.
+  final String label;
 
   /// The answer is "go to the action screen": the route is drawn there.
   final bool openRoute;

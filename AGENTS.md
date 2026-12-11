@@ -14,6 +14,8 @@ Sumber rujukan konsep: `plan/konsep-geosiga.md`. Aturan resmi: `Peraturan_MAGMA_
 - Jangan pernah memprediksi atau menafsirkan ulang status gunung api; status selalu mengikuti MAGMA (8.3).
 - Setiap tampilan info bencana mencantumkan "Sumber: MAGMA Indonesia, PVMBG", waktu update, dan "bukan kanal peringatan resmi PVMBG" (8.1).
 - Data cache kedaluwarsa tidak boleh ditampilkan sebagai data terkini (8.4).
+- Zona bahaya (KRB, zona rekomendasi, ZKGT, peta potensi/prakiraan) ditampilkan apa adanya dari PVMBG; jangan diprediksi atau dihitung ulang. Rute boleh menghindari zona.
+- AI hanya memperjelas informasi resmi dan riwayat kejadian; tidak membuat informasi baru. Aturan AI bersama berlaku untuk AI daring dan luring.
 - Semua pemakaian API MAGMA wajib mengikuti bagian "Aturan penggunaan API MAGMA" di bawah.
 - Komponen runtime harus open source. Layanan proprietary (AI API, notif, peta) hanya boleh dipakai jika tersedia pengganti open source atau ada izin tertulis panitia (10.5-10.6).
 - Jangan memakai logo PVMBG, Badan Geologi, atau ESDM yang memberi kesan layanan resmi (8.5).
@@ -76,6 +78,7 @@ Berlaku untuk setiap kode, skrip, uji, dan perintah manual yang menyentuh API MA
 - Struktur folder (11 Des 2026): sesuai `plan/struktur-folder.md` (`server/`, `mobile/`, `tools/`, `docs/`).
 - Rute (11 Des 2026, menggantikan GraphHopper di HP): graf jalan OpenStreetMap Magelang dibundel, rute A* dihitung di HP (luring); GraphHopper di server opsional untuk rute daring. Peta dasar luring: vektor sederhana OSM digambar flutter_map. Mode: jalan kaki (bawaan) dan motor.
 - Data pribadi warga (11 Des 2026): persetujuan saat pertama buka aplikasi (tanpa akun); data: lokasi GPS, token FCM, tombol minta bantuan, nama dan nomor HP; tujuan: menentukan penerima peringatan dan membantu pemda menjangkau warga di wilayah terdampak; disimpan sampai persetujuan dicabut.
+- AI dan zona (11 Des 2026): data riwayat kejadian boleh untuk AI termasuk z.ai; asisten daring tanya-jawab bebas lewat server; lapisan WMS PVMBG (`pmbgi:*`) di-cache server, rute menghindari KRB/zona rekomendasi. Rincian di `plan/PM/KEPUTUSAN.md`.
 - Hosting (11 Des 2026): dibahas saat giliran Sprint 3 (OPS-01). Keputusan 10 Des (hotspot + server di laptop) tidak lagi berlaku sebagai hosting penilaian.
 
 ## Belum diputuskan (tanyakan dulu, jangan asumsikan)

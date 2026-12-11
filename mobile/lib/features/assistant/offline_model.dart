@@ -96,7 +96,7 @@ class OfflineModel {
         await _llama!.loadModel(
           modelPath: (await _file()).path,
           threads: 4,
-          contextSize: 1024,
+          contextSize: 2048, // shared rules + question
         );
       }
       final out = StringBuffer();
@@ -105,7 +105,10 @@ class OfflineModel {
         maxTokens: 8,
         temperature: 0,
         messages: [
-          ChatMessage(role: 'system', content: _system),
+          ChatMessage(
+            role: 'system',
+            content: '${await _rules()}\n\nTUGAS SAAT INI: $_system',
+          ),
           ChatMessage(
             role: 'user',
             content: '${question.replaceAll('\n', ' ')} /no_think',
@@ -120,6 +123,10 @@ class OfflineModel {
       return null;
     }
   }
+
+  /// Shared AI rules (BE-14), identical to the server copy.
+  static Future<String> _rules() =>
+      rootBundle.loadString('assets/ai/aturan-ai.md');
 
   static const _system =
       'Klasifikasikan pertanyaan warga tentang bencana ke SATU label: '

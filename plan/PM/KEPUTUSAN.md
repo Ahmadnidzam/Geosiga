@@ -41,6 +41,13 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 11 Des 2026 | Peta dasar luring | Vektor sederhana: jalan, sungai, dan nama tempat dari OpenStreetMap (sekali ambil lewat Overpass) digambar aplikasi dengan flutter_map; atribusi © OpenStreetMap contributors (ODbL) |
 | 11 Des 2026 | Mode perjalanan | Jalan kaki (bawaan) dan motor. Motor tidak lewat jalan setapak/tangga dan mematuhi jalan satu arah |
 | 11 Des 2026 | Fitur bawaan | Edukasi (materi dari pemda) dan berita (siaran resmi MAGMA) masuk ruang lingkup sebagai fitur bawaan |
+| 11 Des 2026 | Jadwal polling (diubah) | Menggantikan baris Jadwal polling: status gunung api dan VEN tiap 1 menit, gerakan tanah 3 menit, laporan khusus/kajian gempa/VAR Merapi 5 menit (≈ 4.250 dari 5.000 permintaan/hari termasuk login); `PollingBudgetTest` menjaga ≤ 85% kuota |
+| 11 Des 2026 | Data MAGMA untuk AI | Berdasarkan pernyataan panitia, pengguna menutup syarat izin: data riwayat kejadian (fakta) boleh menjadi bahan AI, termasuk z.ai. AI memperjelas informasi resmi, tidak membuat informasi baru, tidak memprediksi, tidak mengubah status. Tidak ada kredensial atau data pribadi warga yang dikirim ke AI |
+| 11 Des 2026 | Zona bahaya | KRB, zona rekomendasi, ZKGT, dan peta potensi/prakiraan ditampilkan apa adanya dari WMS PVMBG; tidak diprediksi atau dihitung ulang. Rute yang menghindari zona bahaya diizinkan panitia (data baru yang tidak mengubah makna zona) |
+| 11 Des 2026 | Lapisan peta PVMBG | WMS publik `api/public/geohazard/map-layer/wms`, layer `pmbgi:KRB_GA_2023_KSP`, `pmbgi:ga_rek`, `pmbgi:zkgt_indonesia`, `pmbgi:prakiraan_{tahun}_{bulan}`, `pmbgi:krb_gempa_bumi_indonesia`; tsunami tidak dipakai (Magelang tidak di pesisir). Server mengambil satu gambar GetMap + legenda per layer untuk kotak wilayah, cache harian; HP mengambil dari server GEOSIGA (luring, tanpa tile massal ke PVMBG). Rute menghindari KRB dan zona rekomendasi; ZKGT hanya penalti |
+| 11 Des 2026 | Asisten daring | Disetujui pengguna (sebelumnya di luar PRD): saat online, pertanyaan bebas dijawab z.ai lewat server GEOSIGA hanya dari konteks resmi (status, peringatan wilayah, riwayat kejadian, templat, titik kumpul, panduan pemda); jawaban divalidasi server, gagal → asisten aturan. Saat luring tetap asisten aturan + Qwen |
+| 11 Des 2026 | Aturan AI bersama | Satu berkas aturan (boleh/dilarang/format sumber) dipakai AI daring dan luring; salinan server dan aset aplikasi dijaga identik oleh uji |
+| 11 Des 2026 | Pengalaman peta | Layar rute mengikuti pola aplikasi peta umum (peta layar penuh, lembar bawah ringkasan jarak/waktu dan langkah belokan, tombol lokasi saya, pilih lapisan, legenda); tanpa merek atau tampilan aplikasi lain |
 
 ## Belum diputuskan
 
@@ -52,8 +59,8 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 
 | Hal | Dari | Menahan |
 |---|---|---|
-| Izin mengirim isi MAGMA ke layanan AI | Panitia | U-05, ringkasan siaran resmi |
-| Nama layer peta KRB | Panitia | Zona bahaya di peta |
+| ~~Izin mengirim isi MAGMA ke layanan AI~~ | Panitia | Terpenuhi 11 Des (baris Data MAGMA untuk AI) |
+| ~~Nama layer peta KRB~~ | Panitia | Terpenuhi 11 Des (baris Lapisan peta PVMBG) |
 | ~~Kunci API z.ai~~ | Tim | Terpenuhi 11 Des: tersimpan di `server/.env` |
 | ~~Proyek Firebase~~ | Tim | Terpenuhi 11 Des: proyek dibuat, `google-services.json` di `mobile/android/app/`, kunci service account di luar repo (path di `FCM_CREDENTIALS`) |
 | ~~Isi panduan pemda/BPBD Magelang~~ | Tim | Diputuskan 11 Des: templat disusun dari contoh arahan publik BPBD/BNPB di internet (BE-11), dengan sumber dicantumkan |
