@@ -52,6 +52,8 @@ class EvacPackage {
 
   static Future<EvacPackage> load() async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs
+        .reload(); // the push handler may have saved from another isolate
     final raw = prefs.getString(_key);
     if (raw == null) return EvacPackage(null, const [], const {}, null);
     final j = jsonDecode(raw) as Map<String, dynamic>;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/a11y.dart';
+import 'core/alert_inbox.dart';
 import 'core/alert_notifier.dart';
 import 'core/device_session.dart';
 import 'core/geosiga_api.dart';
@@ -77,10 +78,13 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
     final q = widget.session.alertsQuery;
     try {
       final p = await _api.load(q == null ? 'alerts' : 'alerts?$q');
-      final alert = ((p.body['alerts'] as List?) ?? [])
-          .cast<Map<String, dynamic>>()
-          .where((a) => '${a['id']}' == payload)
-          .firstOrNull;
+      final alert =
+          ((p.body['alerts'] as List?) ?? [])
+              .cast<Map<String, dynamic>>()
+              .where((a) => '${a['id']}' == payload)
+              .firstOrNull ??
+          // Offline and the stored list predates the push: use the push copy.
+          await AlertInbox.find(payload);
       if (alert != null) {
         _nav.currentState?.push(
           MaterialPageRoute<void>(builder: (_) => ActionPage(alert: alert)),

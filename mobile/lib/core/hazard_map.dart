@@ -19,7 +19,10 @@ class HazardMapStore {
 
   /// Stored meta: tiles range, layers with label/role/fetched_at/stale, source.
   static Future<Map<String, dynamic>?> meta() async {
-    final raw = (await SharedPreferences.getInstance()).getString(_key);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs
+        .reload(); // the push handler may have saved from another isolate
+    final raw = prefs.getString(_key);
     return raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
   }
 
