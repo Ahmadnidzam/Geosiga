@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Jobs\SendAlertPush;
+use App\Models\Concerns\StoresUtc;
 use Illuminate\Database\Eloquent\Model;
 
 class HazardAlert extends Model
 {
+    use StoresUtc;
+
     protected $guarded = ['id'];
 
     protected $hidden = ['raw'];

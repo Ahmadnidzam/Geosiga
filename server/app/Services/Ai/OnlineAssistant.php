@@ -15,8 +15,8 @@ use RuntimeException;
 
 /*
  * Online assistant (BE-14, keputusan "Asisten daring"). z.ai answers a free question only from
- * official data held by GEOSIGA (statuses, region alerts, event history, templates, assembly
- * points, pemda guides). No credentials, coordinates or personal data are sent. Output that
+ * official data held by GEOSIGA (statuses, region alerts, event history, latest PVMBG activity
+ * reports, templates, assembly points, pemda guides). No credentials, coordinates or personal data are sent. Output that
  * breaks the shared rules returns null, and the app falls back to its rule-based assistant.
  */
 class OnlineAssistant
@@ -77,18 +77,25 @@ class OnlineAssistant
             ->filter(fn (HazardAlert $a) => $region === null || $region->concerns($a))->take(10);
         $kinds = $alerts->pluck('kind')->push('volcano')->unique()->all();
         $fetched = SourceState::find('magma.volcano-status')?->fetched_at;
+        // Citizens read WIB; the model copies whatever zone it is given.
+        $wib = fn ($t) => $t ? $t->copy()->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB' : null;
+        $reports = collect($region?->volcanoes ?? [])->map(fn ($name) => NewsItem::where('kind', 'laporan_aktivitas')
+            ->where('title', 'like', "Laporan aktivitas {$name} %")->whereNotNull('content')
+            ->latest('published_at')->orderByDesc('external_id')->first())->filter()->values();
 
         $data = [
-            'waktu_data_status' => $fetched?->toIso8601String(),
+            'waktu_data_status' => $wib($fetched),
             'status_tidak_terkini' => $fetched === null || $fetched->lt(now()->subMinutes(HazardFetcher::maxAgeMinutes('magma.volcano-status'))),
             'wilayah' => $region?->name,
-            'status_gunung_api' => $statuses->map(fn ($v) => ['gunung' => $v->name, 'status_resmi' => $v->status, 'sejak' => $v->valid_from?->toDateString()])->all(),
+            'status_gunung_api' => $statuses->map(fn ($v) => ['gunung' => $v->name, 'status_resmi' => $v->status, 'tanggal_data_status' => $v->valid_from?->toDateString()])->all(),
             'peringatan' => $alerts->map(fn (HazardAlert $a) => [
                 'judul' => $a->title, 'status_resmi' => $a->official_level, 'sumber' => $a->source,
-                'keterangan' => mb_substr((string) $a->description, 0, 400), 'terbit' => $a->published_at?->toIso8601String(),
+                'keterangan' => mb_substr((string) $a->description, 0, 400), 'terbit' => $wib($a->published_at),
             ])->values()->all(),
             'riwayat_kejadian' => NewsItem::latest('published_at')->limit(10)->get()
-                ->map(fn (NewsItem $n) => ['judul' => $n->title, 'jenis' => $n->kind, 'terbit' => $n->published_at?->toIso8601String()])->all(),
+                ->map(fn (NewsItem $n) => ['judul' => $n->title, 'jenis' => $n->kind, 'terbit' => $wib($n->published_at)])->all(),
+            'laporan_resmi_terbaru' => $reports->map(fn (NewsItem $n) => ['judul' => $n->title, 'sumber' => 'PVMBG/MAGMA Indonesia',
+                'visual' => $n->content['visual'] ?? null, 'rekomendasi' => $n->content['rekomendasi'] ?? null])->all(),
             'templat_arahan' => GuidanceTemplate::whereIn('kind', $kinds)->orderBy('kind')->orderBy('tier')->get()
                 ->map(fn ($t) => ['judul' => $t->title, 'langkah' => $t->steps, 'sumber' => $t->source, 'contoh' => $t->is_example])->all(),
             'titik_kumpul' => $region?->assemblyPoints()->get(['name', 'description'])->toArray() ?? [],
@@ -100,7 +107,7 @@ class OnlineAssistant
         return [
             'data' => $data,
             'official' => [...$statuses->pluck('status')->all(), ...$alerts->pluck('official_level')->filter()->all()],
-            'version' => [$fetched?->timestamp, $alerts->max('updated_at')?->timestamp, $region?->updated_at?->timestamp],
+            'version' => [$fetched?->timestamp, $alerts->max('updated_at')?->timestamp, $region?->updated_at?->timestamp, $reports->pluck('id')->all()],
         ];
     }
 }

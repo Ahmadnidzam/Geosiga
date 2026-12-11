@@ -32,6 +32,19 @@ class OfflineModel {
   /// rule-based assistant is used instead (PRD: low-memory fallback).
   static const minTotalRam = 6 * 1024 * 1024 * 1024;
 
+  /// The 1,2 GB model is only offered in release builds, or in debug with
+  /// `--dart-define=GEOSIGA_AI_LURING=true`, so day-to-day development never
+  /// downloads it; it is tested once in the final device check.
+  static const enabled = bool.fromEnvironment(
+    'GEOSIGA_AI_LURING',
+    defaultValue: kReleaseMode,
+  );
+
+  /// Download progress 0..1 while a download runs, shared by the intro,
+  /// the offline-package page and the assistant; null when idle.
+  final progress = ValueNotifier<double?>(null);
+  Future<void>? _job;
+
   LlamaController? _llama;
 
   Future<File> _file() async =>
@@ -41,6 +54,7 @@ class OfflineModel {
 
   /// Whether this phone has enough memory; false off Android.
   Future<bool> get supported async {
+    if (!enabled) return false;
     if (defaultTargetPlatform != TargetPlatform.android || kIsWeb) return false;
     try {
       final total = await const MethodChannel(
@@ -53,8 +67,15 @@ class OfflineModel {
     }
   }
 
-  /// Downloads to a .part file, checks SHA-256, then renames. [onProgress] gets 0..1.
-  Future<void> download(void Function(double) onProgress) async {
+  /// Starts the download, or joins the one already running.
+  Future<void> download() => _job ??= _download().whenComplete(() {
+    _job = null;
+    progress.value = null;
+  });
+
+  /// Downloads to a .part file, checks SHA-256, then renames.
+  Future<void> _download() async {
+    progress.value = 0;
     final target = await _file();
     final part = File('${target.path}.part');
     final res = await http.Client().send(http.Request('GET', Uri.parse(url)));
@@ -65,7 +86,7 @@ class OfflineModel {
       await for (final chunk in res.stream) {
         sink.add(chunk);
         got += chunk.length;
-        onProgress(got / sizeBytes);
+        progress.value = got / sizeBytes;
       }
     } finally {
       await sink.close();

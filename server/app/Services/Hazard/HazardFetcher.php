@@ -166,7 +166,8 @@ class HazardFetcher
             throw new RuntimeException('MAGMA earthquake-tsunami/latest: unexpected shape');
         }
 
-        $this->news('kajian_gempa', $data['id'], $data['judul'], $data['url'] ?? null,
+        // Public page only: data.url is the token-only API endpoint, useless to citizens.
+        $this->news('kajian_gempa', $data['id'], $data['judul'], $data['share']['url'] ?? null,
             $this->time(null, $data['local_datetime'] ?? $data['date'] ?? null, $data['time_zone'] ?? null));
     }
 
@@ -253,13 +254,21 @@ class HazardFetcher
 
     private function news(string $kind, string $id, string $title, ?string $url, Carbon $published, ?string $volcano = null, array $content = []): void
     {
-        NewsItem::firstOrCreate(['kind' => $kind, 'external_id' => $id], [
+        $item = NewsItem::firstOrCreate(['kind' => $kind, 'external_id' => $id], [
             'title' => Str::limit($title, 250),
             'url' => $url,
             'volcano_code' => $volcano,
             'content' => $content ?: null,
             'published_at' => $published,
         ]);
+        // Rows stored by earlier code lack the official text or keep a token-only API link; refresh from this fetch.
+        if ($content && ! $item->content) {
+            $item->content = $content;
+        }
+        if (str_contains((string) $item->url, '/data/api/')) {
+            $item->url = $url;
+        }
+        $item->save();
     }
 
     private function plain(string $text): string

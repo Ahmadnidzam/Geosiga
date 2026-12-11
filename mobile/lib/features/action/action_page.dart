@@ -176,13 +176,13 @@ class _ActionPageState extends State<ActionPage> {
                             height: 34,
                             alignment: Alignment.center,
                             decoration: const BoxDecoration(
-                              color: Palette.basalt,
+                              color: Palette.brand,
                               shape: BoxShape.circle,
                             ),
                             child: Text(
                               '${i + 1}',
                               style: t.titleMedium?.copyWith(
-                                color: Palette.paper,
+                                color: Palette.onBrand,
                               ),
                             ),
                           ),
@@ -416,6 +416,11 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
               Text(
                 'SIMULASI · BUKAN PERINGATAN SUNGGUHAN',
                 style: t.titleMedium?.copyWith(color: fg, letterSpacing: 1.2),
+              ),
+            if (widget.tier >= 3)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Icon(Icons.campaign, size: 56, color: fg),
               ),
             Text(
               ['', 'PERHATIAN', 'BERSIAP', 'DARURAT'][widget.tier.clamp(1, 3)],

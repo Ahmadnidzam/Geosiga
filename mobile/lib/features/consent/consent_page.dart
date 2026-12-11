@@ -87,22 +87,36 @@ class _ConsentPageState extends State<ConsentPage> {
           padding: EdgeInsets.zero,
           children: [
             Container(
-              color: Palette.basalt,
+              color: Palette.brand,
               padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'GEOSIGA',
-                    style: t.headlineMedium?.copyWith(
-                      color: Palette.paper,
-                      letterSpacing: 3,
-                    ),
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset(
+                          'assets/brand/logo-geosiga.png',
+                          width: 44,
+                          height: 44,
+                          excludeFromSemantics: true,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'GEOSIGA',
+                        style: t.headlineMedium?.copyWith(
+                          color: Palette.onBrand,
+                          letterSpacing: 3,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Pendamping warga saat bencana geologi. Sebelum mulai, pilih data apa yang boleh kami pakai.',
-                    style: t.bodyLarge?.copyWith(color: Palette.paper),
+                    style: t.bodyLarge?.copyWith(color: Palette.onBrand),
                   ),
                 ],
               ),

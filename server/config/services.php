@@ -31,7 +31,9 @@ return [
     'zai' => [
         'key' => env('ZAI_API_KEY'),
         'base_url' => env('ZAI_BASE_URL', 'https://api.z.ai/api/paas/v4'),
-        'model' => env('ZAI_MODEL', 'glm-4.5-flash'),
+        'model' => env('ZAI_MODEL', 'glm-5.3-flash'),
+        // glm-5.x always reasons; "low" keeps guidance at ~6-8 s instead of ~70 s (measured 11 Dec 2026).
+        'reasoning_effort' => env('ZAI_REASONING_EFFORT', 'low'),
         'timeout' => (int) env('ZAI_TIMEOUT', 20),
     ],
 

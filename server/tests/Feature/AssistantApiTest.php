@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\HazardAlert;
+use App\Models\NewsItem;
 use App\Models\Region;
 use App\Models\VolcanoStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +25,8 @@ class AssistantApiTest extends TestCase
         VolcanoStatus::create(['name' => 'Merapi', 'level' => 3, 'status' => 'Level III (Siaga)', 'valid_from' => now()]);
         HazardAlert::create(['kind' => 'volcano', 'external_id' => 'Merapi:3:d', 'source' => 'MAGMA', 'tier' => 2,
             'official_level' => 'Level III (Siaga)', 'title' => 'Merapi', 'published_at' => now()]);
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => '202612101200', 'title' => 'Laporan aktivitas Merapi 2026-12-10',
+            'published_at' => '2026-12-10', 'content' => ['rekomendasi' => 'Tidak beraktivitas di Sungai Boyong sejauh 5 km.']]);
         config(['services.zai.key' => 'k', 'services.zai.base_url' => 'https://zai.test/v4']);
     }
 
@@ -58,7 +61,9 @@ class AssistantApiTest extends TestCase
             $body = json_encode($req->data());
 
             // Shared rules and official data go out; never credentials or coordinates.
+            // Latest PVMBG recommendation is included; times are WIB; the status date is not called "since".
             return str_contains($body, 'DILARANG') && str_contains($body, 'Balai Desa Krinjing')
+                && str_contains($body, 'Sungai Boyong') && str_contains($body, ' WIB') && str_contains($body, 'tanggal_data_status')
                 && ! str_contains($body, '110.4') && ! str_contains($body, (string) config('magma.secret_key') ?: 'no-secret-set');
         });
     }

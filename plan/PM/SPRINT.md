@@ -21,7 +21,7 @@ Hosting (OPS-01) dibahas saat Sprint 3 dimulai.
   2. Jalankan tugas lain sekali: `magma.eruption`, `magma.ground-movement`, `magma.press-release`, `magma.earthquake-review`, `magma.volcano-report`, `bmkg.earthquake`, `bmkg.weather` (6 permintaan MAGMA, token dipakai ulang).
   3. `php artisan serve --host=0.0.0.0 --port=8000`, lalu di HP `flutter run --dart-define=GEOSIGA_API=http://<IP-laptop>:8000`; cek beranda, lalu matikan server dan cek banner "Data tidak terkini".
   4. Opsional: `php artisan schedule:work` beberapa menit; pastikan tidak ada peringatan ganda dan `stale` tetap false.
-- Sesudah checkpoint: U-01 (model luring di HP; lokasi berkas model perlu ditanyakan), U-02 (GraphHopper di Flutter), Sprint 2.
+- Sesudah checkpoint: U-01 (model luring di HP; lokasi berkas model perlu ditanyakan), U-02 (GraphHopper di Flutter), Sprint 2. Uji AI luring hanya di tahap akhir: `flutter run --release` (atau debug + `--dart-define=GEOSIGA_AI_LURING=true`); build debug biasa tidak menawarkan unduhan model (UI-02).
 - Catatan: uji otomatis memakai `Http::fake`; `Http::preventStrayRequests()` aktif di `tests/TestCase.php`. Dokumentasi endpoint resmi: Postman dari panitia. Daftar `volcano/var` sering timeout, pakai `var/{kode}`; `cap/feed` sempat 500.
 - Siap dipakai: kredensial MAGMA, kunci z.ai, dan Firebase di `server/.env` (jangan ditampilkan). XAMPP MySQL harus menyala; basis data `geosiga` sudah dimigrasi dan templat arahan sudah di-seed.
 - Masih terbuka: mode perjalanan rute (usulan jalan kaki), izin panitia untuk AI, nama layer KRB, persetujuan tim atas templat CONTOH. Pengguna terdampak ditentukan dari lokasi yang disetujui warga (BE-12).

@@ -120,6 +120,10 @@ class HazardFetcherTest extends TestCase
             'share' => ['url' => 'https://example.test/laporan'],
         ]]])]);
 
+        // Stored before the content column existed: the next fetch fills the text in.
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => '202601011800',
+            'title' => 'Laporan aktivitas Contoh 2026-01-01', 'url' => self::MAGMA.'/api/v2/volcano/var/TST/x', 'published_at' => '2026-01-01']);
+
         app(HazardFetcher::class)->run('magma.volcano-report');
 
         $news = NewsItem::sole();

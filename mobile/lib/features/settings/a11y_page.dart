@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/a11y.dart';
+import '../../core/theme.dart';
 
 class A11yPage extends StatelessWidget {
   const A11yPage({super.key});
@@ -19,6 +20,10 @@ class A11yPage extends StatelessWidget {
               child: SwitchListTile(
                 value: on,
                 onChanged: (v) => A11y.set(large: v),
+                secondary: const Icon(
+                  Icons.text_increase,
+                  color: Palette.brandDark,
+                ),
                 title: Text('Teks besar', style: t.titleMedium),
                 subtitle: const Text(
                   'Memperbesar semua teks di aplikasi, di atas ukuran dari pengaturan HP.',
@@ -32,6 +37,10 @@ class A11yPage extends StatelessWidget {
               child: SwitchListTile(
                 value: on,
                 onChanged: (v) => A11y.set(read: v),
+                secondary: const Icon(
+                  Icons.volume_up,
+                  color: Palette.brandDark,
+                ),
                 title: Text('Bacakan langkah otomatis', style: t.titleMedium),
                 subtitle: const Text(
                   'Saat layar tindakan terbuka, langkah dan rute langsung dibacakan dengan suara.',
@@ -40,10 +49,17 @@ class A11yPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Text(
-            'Selalu aktif: suara peringatan berbeda tiap tingkat, pola getar, layar berkedip pelan saat darurat '
-            '(mati bila "kurangi animasi" di HP aktif), dan label untuk pembaca layar.',
-            style: t.bodyMedium,
+          Card(
+            color: Palette.brandWash,
+            child: ListTile(
+              leading: const Icon(Icons.info_outline, color: Palette.brandDark),
+              title: Text(
+                'Selalu aktif: suara peringatan berbeda tiap tingkat, pola getar, layar berkedip pelan saat darurat '
+                '(mati bila "kurangi animasi" di HP aktif), dan label untuk pembaca layar. '
+                'Membantu pengguna tunanetra, lemah penglihatan, dan tuli.',
+                style: t.bodyMedium,
+              ),
+            ),
           ),
         ],
       ),

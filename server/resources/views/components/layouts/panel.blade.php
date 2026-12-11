@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Panel' }} · GEOSIGA Pemda</title>
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
@@ -11,7 +13,9 @@
 
     <header class="contours text-paper lg:min-h-dvh lg:sticky lg:top-0 flex flex-col no-print">
         <div class="px-5 pt-6 pb-4">
-            <p class="font-display text-2xl tracking-tight text-paper">GEOSIGA</p>
+            <p class="font-display text-2xl tracking-tight text-paper flex items-center gap-2.5">
+                <img src="/logo-geosiga.png" alt="" class="size-9 rounded-lg" width="36" height="36">GEOSIGA
+            </p>
             <p class="eyebrow !text-paper/60 mt-1">Panel Pemda/BPBD</p>
             <p class="mt-4 font-bold leading-snug">{{ auth()->user()->region->name }}</p>
             <p class="text-sm text-paper/70">{{ auth()->user()->name }}</p>

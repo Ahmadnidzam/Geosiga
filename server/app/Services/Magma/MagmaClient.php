@@ -2,13 +2,13 @@
 
 namespace App\Services\Magma;
 
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\RateLimiter;
 use Throwable;
 
 // The only gateway to the MAGMA API. Server-side only (Technical Provisions 2-3):
@@ -34,14 +34,14 @@ class MagmaClient
 
         if ($response->status() === 401) {
             // Token rejected: drop it; token() only logs in again if the hourly slot is free.
-            Cache::forget(self::TOKEN_KEY);
+            $this->cache()->forget(self::TOKEN_KEY);
             $response = $this->send($path, $query);
         }
 
         if ($response->status() === 429) {
             // Only delta-seconds is handled; an HTTP-date falls back to 60 s.
             $wait = max(1, (int) $response->header('Retry-After') ?: 60);
-            Cache::put(self::BLOCKED_KEY, time() + $wait, $wait);
+            $this->cache()->put(self::BLOCKED_KEY, time() + $wait, $wait);
 
             throw new MagmaException("MAGMA rate limit reached; retry after {$wait}s", $wait);
         }
@@ -72,14 +72,14 @@ class MagmaClient
 
     private function token(): string
     {
-        $cached = Cache::get(self::TOKEN_KEY);
+        $cached = $this->cache()->get(self::TOKEN_KEY);
         if (is_string($cached)) {
             return Crypt::decryptString($cached);
         }
 
         // Reserve the hourly login slot before trying, so failed attempts count too (3.2).
-        if (! Cache::add(self::LOGIN_KEY, time(), 3600)) {
-            $wait = max(1, 3600 - (time() - (int) Cache::get(self::LOGIN_KEY)));
+        if (! $this->cache()->add(self::LOGIN_KEY, time(), 3600)) {
+            $wait = max(1, 3600 - (time() - (int) $this->cache()->get(self::LOGIN_KEY)));
 
             throw new MagmaException("MAGMA token unavailable; next login allowed in {$wait}s", $wait);
         }
@@ -104,14 +104,14 @@ class MagmaClient
         }
 
         $expiresAt = rescue(fn () => Carbon::parse($response->json('expired_at')), now()->addDay(), false);
-        Cache::put(self::TOKEN_KEY, Crypt::encryptString($token), $expiresAt);
+        $this->cache()->put(self::TOKEN_KEY, Crypt::encryptString($token), $expiresAt);
 
         return $token;
     }
 
     private function consumeQuota(): void
     {
-        $blockedUntil = (int) Cache::get(self::BLOCKED_KEY);
+        $blockedUntil = (int) $this->cache()->get(self::BLOCKED_KEY);
         if ($blockedUntil > time()) {
             throw new MagmaException('MAGMA rate limit active', $blockedUntil - time());
         }
@@ -119,14 +119,16 @@ class MagmaClient
         $limits = config('magma.limits');
 
         // shortcut: fixed 60 s window, could burst across a window edge; real polling stays far below the limit.
-        if (! RateLimiter::attempt(self::MINUTE_KEY, $limits['per_minute'], fn () => true, 60)) {
-            throw new MagmaException('Local MAGMA per-minute quota reached', RateLimiter::availableIn(self::MINUTE_KEY));
+        $minuteKey = self::MINUTE_KEY.':'.intdiv(time(), 60);
+        $this->cache()->add($minuteKey, 0, 120);
+        if ($this->cache()->increment($minuteKey) > $limits['per_minute']) {
+            throw new MagmaException('Local MAGMA per-minute quota reached', 60 - time() % 60);
         }
 
         // The official daily quota resets at 07:00 WIB.
         $dayKey = 'magma:day:'.now('Asia/Jakarta')->subHours(7)->toDateString();
-        Cache::add($dayKey, 0, now()->addDays(2));
-        if (Cache::increment($dayKey) > $limits['per_day']) {
+        $this->cache()->add($dayKey, 0, now()->addDays(2));
+        if ($this->cache()->increment($dayKey) > $limits['per_day']) {
             throw new MagmaException('Local MAGMA daily quota reached');
         }
     }
@@ -135,6 +137,12 @@ class MagmaClient
     private static function curlCode(Throwable $e): string
     {
         return preg_match('/cURL error (\d+)/', $e->getMessage(), $m) ? " (cURL {$m[1]})" : ' ('.class_basename($e).')';
+    }
+
+    /** Dedicated store: clearing the app cache must never reopen the login slot or reset quotas. */
+    private function cache(): Repository
+    {
+        return Cache::store(config('magma.cache_store'));
     }
 
     private function http(): PendingRequest

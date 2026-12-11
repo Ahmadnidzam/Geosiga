@@ -12,6 +12,7 @@ import '../action/action_page.dart';
 import '../drill/drill_page.dart';
 import 'assistant.dart';
 import 'offline_model.dart';
+import 'offline_model_card.dart';
 
 /// Assistant (MB-06). Works offline: answers only from data on the phone.
 class AssistantPage extends StatefulWidget {
@@ -29,9 +30,6 @@ class _AssistantPageState extends State<AssistantPage> {
   final _input = TextEditingController();
   final _chat = <(String, Answer?)>[]; // question, answer
   RuleAssistant? _brain;
-  bool? _modelSupported;
-  bool _modelReady = false;
-  double? _downloading;
   bool _thinking = false;
 
   static const _buttons = [
@@ -57,15 +55,6 @@ class _AssistantPageState extends State<AssistantPage> {
   }
 
   Future<void> _load() async {
-    final m = OfflineModel.instance;
-    final supported = await m.supported;
-    final ready = supported && await m.downloaded;
-    if (mounted) {
-      setState(() {
-        _modelSupported = supported;
-        _modelReady = ready;
-      });
-    }
     final package = await EvacPackage.load();
     final q = widget.session.alertsQuery;
     var alerts = <Map<String, dynamic>>[];
@@ -138,7 +127,7 @@ class _AssistantPageState extends State<AssistantPage> {
     // AI first; it only picks what is asked, the answer comes from stored data.
     // Rules are the fallback when the model is absent or unsure.
     AskIntent? picked;
-    if (intent == null && _modelReady) {
+    if (intent == null && OfflineModel.enabled) {
       setState(() => _thinking = true);
       picked = await OfflineModel.instance.classify(question);
       if (!mounted) return;
@@ -159,67 +148,6 @@ class _AssistantPageState extends State<AssistantPage> {
     if (!mounted) return;
     setState(() => _chat.add((question.trim(), a)));
     _input.clear();
-  }
-
-  Future<void> _download() async {
-    setState(() => _downloading = 0);
-    try {
-      await OfflineModel.instance.download((p) {
-        if (mounted) setState(() => _downloading = p);
-      });
-      if (mounted) setState(() => _modelReady = true);
-    } on Exception catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Unduhan gagal: $e')));
-      }
-    } finally {
-      if (mounted) setState(() => _downloading = null);
-    }
-  }
-
-  Widget _modelCard(TextTheme t) {
-    final String text;
-    Widget? action;
-    if (_modelSupported != true) {
-      text =
-          'AI luring tidak dipakai di HP ini (memori kurang dari 6 GB). Asisten tetap menjawab dari data tersimpan.';
-    } else if (_downloading != null) {
-      text =
-          'Mengunduh model AI luring... ${(_downloading! * 100).toStringAsFixed(0)}%';
-      action = LinearProgressIndicator(value: _downloading);
-    } else if (_modelReady) {
-      text =
-          'AI luring siap (Qwen3.5-2B, Apache-2.0). AI hanya memahami pertanyaan; jawaban tetap dari data tersimpan.';
-      action = TextButton(
-        onPressed: () async {
-          await OfflineModel.instance.delete();
-          if (mounted) setState(() => _modelReady = false);
-        },
-        child: const Text('Hapus model (bebaskan 1,2 GB)'),
-      );
-    } else {
-      text =
-          'Opsional: unduh AI luring (1,2 GB) agar pertanyaan bebas lebih dipahami saat tanpa sinyal. Gunakan Wi-Fi.';
-      action = OutlinedButton.icon(
-        onPressed: _download,
-        icon: const Icon(Icons.download),
-        label: const Text('Unduh lewat Wi-Fi'),
-      );
-    }
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(text, style: t.bodyMedium),
-            if (action != null) ...[const SizedBox(height: 8), action],
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -250,7 +178,7 @@ class _AssistantPageState extends State<AssistantPage> {
                   style: t.bodyMedium,
                 ),
                 const SizedBox(height: 8),
-                _modelCard(t),
+                const OfflineModelCard(),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -272,12 +200,12 @@ class _AssistantPageState extends State<AssistantPage> {
                     child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Palette.basalt,
+                        color: Palette.brand,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         q,
-                        style: t.bodyLarge?.copyWith(color: Palette.paper),
+                        style: t.bodyLarge?.copyWith(color: Palette.onBrand),
                       ),
                     ),
                   ),

@@ -53,6 +53,13 @@ return [
             'lock_path' => storage_path('framework/cache/locks'),
         ],
 
+        // MAGMA login slot, token and quota counters: kept apart so `cache:clear` cannot reset them (Ketentuan Teknis 3.2).
+        'magma' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/magma'),
+            'lock_path' => storage_path('framework/cache/magma-locks'),
+        ],
+
         'storage' => [
             'driver' => 'storage',
             'disk' => env('CACHE_STORAGE_DISK'),

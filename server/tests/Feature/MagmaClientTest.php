@@ -78,6 +78,31 @@ class MagmaClientTest extends TestCase
         $this->assertSame(1, $this->loginCount());
     }
 
+    public function test_clearing_the_app_cache_does_not_reopen_the_login_slot(): void
+    {
+        config(['cache.stores.magma_test' => ['driver' => 'array'], 'magma.cache_store' => 'magma_test']);
+        Http::fake($this->fakeLogin() + [self::BASE.'/*' => Http::response([])]);
+        $client = app(MagmaClient::class);
+
+        $client->get('api/x');
+        Cache::flush(); // what `php artisan cache:clear` does to the default store
+        $client->get('api/x');
+
+        $this->assertSame(1, $this->loginCount());
+    }
+
+    public function test_per_minute_quota_is_enforced_locally(): void
+    {
+        config(['magma.limits.per_minute' => 2]);
+        Http::fake($this->fakeLogin() + [self::BASE.'/*' => Http::response([])]);
+        $client = app(MagmaClient::class);
+
+        $client->get('api/x'); // login + request = 2
+
+        $this->expectExceptionMessage('per-minute quota');
+        $client->get('api/x');
+    }
+
     public function test_429_blocks_further_requests_until_retry_after(): void
     {
         Http::fake($this->fakeLogin() + [self::BASE.'/*' => Http::response([], 429, ['Retry-After' => '120'])]);

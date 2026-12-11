@@ -79,7 +79,7 @@ class _UjiPerangkatPageState extends State<UjiPerangkatPage> {
   Future<void> _siapkan() async {
     await _notif.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       ),
       onDidReceiveNotificationResponse: (r) =>
           _catat('Notifikasi dibuka: ${r.payload}'),

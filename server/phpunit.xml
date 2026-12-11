@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="GEOSIGA_AI_ENABLED" value="false"/>
+        <env name="MAGMA_CACHE_STORE" value="array"/>
+        <env name="ZAI_REASONING_EFFORT" value="low"/>
     </php>
 </phpunit>

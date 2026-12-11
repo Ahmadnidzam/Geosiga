@@ -18,12 +18,13 @@ class ZaiClient
         }
         try {
             $res = Http::withToken($key)->timeout(config('services.zai.timeout'))
-                ->post(rtrim(config('services.zai.base_url'), '/').'/chat/completions', [
+                ->post(rtrim(config('services.zai.base_url'), '/').'/chat/completions', array_filter([
                     'model' => config('services.zai.model'),
+                    'reasoning_effort' => config('services.zai.reasoning_effort'),
                     'temperature' => 0.2,
                     'response_format' => ['type' => 'json_object'],
                     'messages' => [['role' => 'system', 'content' => $system], ['role' => 'user', 'content' => $user]],
-                ]);
+                ]));
         } catch (Throwable $e) {
             throw new RuntimeException('z.ai unreachable ('.class_basename($e).')');
         }

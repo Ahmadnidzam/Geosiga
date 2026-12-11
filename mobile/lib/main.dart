@@ -8,11 +8,13 @@ import 'core/geosiga_api.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'features/action/action_page.dart';
-import 'features/assistant/assistant_page.dart';
 import 'features/consent/consent_page.dart';
-import 'features/education/education_page.dart';
 import 'features/home/home_page.dart';
+import 'features/intro/intro_page.dart';
 import 'features/news/news_page.dart';
+import 'features/offline/package_page.dart';
+import 'features/profile/profile_page.dart';
+import 'features/route/evac_map_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +22,7 @@ Future<void> main() async {
   runApp(GeosigaApp(session: await DeviceSession.load()));
 }
 
-/// Root widget: consent comes first (MB-12), then home. Features live under
+/// Root widget: intro loads data (UI-02), consent comes next (MB-12), then home. Features live under
 /// lib/features/ per plan/struktur-folder.md.
 class GeosigaApp extends StatefulWidget {
   const GeosigaApp({super.key, required this.session, this.api});
@@ -35,6 +37,9 @@ class GeosigaApp extends StatefulWidget {
 class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
   late final GeosigaApi _api = widget.api ?? GeosigaApi();
   final _nav = GlobalKey<NavigatorState>();
+
+  /// Tests inject an API and start past the intro.
+  late bool _introDone = !_live;
 
   /// Real app only: tests inject [GeosigaApp.api] and skip platform plugins.
   bool get _live => widget.api == null;
@@ -120,7 +125,12 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
         ),
       ),
       theme: geosigaTheme(),
-      home: widget.session.choice == null
+      home: !_introDone
+          ? IntroPage(
+              api: _api,
+              onDone: () => setState(() => _introDone = true),
+            )
+          : widget.session.choice == null
           ? ConsentPage(api: _api, session: widget.session, onDone: _changed)
           : _Shell(
               api: _api,
@@ -131,7 +141,7 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
   }
 }
 
-/// Three top-level screens; each keeps its state while switching tabs.
+/// Five top-level screens (UI-02); each keeps its state while switching tabs.
 class _Shell extends StatefulWidget {
   const _Shell({
     required this.api,
@@ -150,6 +160,9 @@ class _Shell extends StatefulWidget {
 class _ShellState extends State<_Shell> {
   int _tab = 0;
 
+  /// The map asks for location and loads the road graph: build it on first visit.
+  bool _mapOpened = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -161,19 +174,32 @@ class _ShellState extends State<_Shell> {
             session: widget.session,
             onConsentChanged: widget.onConsentChanged,
           ),
+          _mapOpened ? const EvacMapPage() : const SizedBox.shrink(),
           NewsPage(api: widget.api),
-          EducationPage(api: widget.api),
-          AssistantPage(api: widget.api, session: widget.session),
+          PackagePage(api: widget.api, session: widget.session),
+          ProfilePage(
+            api: widget.api,
+            session: widget.session,
+            onConsentChanged: widget.onConsentChanged,
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) => setState(() {
+          _tab = i;
+          _mapOpened |= i == 1;
+        }),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.warning_amber_outlined),
-            selectedIcon: Icon(Icons.warning_amber),
-            label: 'Peringatan',
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Peta',
           ),
           NavigationDestination(
             icon: Icon(Icons.campaign_outlined),
@@ -181,14 +207,14 @@ class _ShellState extends State<_Shell> {
             label: 'Berita',
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book),
-            label: 'Edukasi',
+            icon: Icon(Icons.download_for_offline_outlined),
+            selectedIcon: Icon(Icons.download_for_offline),
+            label: 'Offline',
           ),
           NavigationDestination(
-            icon: Icon(Icons.support_agent_outlined),
-            selectedIcon: Icon(Icons.support_agent),
-            label: 'Asisten',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
           ),
         ],
       ),

@@ -72,7 +72,8 @@ class GuidanceWriter
         if ($alert->kind === 'volcano' && $alert->area) {
             $report = NewsItem::where('kind', 'laporan_aktivitas')
                 ->where('title', 'like', "Laporan aktivitas {$alert->area} %")
-                ->latest('published_at')->first();
+                // Several periods share one date; the notice number (YYYYMMDDHHmm) orders them.
+                ->latest('published_at')->orderByDesc('external_id')->first();
             if (! empty($report?->content['rekomendasi'])) {
                 $m['S2'] = ['label' => "Rekomendasi resmi PVMBG ({$report->title})", 'url' => $report->url,
                     'isi' => $report->content['rekomendasi']];
@@ -94,7 +95,7 @@ class GuidanceWriter
     {
         $system = AiGuard::rules()."\n\nTUGAS: ".'Susun 3 sampai '.self::MAX_STEPS.' langkah tindakan warga ala BPBD dalam Bahasa Indonesia sederhana, '
             .'paling penting lebih dulu. Setiap langkah HANYA boleh berisi hal yang tertulis di "bahan", dan wajib menyebut id bahan '
-            .'yang dipakai di "sumber". Rekomendasi resmi PVMBG (bila ada) diutamakan. Jangan menyebut nama atau koordinat titik kumpul; '
+            .'yang dipakai di "sumber" (bukan di dalam teks). Setiap langkah satu kalimat pendek, paling banyak 200 karakter. Rekomendasi resmi PVMBG (bila ada) diutamakan. Jangan menyebut nama atau koordinat titik kumpul; '
             .'tujuan evakuasi dihitung aplikasi, cukup tulis "ikuti rute ke titik aman di aplikasi" bila perlu. Status hanya boleh '
             .'ditulis persis seperti "status_resmi". Dilarang memprediksi. '
             .'Jawab JSON: {"langkah":[{"teks":"...","sumber":["S1"]}]}';

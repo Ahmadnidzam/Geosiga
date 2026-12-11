@@ -52,6 +52,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 11 Des 2026 | Arahan AI (diubah) | Arahan tidak bergantung pada langkah/rekomendasi dari API (sering tidak ada). AI daring menulis langkah sendiri, tetapi hanya dari bahan valid yang dikirim server: rekomendasi resmi di laporan aktivitas MAGMA terbaru (bila ada), templat bersumber Buku Saku BNPB, panduan pemda, status resmi, dan zona PVMBG. Tiap langkah wajib menyebut sumbernya dari daftar bahan; server menolak langkah tanpa sumber valid, status selain teks resmi, atau prediksi, lalu memakai templat. AI tidak memilih titik kumpul |
 | 11 Des 2026 | Tujuan evakuasi | Tujuan dihitung sistem di HP secara matematis, luring, tanpa API dan tanpa AI: titik jalan terdekat (lewat jalan) di luar zona yang dihindari (KRB II–III, zona rekomendasi; juga di luar KRB I) dan minimal 500 m (jarak jalan) dari zona itu, berlabel "Titik aman terdekat (hitungan sistem, di luar zona PVMBG)". Titik kumpul pemda, bila ada, ikut ditampilkan sebagai pilihan |
 | 11 Des 2026 | Peran AI | AI daring: arahan (lihat "Arahan AI (diubah)"), ringkasan berita dari isi laporan resmi, dan asisten tanya-jawab. AI luring (Qwen di HP) dipakai setiap kali server tak terjangkau, terdampak atau tidak |
+| 11 Des 2026 | Model AI daring | Ditegaskan pengguna: AI hanya dua macam, daring (z.ai berbayar) dan luring (Qwen di HP). Arahan harus cepat dan disusun z.ai dengan model `glm-5.3-flash`; ringkasan berita boleh lama (berjalan di latar). `reasoning_effort=low` dipakai karena model ini selalu berpikir |
 
 ## Belum diputuskan
 
@@ -68,3 +69,14 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | ~~Kunci API z.ai~~ | Tim | Terpenuhi 11 Des: tersimpan di `server/.env` |
 | ~~Proyek Firebase~~ | Tim | Terpenuhi 11 Des: proyek dibuat, `google-services.json` di `mobile/android/app/`, kunci service account di luar repo (path di `FCM_CREDENTIALS`) |
 | ~~Isi panduan pemda/BPBD Magelang~~ | Tim | Diputuskan 11 Des: templat disusun dari contoh arahan publik BPBD/BNPB di internet (BE-11), dengan sumber dicantumkan |
+
+## Tampilan mobile dan uji AI luring (11 Des 2026)
+- Tampilan mobile mengikuti referensi UI pengguna sebagai acuan, bukan salinan persis; aturan data tetap (status apa adanya, sumber/waktu/keterangan, zona PVMBG apa adanya, tanpa zona hitungan sendiri).
+- Navigasi bawah: Beranda, Peta, Berita, Offline, Profil. Edukasi, Asisten, dan Kontak Darurat dibuka dari pintasan beranda.
+- Halaman intro memuat data awal dan menawarkan unduh AI luring sekali. Model AI luring (1,2 GB) hanya aktif di build rilis atau dengan `--dart-define=GEOSIGA_AI_LURING=true`, sehingga diuji sungguhan hanya di tahap uji akhir (U-01).
+
+## Hosting penilaian (11 Des 2026)
+- Server: VPS Ubuntu 24.04 (1 CPU, 2 GB RAM) di belakang NAT; domain `geosigaa.my.id`. Stack: Nginx, PHP 8.3-FPM, MariaDB 10.11, penjadwal Laravel lewat cron.
+- HTTPS lewat Cloudflare Tunnel (`cloudflared`, Apache-2.0) karena port 443 publik tidak diteruskan ke VPS NAT. Pengganti open source bila diperlukan: Let's Encrypt langsung di VPS dengan port 443 terbuka, atau reverse tunnel open source (mis. frp).
+- Akses SSH hanya dengan key; kredensial VPS, MAGMA, z.ai, dan FCM hanya ada di VPS (`.env` server, `/etc/geosiga/`), tidak di repositori.
+- Saat penjadwal VPS aktif, penjadwal lokal dimatikan agar satu kredensial MAGMA tidak login/polling dari dua mesin.

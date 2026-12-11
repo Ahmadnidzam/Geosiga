@@ -212,7 +212,10 @@ class _RoutePageState extends State<RoutePage> {
                         destination: _sel?.name,
                         mode: _mode,
                         simulation: widget.simulation,
-                        onBack: () => Navigator.of(context).pop(),
+                        // No back button when shown as the Peta tab.
+                        onBack: Navigator.of(context).canPop()
+                            ? () => Navigator.of(context).pop()
+                            : null,
                         onPickDestination: _candidates.length > 1
                             ? _chooseDestination
                             : null,
@@ -411,7 +414,7 @@ class _TopCard extends StatelessWidget {
   final String? destination;
   final TravelMode mode;
   final bool simulation;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final VoidCallback? onPickDestination;
   final ValueChanged<TravelMode> onMode;
 
@@ -429,11 +432,14 @@ class _TopCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                IconButton(
-                  tooltip: 'Kembali',
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: onBack,
-                ),
+                if (onBack == null)
+                  const SizedBox(width: 12)
+                else
+                  IconButton(
+                    tooltip: 'Kembali',
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: onBack,
+                  ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

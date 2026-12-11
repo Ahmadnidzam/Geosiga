@@ -62,6 +62,12 @@ const _declined = {
   'region_name': 'Kabupaten A',
 };
 
+/// Tall screen so everything on the scrolling home page is built.
+void _tall(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1080, 9000);
+  addTearDown(tester.view.reset);
+}
+
 Future<Widget> _app(GeosigaApi api) async =>
     GeosigaApp(session: await DeviceSession.load(), api: api);
 
@@ -71,6 +77,7 @@ void main() {
   testWidgets('home shows status verbatim with source and disclaimer', (
     tester,
   ) async {
+    _tall(tester);
     await tester.pumpWidget(
       await _app(
         GeosigaApi(
@@ -85,11 +92,11 @@ void main() {
       find.textContaining('Level III (Siaga) · berlaku sejak 02/01/2026'),
       findsOneWidget,
     );
-    expect(find.textContaining('bukan kanal peringatan resmi'), findsOneWidget);
-    expect(
-      find.textContaining('Sumber: MAGMA Indonesia, PVMBG'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);
+    expect(find.textContaining('Sumber: MAGMA Indonesia, PVMBG'), findsWidgets);
+    // Status card on top: the highest level, verbatim.
+    expect(find.text('Status Gunung Contoh'), findsOneWidget);
+    expect(find.text('Level III (Siaga)'), findsOneWidget);
     expect(find.textContaining('1 gunung api lain'), findsOneWidget);
     expect(find.textContaining('tidak terkini'), findsNothing);
   });
@@ -97,6 +104,7 @@ void main() {
   testWidgets('offline falls back to stored copy labelled not current', (
     tester,
   ) async {
+    _tall(tester);
     var online = true;
     final api = GeosigaApi(
       client: MockClient(
@@ -115,7 +123,8 @@ void main() {
     // Snackbar announces it once; the footer keeps marking it after the snackbar goes.
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.textContaining('Data tidak terkini'), findsOneWidget);
-    expect(find.textContaining('TIDAK TERKINI'), findsOneWidget);
+    // Both the status card and the footer say so.
+    expect(find.textContaining('TIDAK TERKINI'), findsNWidgets(2));
     expect(find.textContaining('Level III (Siaga)'), findsWidgets);
   });
 
@@ -197,7 +206,9 @@ void main() {
     await tester.pumpWidget(await _app(api));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Privasi'));
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Privasi'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cabut semua persetujuan dan hapus data'));
     await tester.pumpAndSettle();
@@ -249,8 +260,7 @@ void main() {
     tester,
   ) async {
     // Tall screen so the answer below the intro and chips is built.
-    tester.view.physicalSize = const Size(1080, 4000);
-    addTearDown(tester.view.reset);
+    _tall(tester);
     Map<String, dynamic>? asked;
     final api = GeosigaApi(
       client: MockClient((r) async {
@@ -275,7 +285,7 @@ void main() {
     );
     await tester.pumpWidget(await _app(api));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Asisten'));
+    await tester.tap(find.text('Asisten AI'));
     // The assistant loads its stored package with real futures.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),

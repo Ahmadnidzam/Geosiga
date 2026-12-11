@@ -27,8 +27,11 @@ class AiGuidanceTest extends TestCase
         $region = Region::create(['slug' => 'r', 'name' => 'Kabupaten R', 'province' => 'P', 'volcanoes' => ['Merapi'], 'boundary' => ['type' => 'Polygon', 'coordinates' => []]]);
         $region->assemblyPoints()->create(['name' => 'Balai Desa Krinjing', 'latitude' => -7.5, 'longitude' => 110.4]);
         $region->localGuides()->create(['kind' => 'volcano', 'title' => 'Jalur Dukun', 'body' => 'Warga Dukun mengungsi lewat jalan desa ke barat.']);
-        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => 'n1', 'title' => 'Laporan aktivitas Merapi 2026-12-10',
-            'url' => 'https://magma.example/laporan', 'published_at' => now(),
+        // Earlier period of the same date, stored first: must not be picked.
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => '202612100600', 'title' => 'Laporan aktivitas Merapi 2026-12-10',
+            'url' => 'https://magma.example/lama', 'published_at' => '2026-12-10', 'content' => ['rekomendasi' => 'Periode lama.']]);
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => '202612101200', 'title' => 'Laporan aktivitas Merapi 2026-12-10',
+            'url' => 'https://magma.example/laporan', 'published_at' => '2026-12-10',
             'content' => ['rekomendasi' => 'Tidak beraktivitas di sektor barat daya sejauh 7 km dari puncak.']]);
         $this->alert = HazardAlert::create(['kind' => 'volcano', 'external_id' => 'Merapi:3:d', 'source' => 'MAGMA', 'tier' => 2,
             'official_level' => 'Level III (Siaga)', 'title' => 'Merapi: Level III (Siaga)', 'area' => 'Merapi', 'published_at' => now()]);
@@ -73,7 +76,8 @@ class AiGuidanceTest extends TestCase
         $this->assertStringContainsString('Disusun AI', $g['label']);
         // Material sent: official recommendation, template, pemda guide; never assembly points or coordinates.
         Http::assertSent(fn ($r) => str_contains($r->body(), 'sektor barat daya') && str_contains($r->body(), 'Jalur Dukun')
-            && str_contains($r->body(), 'Level III (Siaga)') && ! str_contains($r->body(), 'Krinjing') && ! str_contains($r->body(), 'latitude'));
+            && str_contains($r->body(), 'Level III (Siaga)') && ! str_contains($r->body(), 'Krinjing') && ! str_contains($r->body(), 'latitude')
+            && $r['reasoning_effort'] === 'low' && ! str_contains($r->body(), 'Periode lama'));
     }
 
     public function test_rejected_ai_output_falls_back_to_template(): void
