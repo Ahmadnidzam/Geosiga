@@ -59,6 +59,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 13 Des 2026 | Peta nasional | Tab Peta menampilkan seluruh Indonesia secara daring: gunung api, peringatan aktif, zona PVMBG, wilayah cuaca BMKG, dan titik kumpul pemda; tanpa rute. Ubin zona diambil server hanya saat dilihat, di-cache 24 jam, dibatasi per menit dan per hari; bukan pengambilan massal. Ubin yang gagal disebutkan, tidak dianggap kosong. Ini tafsir tim atas jawaban panitia |
 | 13 Des 2026 | Rute di luar Magelang | Saat warga terdampak di luar Magelang, server menyiapkan jalan OpenStreetMap dan zona PVMBG di sekitar lokasinya (per petak, dipakai bersama), lalu HP mengunduhnya. Bila belum tersedia, aplikasi mengatakannya dan menampilkan langkah serta 112 |
 | 13 Des 2026 | Simulasi | Perlu internet; memakai peta, rute, dan arahan asli Kabupaten Magelang dengan posisi latihan di dalam KRB Merapi; semua layar berlabel SIMULASI; satu latihan untuk tiap jenis dan tingkat peringatan, latihan tsunami berisi langkah tanpa rute |
+| 13 Des 2026 | Keterangan sumber dan waktu | Diringkas, tidak dihapus (Ketentuan Teknis 8.1 dan 8.4): satu baris sumber dan keterangan bukan kanal resmi per layar, waktu terbit di tiap peringatan, waktu pembaruan di balik bulatan status dan tampil di baris sumber bila data tidak terkini. Daftar lengkap sumber dan teknologi di Pengaturan, berupa nama tanpa logo PVMBG/ESDM (8.5). Atribusi OpenStreetMap tetap di peta karena diwajibkan lisensinya |
 
 ## Belum diputuskan
 
