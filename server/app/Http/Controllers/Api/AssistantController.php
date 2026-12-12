@@ -19,7 +19,7 @@ class AssistantController extends Controller
         ]);
         $meta = [
             'disclaimer' => 'GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG. Ikuti arahan petugas dan kanal resmi.',
-            'label' => 'AI daring (z.ai), hanya dari data resmi yang tersimpan di GEOSIGA.',
+            'label' => 'AI online, hanya dari data resmi yang tersimpan di GEOSIGA.',
         ];
         if (! config('geosiga.ai.enabled')) {
             return response()->json(['mode' => 'unavailable', 'meta' => $meta]);

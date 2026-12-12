@@ -122,7 +122,7 @@ void main() {
     // Status verbatim, with the stored steps as quick steps.
     expect(find.text('Level IV (Awas)'), findsOneWidget);
     expect(find.text('Langkah Cepat:'), findsOneWidget);
-    expect(find.textContaining('bukan kanal peringatan resmi'), findsOneWidget);
+    expect(find.textContaining('peringatan resmi di kanal PVMBG'), findsOneWidget);
 
     await tester.tap(find.text('Saya Mengerti'));
     await tester.pump(const Duration(milliseconds: 100));

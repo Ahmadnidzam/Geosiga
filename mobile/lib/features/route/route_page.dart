@@ -342,7 +342,7 @@ class _RoutePageState extends State<RoutePage> {
       'Rute dihitung di HP; jalan bisa tertutup, ikuti petugas.',
       // The oldest zone speaks for all of them.
       'Sumber: MAGMA Indonesia, PVMBG · ${fmtTime(times.firstOrNull?.toIso8601String())}'
-          '${shown.any((l) => l.stale) ? ' · TIDAK TERKINI' : ''} · bukan kanal peringatan resmi PVMBG',
+          '${shown.any((l) => l.stale) ? ' · TIDAK TERKINI' : ''} · $companionNote',
     ].join('\n');
   }
 

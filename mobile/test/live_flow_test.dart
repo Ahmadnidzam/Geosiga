@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.text('Evakuasi'));
     await tester.pumpAndSettle();
     expect(find.text('Tidak ada bencana di sekitar Anda'), findsOneWidget);
-    expect(find.textContaining('bukan zona resmi'), findsOneWidget);
+    expect(find.textContaining('bukan zona resmi'), findsNothing);
   });
 
   testWidgets('dot is red when online but official data is late', (

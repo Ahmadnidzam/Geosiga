@@ -22,7 +22,6 @@ class SourcesRow extends StatelessWidget {
     ('flutter_map', 'https://pub.dev/packages/flutter_map'),
     ('Laravel', 'https://laravel.com'),
     ('llama.cpp', 'https://github.com/ggml-org/llama.cpp'),
-    ('Qwen', 'https://huggingface.co/Qwen'),
     ('z.ai', 'https://z.ai'),
     ('Firebase', 'https://firebase.google.com'),
     ('Atkinson Hyperlegible', 'https://www.brailleinstitute.org/freefont'),

@@ -109,13 +109,6 @@ class EvacuationPage extends StatelessWidget {
             icon: const Icon(Icons.school_outlined),
             label: const Text('Coba simulasi evakuasi'),
           ),
-          const SizedBox(height: 20),
-          Text(
-            'Gunung api dihitung di sekitar Anda bila berjarak paling jauh 30 km '
-            '(aturan GEOSIGA, bukan zona resmi).',
-            textAlign: TextAlign.center,
-            style: t.bodySmall,
-          ),
         ],
       ),
     );

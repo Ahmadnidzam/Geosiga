@@ -126,7 +126,7 @@ class LiveData extends ChangeNotifier {
   /// times there are the published ones on each alert; the update time sits
   /// behind the dot and appears here only for data that is not current (8.4).
   String get sourceLine =>
-      'Sumber: MAGMA Indonesia, PVMBG; BMKG · bukan kanal peringatan resmi PVMBG'
+      'Sumber: MAGMA Indonesia, PVMBG; BMKG · $companionNote'
       '${notCurrent ? ' · TIDAK TERKINI, data $updated' : ''}';
 
   /// Every alert with a GEOSIGA tier, most serious first.

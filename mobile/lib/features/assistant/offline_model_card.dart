@@ -68,14 +68,14 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
           text = 'Memeriksa AI offline...';
         } else if (_supported == false) {
           text =
-              'AI offline tidak dipakai di HP ini (memori kurang dari 6 GB). Asisten tetap menjawab dari data tersimpan.';
+              'AI offline tidak dipakai di HP ini (memori kurang dari 6 GB atau prosesor tidak mendukung). Asisten tetap menjawab dari data tersimpan.';
         } else if (p != null) {
           text =
               'Mengunduh ${(p * 100).toStringAsFixed(0)}% dari 1,2 GB. Unduhan tetap berjalan saat Anda membuka halaman lain.';
           action = LinearProgressIndicator(value: p, minHeight: 10);
         } else if (_ready) {
           text =
-              'AI offline siap (Qwen3.5-2B, Apache-2.0). AI hanya memahami pertanyaan; jawaban tetap dari data tersimpan.';
+              'AI offline siap. AI hanya memahami pertanyaan; jawaban tetap dari data tersimpan.';
           action = TextButton(
             onPressed: () async {
               await _m.delete();

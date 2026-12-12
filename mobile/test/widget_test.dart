@@ -88,7 +88,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);
+    expect(find.textContaining('peringatan resmi di kanal PVMBG'), findsWidgets);
     expect(find.textContaining('Sumber: MAGMA Indonesia, PVMBG'), findsWidgets);
     expect(find.textContaining('TIDAK TERKINI'), findsNothing);
     // One source line for all tabs; the update time is behind the dot.
@@ -380,7 +380,7 @@ void main() {
               'answer': 'Contoh berstatus Level III (Siaga).',
               'sources': ['MAGMA Indonesia, PVMBG'],
               'meta': {
-                'label': 'AI daring (z.ai)',
+                'label': 'AI online',
                 'disclaimer': 'GEOSIGA bukan kanal peringatan resmi.',
               },
             }),
@@ -416,8 +416,8 @@ void main() {
 
     expect(asked, {'question': 'Gunung Contoh aman?'});
     expect(find.textContaining('Berpikir · '), findsNothing);
-    expect(find.text('AI DARING'), findsOneWidget);
+    expect(find.text('AI ONLINE'), findsOneWidget);
     expect(find.text('Contoh berstatus Level III (Siaga).'), findsOneWidget);
-    expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);
+    expect(find.textContaining('peringatan resmi di kanal PVMBG'), findsWidgets);
   });
 }

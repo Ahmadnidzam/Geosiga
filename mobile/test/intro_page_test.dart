@@ -46,7 +46,7 @@ void main() {
       findsOneWidget,
     );
     // Offline AI status lives only in settings (UI-06).
-    expect(find.textContaining('AI luring'), findsNothing);
+    expect(find.textContaining('AI offline'), findsNothing);
 
     // The offline map may still be loading; skipping must always work.
     if (done == 0) {

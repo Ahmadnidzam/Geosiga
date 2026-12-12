@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import '../../core/a11y.dart';
 import '../../core/device_session.dart';
 import '../../core/evac_package.dart';
+import '../../core/format.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/location.dart';
 import '../../core/open_link.dart';
@@ -106,16 +107,15 @@ class _AssistantPanelState extends State<AssistantPanel> {
         body: {'question': question},
       );
       if (r['mode'] != 'ai') return null;
-      final meta = (r['meta'] as Map<String, dynamic>?) ?? {};
       final sources = ((r['sources'] as List?) ?? []).join('; ');
       return Answer(
         '${r['answer']}',
         [
           if (sources.isNotEmpty) 'Sumber: $sources',
-          '${meta['label'] ?? ''}',
-          '${meta['disclaimer'] ?? 'GEOSIGA bukan kanal peringatan resmi.'}',
-        ].where((s) => s.isNotEmpty).join(' · '),
-        label: 'AI DARING',
+          'Hanya dari data resmi yang tersimpan di GEOSIGA.',
+          '$companionNote.',
+        ].join(' · '),
+        label: 'AI ONLINE',
       );
     } on Exception {
       return null;
@@ -148,12 +148,12 @@ class _AssistantPanelState extends State<AssistantPanel> {
       _step = _brain == null
           ? 'Memuat data di HP…'
           : intent == null
-          ? 'Menghubungi AI daring…'
+          ? 'Menghubungi AI online…'
           : 'Menyusun jawaban dari data di HP…';
     });
     _scrollDown();
     final brain = await _ready;
-    if (intent == null) _setStep('Menghubungi AI daring…');
+    if (intent == null) _setStep('Menghubungi AI online…');
     final a = await _answer(brain, q, intent);
     if (!mounted) return;
     setState(() {
@@ -182,7 +182,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
     // Rules are the fallback when the model is absent or unsure.
     AskIntent? picked;
     if (intent == null && OfflineModel.enabled) {
-      _setStep('Tidak terhubung. AI luring di HP sedang memahami pertanyaan…');
+      _setStep('Tidak terhubung. AI offline sedang memahami pertanyaan…');
       picked = await OfflineModel.instance.classify(question);
     }
     final byModel = picked != null && picked != AskIntent.unknown;
@@ -194,9 +194,8 @@ class _AssistantPanelState extends State<AssistantPanel> {
     if (!byModel) return a;
     return Answer(
       a.text,
-      '${a.source} · Jenis pertanyaan dipilih AI luring (Qwen3.5-2B); isi jawaban dari data tersimpan.',
+      '${a.source} · Jenis pertanyaan dipilih AI offline; isi jawaban dari data tersimpan.',
       openRoute: a.openRoute,
-      label: 'ASISTEN LURING (AI LURING + ATURAN)',
     );
   }
 
@@ -294,8 +293,8 @@ class _AssistantPanelState extends State<AssistantPanel> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  'Online: dijawab AI daring dari data resmi. Tanpa sinyal: dijawab dari data di HP. '
-                  'Bukan kanal peringatan resmi.',
+                  'Ada sinyal: dijawab AI online dari data resmi. Tanpa sinyal: dijawab AI offline dari data di HP. '
+                  '$companionNote.',
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 12),

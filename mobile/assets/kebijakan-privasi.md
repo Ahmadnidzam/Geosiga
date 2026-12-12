@@ -47,7 +47,7 @@ Bantuan tidak dijamin. Dalam keadaan darurat tetap hubungi 112 atau BPBD setempa
 
 - Google Firebase Cloud Messaging mengirim notifikasi ke perangkat Anda; yang diterima Google adalah token notifikasi dan isi peringatan.
 - Kode verifikasi dikirim lewat SMS dari ponsel gateway milik tim GEOSIGA.
-- Asisten AI daring hanya menerima nama wilayah dan isi peringatan resmi, tidak menerima koordinat, nama, maupun nomor HP Anda.
+- AI online hanya menerima nama wilayah dan isi peringatan resmi, tidak menerima koordinat, nama, maupun nomor HP Anda.
 - Peta dasar di tab Peta diambil langsung dari server OpenStreetMap. Seperti membuka situs web, server itu menerima alamat IP Anda dan bagian peta yang Anda lihat; GEOSIGA tidak mengirim nama, nomor HP, atau titik GPS Anda ke sana.
 - Data bencana berasal dari MAGMA Indonesia (PVMBG) dan Data Terbuka BMKG. Data Anda tidak dikirim ke mereka.
 

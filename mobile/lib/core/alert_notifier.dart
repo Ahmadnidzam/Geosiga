@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'format.dart';
+
 /// Tiered alert notifications (MB-04), carrying over what U-03 verified on a
 /// device: one sound per tier, tier 3 on the alarm stream at max volume with a
 /// vibration that ends with the siren, full-screen, shown up to 3 times until
@@ -97,7 +99,7 @@ class AlertNotifier {
     final body = [
       if (a['official_level'] != null) 'Status resmi: ${a['official_level']}',
       'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'}',
-      'Bukan kanal peringatan resmi. Ikuti arahan petugas.',
+      '$companionNote. Ikuti arahan petugas.',
     ].join('\n');
 
     if (emergency) await _maximizeVolume();

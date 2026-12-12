@@ -1,3 +1,8 @@
+/// Says this app is not PVMBG's official warning channel (Technical Provisions
+/// 8.1) in the user's wording; the intro and consent screens say it outright.
+const companionNote =
+    'Aplikasi pendamping, peringatan resmi di kanal PVMBG dan BMKG';
+
 /// Calendar date as published (no timezone shift), or "-".
 String fmtDate(Object? iso) {
   final d = '${iso ?? ''}';

@@ -53,7 +53,9 @@ class OfflineModel {
 
   Future<bool> get downloaded async => (await _file()).existsSync();
 
-  /// Whether this phone has enough memory; false off Android.
+  /// Whether this phone has enough memory and a CPU with dotprod; false off
+  /// Android. llama.cpp is compiled for dotprod (android/build.gradle.kts) and
+  /// would crash on a CPU without it.
   Future<bool> get supported async {
     if (!enabled) return false;
     if (defaultTargetPlatform != TargetPlatform.android || kIsWeb) return false;
@@ -61,7 +63,8 @@ class OfflineModel {
       final total = await const MethodChannel(
         'geosiga/memory',
       ).invokeMethod<int>('totalBytes');
-      return (total ?? 0) >= minTotalRam;
+      if ((total ?? 0) < minTotalRam) return false;
+      return (await File('/proc/cpuinfo').readAsString()).contains('asimddp');
     } on Exception {
       // no channel (tests, other platforms) or platform error
       return false;
@@ -143,13 +146,16 @@ class OfflineModel {
     if (!await downloaded || !await supported) return null;
     try {
       if (_llama == null) {
-        _llama = LlamaController();
-        await _llama!.loadModel(
+        final llama = LlamaController();
+        await llama.loadModel(
           modelPath: (await _file()).path,
-          threads: 4,
+          threads: 6,
           contextSize: 2048, // shared rules + question
         );
+        _llama = llama; // only once loaded, so a failed load is retried
       }
+      // Every question stands alone; the plugin otherwise keeps appending.
+      await _llama!.clearContext();
       final out = StringBuffer();
       await for (final t in _llama!.generateChat(
         template: 'chatml',
@@ -162,7 +168,7 @@ class OfflineModel {
           ),
           ChatMessage(
             role: 'user',
-            content: '${question.replaceAll('\n', ' ')} /no_think',
+            content: 'Pertanyaan: ${question.replaceAll('\n', ' ')}\nLabel:',
           ),
         ],
       )) {
@@ -183,12 +189,20 @@ class OfflineModel {
       'Klasifikasikan pertanyaan warga tentang bencana ke SATU label: '
       'todo (apa yang harus dilakukan), where (ke mana pergi, titik kumpul, rute), status (status atau level terakhir), '
       'contacts (nomor atau kontak darurat), helpMessage (minta tolong, menulis pesan bantuan), '
-      'prepare (persiapan sebelum bencana), unknown (lainnya). Jawab hanya labelnya.';
+      'prepare (persiapan sebelum bencana), unknown (bukan tentang bencana). Jawab hanya labelnya.\n'
+      'Pertanyaan: harus lari ke arah mana\nLabel: where\n'
+      'Pertanyaan: apakah gunungnya masih bahaya\nLabel: status\n'
+      'Pertanyaan: kaki saya luka tidak bisa keluar\nLabel: helpMessage\n'
+      'Pertanyaan: barang apa yang perlu dibawa\nLabel: prepare\n'
+      'Pertanyaan: minta nomor petugas\nLabel: contacts\n'
+      'Pertanyaan: tanah bergoyang kencang\nLabel: todo\n'
+      'Pertanyaan: resep nasi goreng\nLabel: unknown';
 
   @visibleForTesting
   static AskIntent? parseIntent(String raw) {
     final word = raw
         .replaceAll(RegExp(r'<think>[\s\S]*?</think>'), '')
+        .replaceFirst('Label:', '') // the prompt's examples make it echo this
         .trim()
         .split(RegExp(r'\W+'))
         .firstOrNull;

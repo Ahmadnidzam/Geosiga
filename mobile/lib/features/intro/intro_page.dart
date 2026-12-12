@@ -48,7 +48,7 @@ class _IntroPageState extends State<IntroPage> {
     'Status gunung api': null,
     'Berita resmi': null,
     'Materi edukasi': null,
-    'Peta luring Magelang': null,
+    'Peta offline Magelang': null,
   };
   var _stage = _Stage.loading;
 
@@ -89,7 +89,7 @@ class _IntroPageState extends State<IntroPage> {
     } on Object {
       result = 'gagal dimuat';
     }
-    if (mounted) setState(() => _steps['Peta luring Magelang'] = result);
+    if (mounted) setState(() => _steps['Peta offline Magelang'] = result);
   }
 
   /// Moves to the next stage; called when loading ends or is skipped.

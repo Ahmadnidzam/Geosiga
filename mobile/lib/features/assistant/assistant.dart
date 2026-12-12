@@ -10,7 +10,7 @@ class Answer {
     this.text,
     this.source, {
     this.openRoute = false,
-    this.label = 'ASISTEN LURING (ATURAN)',
+    this.label = 'AI OFFLINE',
   });
 
   final String text;
@@ -149,7 +149,7 @@ class RuleAssistant {
                     '• ${a['title']}${a['official_level'] == null ? '' : ': ${a['official_level']}'}, terbit ${fmtTime(a['published_at'])}',
               )
               .join('\n'),
-          'Sumber: MAGMA Indonesia, PVMBG / BMKG; $_freshness. GEOSIGA bukan kanal peringatan resmi.',
+          'Sumber: MAGMA Indonesia, PVMBG / BMKG; $_freshness. $companionNote.',
         );
       case AskIntent.contacts:
         final guides = package.localGuides
@@ -193,6 +193,6 @@ class RuleAssistant {
 
   Answer _none(String why) => Answer(
     '$why $_official',
-    'Asisten luring hanya menjawab dari data tersimpan.',
+    'AI offline hanya menjawab dari data tersimpan.',
   );
 }

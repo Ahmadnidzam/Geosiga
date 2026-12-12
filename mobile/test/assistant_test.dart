@@ -98,6 +98,10 @@ void main() {
       OfflineModel.parseIntent('<think>\n</think>\n\nstatus.'),
       AskIntent.status,
     );
+    expect(
+      OfflineModel.parseIntent('<think>\n\n</think>\n\nLabel: prepare'),
+      AskIntent.prepare,
+    );
     expect(OfflineModel.parseIntent('Pergilah ke lapangan'), isNull);
   });
 }

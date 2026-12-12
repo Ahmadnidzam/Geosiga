@@ -403,7 +403,7 @@ class _ActionPageState extends State<ActionPage> {
             'Arahan mengikuti petugas pada kejadian sungguhan.'
       : '${widget.notCurrent ? 'DATA TIDAK TERKINI: status bisa sudah berubah. ' : ''}'
             // As a tab, the line above the navigation bar has the rest.
-            '${widget.menu != null ? 'Terbit ${fmtTime(a['published_at'])}.' : 'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])} · bukan kanal peringatan resmi PVMBG.'}';
+            '${widget.menu != null ? 'Terbit ${fmtTime(a['published_at'])}.' : 'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])} · $companionNote.'}';
 
   /// What the steps were written from; every AI step cites one of these.
   void _showStepSources(Map<String, dynamic> g) {

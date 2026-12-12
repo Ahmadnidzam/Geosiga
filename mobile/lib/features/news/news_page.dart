@@ -53,7 +53,7 @@ class _NewsPageState extends State<NewsPage> {
         if (items.isEmpty) 'Belum ada berita.',
         for (final n in items)
           '${n['title']}. Terbit ${fmtTime(n['published_at'])}.',
-        'Sumber: MAGMA Indonesia, PVMBG. GEOSIGA bukan kanal peringatan resmi.',
+        'Sumber: MAGMA Indonesia, PVMBG. $companionNote.',
       ].join(' ');
     } on Exception {
       return 'Berita tidak tersedia.';
