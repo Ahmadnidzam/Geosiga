@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,7 +22,7 @@ class Payload {
 
 /// Talks only to the GEOSIGA server; the app never holds MAGMA credentials or tokens.
 class GeosigaApi {
-  GeosigaApi({http.Client? client, String? baseUrl})
+  GeosigaApi({http.Client? client, String? baseUrl, this.probe})
     : _client = client ?? http.Client(),
       _base =
           baseUrl ??
@@ -29,6 +30,9 @@ class GeosigaApi {
             'GEOSIGA_API',
             defaultValue: 'http://10.0.2.2:8000',
           );
+
+  /// Replaces the real internet check in tests.
+  final Future<bool> Function()? probe;
 
   final http.Client _client;
   final String _base;
@@ -63,6 +67,20 @@ class GeosigaApi {
         offline: true,
         savedAt: at,
       );
+    }
+  }
+
+  /// Whether this phone has internet, asked after a failed call: a name that
+  /// resolves means the trouble is on the server's side.
+  Future<bool> online() async {
+    if (probe != null) return probe!();
+    try {
+      final found = await InternetAddress.lookup(
+        Uri.parse(_base).host,
+      ).timeout(const Duration(seconds: 5));
+      return found.isNotEmpty;
+    } on Exception {
+      return false;
     }
   }
 

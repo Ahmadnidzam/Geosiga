@@ -111,9 +111,8 @@ class EvacuationPage extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}\n'
-            'Sumber: MAGMA Indonesia, PVMBG; BMKG. Gunung api dihitung di sekitar Anda bila berjarak paling jauh 30 km '
-            '(aturan GEOSIGA, bukan zona resmi). GEOSIGA bukan kanal peringatan resmi.',
+            'Gunung api dihitung di sekitar Anda bila berjarak paling jauh 30 km '
+            '(aturan GEOSIGA, bukan zona resmi).',
             textAlign: TextAlign.center,
             style: t.bodySmall,
           ),

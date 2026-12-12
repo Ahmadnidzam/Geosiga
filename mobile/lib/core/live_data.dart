@@ -10,6 +10,10 @@ import 'geosiga_api.dart';
 import 'location.dart';
 
 /// What is happening around the user, from official alerts only.
+/// Colour of the dot beside the menu: data coming in, phone offline, or
+/// online while data does not come in.
+enum LinkState { online, offline, trouble }
+
 enum NearbyState { locating, unavailable, notCurrent, safe, notice, threat }
 
 /// Official status and alerts, polled once for every tab (UI-07). The server
@@ -25,6 +29,8 @@ class LiveData extends ChangeNotifier {
 
   /// The last refresh failed and nothing was stored to fall back on.
   bool failed = false;
+
+  LinkState link = LinkState.offline;
 
   bool _locating = true;
   bool _disposed = false;
@@ -81,10 +87,10 @@ class LiveData extends ChangeNotifier {
       status = results[0];
       alerts = results[1];
       failed = false;
-      _tell();
+      await _checkLink();
     } on Exception {
       failed = true;
-      _tell();
+      await _checkLink();
       return;
     }
     try {
@@ -94,6 +100,34 @@ class LiveData extends ChangeNotifier {
       debugPrint('Preparing for alerts failed: $e');
     }
   }
+
+  Future<void> _checkLink() async {
+    _tell();
+    final unreached =
+        failed || (status?.offline ?? true) || (alerts?.offline ?? true);
+    link = unreached && !await api.online()
+        ? LinkState.offline
+        : notCurrent || EvacPackage.failed
+        ? LinkState.trouble
+        : LinkState.online;
+    _tell();
+  }
+
+  /// What the dot beside the menu says when tapped.
+  String get linkText => switch (link) {
+    LinkState.online => 'Online. Data terakhir masuk $updated.',
+    LinkState.offline =>
+      'Offline. Memakai data tersimpan dari $updated, bisa sudah berubah.',
+    LinkState.trouble =>
+      'Online, tetapi sebagian data belum masuk. Data terakhir $updated.',
+  };
+
+  /// Source and disclaimer, once per screen (Technical Provisions 8.1). The
+  /// times there are the published ones on each alert; the update time sits
+  /// behind the dot and appears here only for data that is not current (8.4).
+  String get sourceLine =>
+      'Sumber: MAGMA Indonesia, PVMBG; BMKG · bukan kanal peringatan resmi PVMBG'
+      '${notCurrent ? ' · TIDAK TERKINI, data $updated' : ''}';
 
   /// Every alert with a GEOSIGA tier, most serious first.
   List<Map<String, dynamic>> get active =>
@@ -155,11 +189,15 @@ class LiveData extends ChangeNotifier {
         now.difference(saved) > const Duration(hours: 24);
     if (ids.difference(_prepared).isNotEmpty ||
         _preparedAtPoint != session.alertsQuery && ids.isNotEmpty ||
-        (due && now.difference(_preparedAt) > const Duration(minutes: 30))) {
+        (due &&
+            now.difference(_preparedAt) >
+                Duration(minutes: EvacPackage.failed ? 2 : 30))) {
       _prepared = ids;
       _preparedAt = now;
       _preparedAtPoint = session.alertsQuery;
-      unawaited(EvacPackage.refresh(api, session, near));
+      unawaited(
+        EvacPackage.refresh(api, session, near).then((_) => _checkLink()),
+      );
     }
     for (final m in near) {
       await AlertNotifier.instance.show(m);

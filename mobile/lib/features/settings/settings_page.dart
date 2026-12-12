@@ -7,6 +7,7 @@ import 'a11y_settings_page.dart';
 import 'offline_ai_page.dart';
 import 'privacy_settings_page.dart';
 import 'server_action.dart';
+import 'sources_row.dart';
 
 /// Pengaturan (UI-04, UI-06): one row per section, each opening a page where
 /// every control is usable directly; leaving sits at the bottom.
@@ -89,6 +90,8 @@ class _SettingsPageState extends State<SettingsPage> with ServerAction {
               danger: true,
               onTap: busy ? null : _logout,
             ),
+            const SizedBox(height: 8),
+            const SourcesRow(),
           ],
         ),
       ),

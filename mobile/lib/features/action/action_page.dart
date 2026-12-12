@@ -284,16 +284,15 @@ class _ActionPageState extends State<ActionPage> {
                   Text(
                     fromPemda
                         ? 'Arahan pemda/BPBD ${_package?.region?['name'] ?? 'setempat'}.'
-                        : '${g?['label'] ?? ''} Sumber: ${g?['source'] ?? '-'}',
+                        : '${g?['label'] ?? ''}',
                     style: t.bodySmall,
                   ),
-                  if (!fromPemda && g?['source_url'] != null)
+                  if (!fromPemda && g != null)
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(
-                        onPressed: () =>
-                            openLink(context, '${g!['source_url']}'),
-                        child: const Text('Buka sumber templat'),
+                        onPressed: () => _showStepSources(g),
+                        child: const Text('Lihat sumber langkah'),
                       ),
                     ),
                 ],
@@ -401,10 +400,38 @@ class _ActionPageState extends State<ActionPage> {
   String get _footer => widget.simulation
       ? 'Skenario dan posisi latihan buatan GEOSIGA, bukan data MAGMA Indonesia (PVMBG) maupun BMKG. '
             '${_stepsOnly ? '' : 'Peta zona, jalan, dan arahannya memakai data Kabupaten Magelang. '}'
-            'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}.'
+            'Arahan mengikuti petugas pada kejadian sungguhan.'
       : '${widget.notCurrent ? 'DATA TIDAK TERKINI: status bisa sudah berubah. ' : ''}'
-            'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])}. '
-            'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG; ikuti arahan petugas.';
+            // As a tab, the line above the navigation bar has the rest.
+            '${widget.menu != null ? 'Terbit ${fmtTime(a['published_at'])}.' : 'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])} · bukan kanal peringatan resmi PVMBG.'}';
+
+  /// What the steps were written from; every AI step cites one of these.
+  void _showStepSources(Map<String, dynamic> g) {
+    final sources = ((g['sources'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    final list = sources.isEmpty
+        ? [(g['source'], g['source_url'])]
+        : [for (final s in sources) (s['label'], s['url'])];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Langkah ini disusun dari')),
+            for (final (label, url) in list)
+              ListTile(
+                leading: const Icon(Icons.description_outlined),
+                title: Text('${label ?? '-'}'),
+                trailing: url == null ? null : const Icon(Icons.open_in_new),
+                onTap: url == null ? null : () => openLink(context, '$url'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   String _routeSummary() {
     const follow =
@@ -442,7 +469,7 @@ class _ActionPageState extends State<ActionPage> {
           '${zoneNote(r, inside: _inZone, known: _zonesKnown)} '
           '${_best!.computed ? '${EvacRoutes.safeNote} ' : ''}'
           '${widget.simulation && a['kind'] != 'volcano' ? 'Tujuan ini untuk latihan; pada kejadian sungguhan ikuti titik kumpul dan arahan petugas. ' : ''}'
-          'Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
+          'Jalan bisa tertutup, ikuti petugas.';
     }
     return '${_best?.name ?? 'Titik kumpul'}: ${_routeNote ?? ''}';
   }
@@ -472,7 +499,9 @@ class _Prepare extends StatelessWidget {
               child: Text('• $s', style: t.bodyLarge),
             ),
           Text(
-            '${template['is_example'] == true ? 'CONTOH templat, belum disahkan.' : 'Templat arahan.'} Sumber: ${template['source'] ?? '-'}',
+            template['is_example'] == true
+                ? 'CONTOH templat, belum disahkan.'
+                : 'Templat arahan.',
             style: t.bodySmall,
           ),
         ],

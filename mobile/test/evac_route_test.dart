@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geosiga/core/device_session.dart';
 import 'package:geosiga/core/evac_package.dart';
 import 'package:geosiga/core/evac_route.dart';
 import 'package:geosiga/core/geosiga_api.dart';
@@ -116,4 +117,34 @@ void main() {
       expect((p.body['alerts'] as List).length, 1);
     },
   );
+
+  test('stored steps follow the newest recommendation', () async {
+    SharedPreferences.setMockInitialValues({});
+    var step = 'Radius 7 km.';
+    var up = true;
+    final api = GeosigaApi(
+      baseUrl: 'http://x',
+      client: MockClient((r) async {
+        if (!up) throw http.ClientException('offline');
+        return http.Response(
+          r.url.path.endsWith('/alerts/1/guidance')
+              ? '{"guidance":{"steps":["$step"]}}'
+              : '{"templates":[]}',
+          200,
+        );
+      }),
+    );
+    const alert = {'id': 1, 'kind': 'volcano', 'tier': 2};
+    Future<Object?> steps() async {
+      await EvacPackage.refresh(api, await DeviceSession.load(), [alert]);
+      return (await EvacPackage.load()).guidanceFor(alert)?['steps'];
+    }
+
+    expect(await steps(), ['Radius 7 km.']);
+    step = 'Radius 5 km.';
+    expect(await steps(), ['Radius 5 km.']);
+    up = false;
+    expect(await steps(), ['Radius 5 km.']); // offline keeps the last steps
+    expect(EvacPackage.failed, isTrue);
+  });
 }

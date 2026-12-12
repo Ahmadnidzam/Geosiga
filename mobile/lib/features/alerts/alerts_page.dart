@@ -37,9 +37,7 @@ class _AlertsPageState extends State<AlertsPage> {
     for (final k in HazardKind.values) '${k.label}: ${_count(k)}.',
     if (live.mine.isNotEmpty)
       'Di sekitar Anda: ${live.mine.take(3).map((a) => a['title']).join('. ')}.',
-    'Diperbarui ${live.updated}.',
-    if (live.notCurrent) 'Data tidak terkini.',
-    'Sumber: MAGMA Indonesia, PVMBG, dan BMKG. GEOSIGA bukan kanal peringatan resmi.',
+    live.sourceLine,
   ].join(' ');
 
   @override
@@ -84,12 +82,6 @@ class _AlertsPageState extends State<AlertsPage> {
       const SizedBox(height: 10),
       _kpiRow(HazardKind.groundMovement, HazardKind.weather),
       const SizedBox(height: 10),
-      Text(
-        'Diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}\n'
-        'Sumber: MAGMA Indonesia, PVMBG; BMKG · bukan kanal peringatan resmi',
-        style: t.bodySmall,
-      ),
-      const SizedBox(height: 12),
       Text(
         _kind == null
             ? 'Semua peringatan aktif'
@@ -176,7 +168,7 @@ class AlertTile extends StatelessWidget {
             if (nearby) 'Di sekitar Anda',
             if (alert['official_level'] != null)
               'Status resmi: ${alert['official_level']}',
-            'Sumber: ${alert['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · ${fmtTime(alert['published_at'])}',
+            'Terbit ${fmtTime(alert['published_at'])}',
           ].join('\n'),
         ),
         trailing: const Icon(Icons.chevron_right),

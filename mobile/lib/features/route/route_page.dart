@@ -332,21 +332,17 @@ class _RoutePageState extends State<RoutePage> {
   }
 
   String _sourceText() {
-    final zoneTimes = _layers
-        .where((l) => _shown.contains(l.key))
-        .map(
-          (l) =>
-              '${l.label}: diperbarui ${fmtTime(l.fetchedAt?.toIso8601String())}${l.stale ? ' (TIDAK TERKINI)' : ''}',
-        );
+    final shown = _layers.where((l) => _shown.contains(l.key));
+    final times = [for (final l in shown) ?l.fetchedAt]..sort();
     return [
       if (widget.simulation) 'SIMULASI, bukan peringatan sungguhan.',
-      'Zona: Sumber: MAGMA Indonesia, PVMBG, ditampilkan apa adanya.',
-      ...zoneTimes,
       if (_layers.isEmpty)
         'Peta zona belum tersimpan di HP; sambungkan internet sekali.',
       if (_sel?.computed ?? false) EvacRoutes.safeNote,
-      'Jalan: © OpenStreetMap contributors. Rute dihitung di HP; jalan bisa tertutup, ikuti petugas.',
-      'GEOSIGA bukan kanal peringatan resmi PVMBG.',
+      'Rute dihitung di HP; jalan bisa tertutup, ikuti petugas.',
+      // The oldest zone speaks for all of them.
+      'Sumber: MAGMA Indonesia, PVMBG · ${fmtTime(times.firstOrNull?.toIso8601String())}'
+          '${shown.any((l) => l.stale) ? ' · TIDAK TERKINI' : ''} · bukan kanal peringatan resmi PVMBG',
     ].join('\n');
   }
 
@@ -424,7 +420,7 @@ class _RoutePageState extends State<RoutePage> {
                       HazardRole.avoid => 'Rute menghindari zona ini',
                       HazardRole.penalty => 'Rute memilih jalan lain bila bisa',
                       HazardRole.show => 'Hanya ditampilkan',
-                    }} · diperbarui ${fmtTime(l.fetchedAt?.toIso8601String())}${l.stale ? ' · TIDAK TERKINI' : ''}',
+                    }}${l.stale ? ' · TIDAK TERKINI' : ''}',
                   ),
                   onChanged: (v) {
                     set(() {});
@@ -442,11 +438,6 @@ class _RoutePageState extends State<RoutePage> {
                     ),
                   ),
               ],
-              const SizedBox(height: 8),
-              Text(
-                'Sumber: MAGMA Indonesia, PVMBG',
-                style: Theme.of(c).textTheme.bodySmall,
-              ),
             ],
           ),
         ),

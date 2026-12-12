@@ -39,6 +39,8 @@ http.Response _ok(Uri url) => http.Response(
             'meta': _meta,
           }
         : {
+            'templates': [],
+            'regions': [],
             'alerts': [
               {
                 'tier': 2,
@@ -89,6 +91,12 @@ void main() {
     expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);
     expect(find.textContaining('Sumber: MAGMA Indonesia, PVMBG'), findsWidgets);
     expect(find.textContaining('TIDAK TERKINI'), findsNothing);
+    // One source line for all tabs; the update time is behind the dot.
+    expect(find.textContaining('Sumber: MAGMA Indonesia'), findsOneWidget);
+    expect(find.textContaining('iperbarui'), findsNothing);
+    await tester.tap(find.byTooltip('Status data: online'));
+    await tester.pump();
+    expect(find.textContaining('Online. Data terakhir masuk'), findsOneWidget);
   });
 
   testWidgets('offline falls back to stored copy labelled not current', (
@@ -96,12 +104,14 @@ void main() {
   ) async {
     _tall(tester);
     var online = true;
+    var phoneOnline = false;
     final api = GeosigaApi(
       client: MockClient(
         (r) async =>
             online ? _ok(r.url) : throw http.ClientException('offline'),
       ),
       baseUrl: 'http://x',
+      probe: () async => phoneOnline,
     );
     await api.load('status');
     await api.load('alerts');
@@ -112,6 +122,15 @@ void main() {
 
     expect(find.textContaining('TIDAK TERKINI'), findsOneWidget);
     expect(find.text('Aman'), findsNothing);
+    expect(find.byTooltip('Status data: offline'), findsOneWidget);
+    // Internet is back but the server still fails: red, not grey.
+    phoneOnline = true;
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(
+      find.byTooltip('Status data: ada data yang belum masuk'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Waspada').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('TIDAK TERKINI'), findsOneWidget);
@@ -124,6 +143,7 @@ void main() {
         GeosigaApi(
           client: MockClient((r) async => throw http.ClientException('x')),
           baseUrl: 'http://x',
+          probe: () async => false,
         ),
       ),
     );
@@ -338,10 +358,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Siaran Pers Contoh'), findsOneWidget);
-    expect(
-      find.textContaining('MAGMA Indonesia, PVMBG · terbit'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Terbit '), findsOneWidget);
     expect(find.text('Buka sumber asli'), findsOneWidget);
   });
 

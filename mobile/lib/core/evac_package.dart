@@ -26,6 +26,9 @@ class EvacPackage {
   /// Counts up when new package data or roads were stored, so open pages reload.
   static final changed = ValueNotifier(0);
 
+  /// The last download for the user's alerts did not finish.
+  static bool failed = false;
+
   /// Region whose real zones, roads and guides the drill uses (MB-08).
   static const drillRegion = 'kabupaten-magelang';
 
@@ -122,12 +125,16 @@ class EvacPackage {
               .cast<Map<String, dynamic>>();
       final guidance = Map<String, dynamic>.from(current.alertGuidance);
       for (final a in alerts) {
-        if (guidance.containsKey('${a['id']}')) continue;
-        final g = await api.send(
-          'GET',
-          'alerts/${a['id']}/guidance${slug == null ? '' : '?region=$slug'}',
-        );
-        guidance['${a['id']}'] = g['guidance'];
+        // Asked again every time: a new PVMBG recommendation changes the steps.
+        try {
+          final g = await api.send(
+            'GET',
+            'alerts/${a['id']}/guidance${slug == null ? '' : '?region=$slug'}',
+          );
+          guidance['${a['id']}'] = g['guidance'];
+        } on ApiError catch (e) {
+          if (e.status != 404) rethrow; // 404: no steps exist for this alert
+        }
       }
       final next = EvacPackage(region, templates, guidance, DateTime.now());
       final prefs = await SharedPreferences.getInstance();
@@ -143,15 +150,19 @@ class EvacPackage {
       // Steps are usable now; zones and roads take longer.
       changed.value++;
       if (slug != null) {
-        await HazardMapStore.refresh(api, slug);
+        failed = !await HazardMapStore.refresh(api, slug);
       } else if (session.alertsQuery != null && alerts.any(AreaPack.routed)) {
         await AreaPack.prepare(api, session.alertsQuery!);
+        failed = AreaPack.status.value == AreaStatus.unavailable;
+      } else {
+        failed = false;
       }
       EvacRoutes.forgetRasters();
       changed.value++;
       return next;
     } on Object {
       // Unreachable server or unexpected payload: keep the last good package.
+      failed = true;
       return current;
     }
   }

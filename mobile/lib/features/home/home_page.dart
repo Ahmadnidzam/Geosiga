@@ -191,9 +191,7 @@ class _HomePageState extends State<HomePage> {
     },
     if (live.alerts != null)
       'Ada ${live.active.length} peringatan aktif di Indonesia.',
-    'Diperbarui ${live.updated}.',
-    if (live.notCurrent) 'Data tidak terkini.',
-    'Sumber: MAGMA Indonesia, PVMBG, dan BMKG. GEOSIGA bukan kanal peringatan resmi.',
+    live.sourceLine,
   ].join(' ');
 }
 

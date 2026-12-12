@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
 import '../../core/live_data.dart';
+import '../../core/live_status.dart';
 import '../../core/motion.dart';
 import '../../core/speech.dart';
 import '../../core/theme.dart';
@@ -36,17 +37,19 @@ class _VolcanoPageState extends State<VolcanoPage> {
     for (final l in [4, 3, 2])
       if (_at(l).isNotEmpty)
         '${_at(l).first['status']}: ${_at(l).map((v) => v['name']).join(', ')}.',
-    'Diperbarui ${live.updated}.',
-    if (live.notCurrent) 'Data tidak terkini.',
-    'Sumber: MAGMA Indonesia, PVMBG. GEOSIGA bukan kanal peringatan resmi.',
+    live.sourceLine,
   ].join(' ');
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Gunung Api'),
-      actions: [ReadPageButton(text: () async => _readText())],
+      actions: [
+        LinkDot(live: live),
+        ReadPageButton(text: () async => _readText()),
+      ],
     ),
+    bottomNavigationBar: SafeArea(child: SourceStrip(live: live)),
     body: ListenableBuilder(
       listenable: live,
       builder: (context, _) {
@@ -107,12 +110,6 @@ class _VolcanoPageState extends State<VolcanoPage> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            'Diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}\n'
-            'Sumber: MAGMA Indonesia, PVMBG · bukan kanal peringatan resmi',
-            style: t.bodySmall,
-          ),
-          const SizedBox(height: 6),
           if (shown.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),

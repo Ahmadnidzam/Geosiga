@@ -75,6 +75,9 @@ flutter:
   assets:
     - assets/kebijakan-privasi.md
     - assets/brand/
+    # Licence texts shown under Pengaturan > Semua lisensi.
+    - assets/fonts/OFL.txt
+    - assets/licenses/
     # Shared AI rules (BE-14); identical copy of server/resources/ai/aturan-ai.md.
     - assets/ai/
     # Offline map of Kabupaten Magelang, (c) OpenStreetMap contributors (ODbL); built by tools/map-assets/.

@@ -107,8 +107,7 @@ class _NationalMapPageState extends State<NationalMapPage> {
     for (final k in HazardKind.values)
       '${k.label}: ${live.active.where((a) => a['kind'] == k.key).length} peringatan aktif.',
     'Daftar lengkapnya ada di tab Waspada dan halaman Gunung Api.',
-    if (live.notCurrent) 'Data tidak terkini.',
-    'Sumber: MAGMA Indonesia, PVMBG, dan BMKG. GEOSIGA bukan kanal peringatan resmi.',
+    live.sourceLine,
   ].join(' ');
 
   @override
@@ -366,12 +365,10 @@ class _NationalMapPageState extends State<NationalMapPage> {
   }
 
   String _footText() => [
-    'Status diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}',
     if (_extra == null)
       'Wilayah cuaca dan titik kumpul belum termuat'
     else if (_extra!.notCurrent)
       'Wilayah cuaca dan titik kumpul TIDAK TERKINI, tersimpan ${fmtTime(_extra!.savedAt.toIso8601String())}',
-    'Sumber: MAGMA Indonesia, PVMBG; BMKG · bukan kanal peringatan resmi',
   ].join('\n');
 
   // --- details ----------------------------------------------------------
@@ -405,7 +402,6 @@ class _NationalMapPageState extends State<NationalMapPage> {
   void _showVolcano(Map<String, dynamic> v) => _sheet('Gunung ${v['name']}', [
     '${v['status']}',
     'Berlaku sejak ${fmtDate(v['valid_from'])}',
-    'Sumber: MAGMA Indonesia, PVMBG · diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}',
   ]);
 
   void _showPoint(Map<String, dynamic> p) => _sheet('${p['name']}', [
@@ -417,7 +413,7 @@ class _NationalMapPageState extends State<NationalMapPage> {
     '${a['title']}',
     [
       if (a['official_level'] != null) 'Status resmi: ${a['official_level']}',
-      'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])}${live.notCurrent ? ' · TIDAK TERKINI' : ''}',
+      'Terbit ${fmtTime(a['published_at'])}${live.notCurrent ? ' · TIDAK TERKINI' : ''}',
     ],
     action: FilledButton(
       onPressed: () {
@@ -525,12 +521,6 @@ class _NationalMapPageState extends State<NationalMapPage> {
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
-              Text(
-                '${(_zones?['meta'] as Map?)?['source'] ?? 'Sumber: MAGMA Indonesia, PVMBG'}. '
-                '${(_zones?['meta'] as Map?)?['disclaimer'] ?? ''}',
-                style: t.bodySmall,
-              ),
             ],
           ),
         );
@@ -573,16 +563,16 @@ class _Footer extends StatelessWidget {
       width: double.infinity,
       color: Palette.sheet,
       // Right side stays free for the floating assistant.
-      padding: const EdgeInsets.fromLTRB(16, 8, 92, 8),
+      padding: const EdgeInsets.fromLTRB(12, 4, 92, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text, style: style),
+          if (text.isNotEmpty) Text(text, style: style),
           InkWell(
             onTap: () =>
                 openLink(context, 'https://www.openstreetmap.org/copyright'),
             child: Text(
-              'Peta dasar © OpenStreetMap contributors',
+              '© OpenStreetMap contributors',
               style: style?.copyWith(decoration: TextDecoration.underline),
             ),
           ),

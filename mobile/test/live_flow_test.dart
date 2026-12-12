@@ -68,6 +68,8 @@ Future<void> _open(
           'meta': meta,
         },
         '/api/alerts' => {'alerts': alerts, 'meta': meta},
+        '/api/guidance' => {'templates': []},
+        '/api/regions' => {'regions': []},
         _ => null,
       };
       return body == null
@@ -95,6 +97,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tidak ada bencana di sekitar Anda'), findsOneWidget);
     expect(find.textContaining('bukan zona resmi'), findsOneWidget);
+  });
+
+  testWidgets('dot is red when online but official data is late', (
+    tester,
+  ) async {
+    await _open(tester, const [], stale: true);
+    await tester.tap(find.byTooltip('Status data: ada data yang belum masuk'));
+    await tester.pump();
+    expect(find.textContaining('sebagian data belum masuk'), findsOneWidget);
   });
 
   testWidgets('never Aman with stale data or an unknown position', (

@@ -137,7 +137,7 @@ class EducationDetailPage extends StatelessWidget {
               Text('${m['title']}', style: t.headlineMedium),
               const SizedBox(height: 6),
               Text(
-                '${m['source']} · diperbarui ${fmtDate(m['updated_at'])}',
+                '${m['source']} · ${fmtDate(m['updated_at'])}',
                 style: t.bodySmall,
               ),
               const SizedBox(height: 16),

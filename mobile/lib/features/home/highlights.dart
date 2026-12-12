@@ -81,11 +81,11 @@ class HomeHighlightsState extends State<HomeHighlights> {
                     : () => openLink(context, '${n['url']}'),
               ),
           ]),
-          const SizedBox(height: 6),
-          Text(
-            'Sumber: MAGMA Indonesia, PVMBG${_news!.notCurrent ? ' · bukan daftar terkini' : ''}',
-            style: t.bodySmall,
-          ),
+          if (_news!.notCurrent)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Bukan daftar terkini.', style: t.bodySmall),
+            ),
         ],
         _Heading('Edukasi', widget.onAllEducation),
         if (lessons.isEmpty)

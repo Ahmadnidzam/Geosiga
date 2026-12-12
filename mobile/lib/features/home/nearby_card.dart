@@ -106,6 +106,11 @@ class NearbyCard extends StatelessWidget {
                               height: 1.35,
                             ),
                           ),
+                          if (alert != null)
+                            Text(
+                              'Terbit ${fmtTime(alert['published_at'])}',
+                              style: t.bodyMedium?.copyWith(color: fg),
+                            ),
                           if (others > 0)
                             Text(
                               '+$others peringatan lain di sekitar Anda',
@@ -128,17 +133,6 @@ class NearbyCard extends StatelessWidget {
               fit: BoxFit.cover,
               excludeFromSemantics: true,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              child: Text(
-                [
-                  'Diperbarui ${live.updated}${live.notCurrent ? ' · TIDAK TERKINI' : ''}'
-                      '${live.session.pointAt == null ? '' : ' · lokasi dicek ${fmtTime(live.session.pointAt)}'}',
-                  'Sumber: MAGMA Indonesia, PVMBG; BMKG · bukan kanal peringatan resmi',
-                ].join('\n'),
-                style: t.bodySmall,
-              ),
             ),
           ],
         ),

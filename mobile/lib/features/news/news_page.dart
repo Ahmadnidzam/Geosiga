@@ -136,7 +136,7 @@ class _NewsPageState extends State<NewsPage> {
                             ],
                             const SizedBox(height: 6),
                             Text(
-                              'MAGMA Indonesia, PVMBG · terbit ${fmtTime(n['published_at'])}',
+                              'Terbit ${fmtTime(n['published_at'])}',
                               style: t.bodySmall,
                             ),
                             if (n['url'] != null)
@@ -153,11 +153,6 @@ class _NewsPageState extends State<NewsPage> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 12),
-                Text(
-                  '${p.meta['source'] ?? 'Sumber: MAGMA Indonesia, PVMBG'}\n${p.meta['disclaimer'] ?? 'GEOSIGA bukan kanal peringatan resmi PVMBG.'}',
-                  style: t.bodySmall,
-                ),
               ],
             );
           },

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +8,7 @@ import 'core/alert_notifier.dart';
 import 'core/device_session.dart';
 import 'core/geosiga_api.dart';
 import 'core/live_data.dart';
+import 'core/live_status.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'features/action/action_page.dart';
@@ -24,6 +26,16 @@ import 'features/settings/main_menu.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await A11y.load();
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, file) in [
+      ('Atkinson Hyperlegible', 'assets/fonts/OFL.txt'),
+      ('llama.cpp', 'assets/licenses/llama.cpp.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        name,
+      ], await rootBundle.loadString(file));
+    }
+  });
   runApp(GeosigaApp(session: await DeviceSession.load()));
 }
 
@@ -220,11 +232,17 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _menu(Future<String> Function() readText) => MainMenuButton(
-    api: widget.api,
-    session: widget.session,
-    onConsentChanged: widget.onConsentChanged,
-    readText: readText,
+  Widget _menu(Future<String> Function() readText) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      LinkDot(live: _live),
+      MainMenuButton(
+        api: widget.api,
+        session: widget.session,
+        onConsentChanged: widget.onConsentChanged,
+        readText: readText,
+      ),
+    ],
   );
 
   Widget _page(AppTab tab) => switch (tab) {
@@ -267,33 +285,39 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
         ),
       ],
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _tab.index,
-      onDestinationSelected: (i) => _go(AppTab.values[i]),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Beranda',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.map_outlined),
-          selectedIcon: Icon(Icons.map),
-          label: 'Peta',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.directions_run),
-          label: 'Evakuasi',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.campaign_outlined),
-          selectedIcon: Icon(Icons.campaign),
-          label: 'Berita',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.notifications_active_outlined),
-          selectedIcon: Icon(Icons.notifications_active),
-          label: 'Waspada',
+    bottomNavigationBar: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SourceStrip(live: _live),
+        NavigationBar(
+          selectedIndex: _tab.index,
+          onDestinationSelected: (i) => _go(AppTab.values[i]),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
+              label: 'Beranda',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.map_outlined),
+              selectedIcon: Icon(Icons.map),
+              label: 'Peta',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.directions_run),
+              label: 'Evakuasi',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.campaign_outlined),
+              selectedIcon: Icon(Icons.campaign),
+              label: 'Berita',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.notifications_active_outlined),
+              selectedIcon: Icon(Icons.notifications_active),
+              label: 'Waspada',
+            ),
+          ],
         ),
       ],
     ),
