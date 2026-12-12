@@ -59,6 +59,27 @@ class HazardFetcherTest extends TestCase
         $this->assertNotNull(SourceState::find('magma.volcano-status')->fetched_at);
     }
 
+    public function test_daily_date_change_is_not_a_new_alert_but_returning_to_a_level_is(): void
+    {
+        $body = fn (int $level, string $date) => ['latest' => [['level' => $level, 'status' => "Level {$level}", 'jumlah' => 1,
+            'daftar_gunungapi' => [['name' => 'Merapi', 'date' => $date]]]]];
+        $this->magma([self::MAGMA.'/api/v2/volcano/list/status-date' => Http::sequence()
+            ->push($body(3, '2026-01-01'))->push($body(3, '2026-01-02'))
+            ->push($body(2, '2026-01-02'))->push($body(3, '2026-01-02'))]);
+        $fetcher = app(HazardFetcher::class);
+        foreach (range(1, 4) as $_) {
+            $this->assertTrue($fetcher->run('magma.volcano-status'));
+        }
+
+        $this->assertSame([2, 1, 2], HazardAlert::orderBy('id')->pluck('tier')->all());
+        $this->assertEqualsWithDelta(-7.54, HazardAlert::first()->latitude, 0.01);
+        // One active row per volcano, also long after the level was raised.
+        $this->travel(30)->days();
+        $this->getJson('/api/alerts?lat=-7.6&lng=110.6')->assertJsonCount(1, 'alerts')
+            ->assertJsonPath('alerts.0.tier', 2)->assertJsonPath('alerts.0.for_you', true);
+        $this->getJson('/api/alerts?lat=-6.2&lng=106.8')->assertJsonPath('alerts.0.for_you', false);
+    }
+
     public function test_bmkg_quake_merges_and_keeps_highest_tier(): void
     {
         $quake = ['DateTime' => '2026-01-01T03:00:00+00:00', 'Coordinates' => '-7.5,110.4', 'Magnitude' => '6.0', 'Wilayah' => 'Contoh'];
@@ -80,7 +101,7 @@ class HazardFetcherTest extends TestCase
         $base = config('services.bmkg.nowcast_url');
         Http::fake([
             $base => Http::response('<rss><channel><item><title>Hujan</title><link>'.$base.'/X1_alert.xml</link><description>d</description><guid>g1</guid><pubDate>Thu, 01 Jan 2026 10:00:00 +0700</pubDate></item></channel></rss>'),
-            $base.'/X1_alert.xml' => Http::response('<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><info><event>Hujan</event><urgency>Immediate</urgency><severity>Severe</severity><certainty>Observed</certainty><effective>2026-01-01T10:00:00+07:00</effective><expires>2026-01-01T12:00:00+07:00</expires><area><areaDesc>Jawa Tengah</areaDesc></area></info></alert>'),
+            $base.'/X1_alert.xml' => Http::response('<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><info><event>Hujan</event><urgency>Immediate</urgency><severity>Severe</severity><certainty>Observed</certainty><effective>2026-01-01T10:00:00+07:00</effective><expires>2026-01-01T12:00:00+07:00</expires><area><areaDesc>Jawa Tengah</areaDesc><polygon>-8,110 -8,111 -7,111 -7,110 -8,110</polygon></area></info></alert>'),
         ]);
         $fetcher = app(HazardFetcher::class);
 
@@ -92,6 +113,10 @@ class HazardFetcherTest extends TestCase
         $this->assertSame('Severe', $alert->official_level);
         $this->assertSame('Jawa Tengah', $alert->area);
         Http::assertSentCount(3); // RSS twice, CAP once
+        $alert->update(['published_at' => now(), 'expires_at' => now()->addHour()]);
+        $this->getJson('/api/alerts?lat=-7.5&lng=110.5')->assertJsonPath('alerts.0.for_you', true)->assertJsonMissingPath('alerts.0.raw');
+        $this->getJson('/api/alerts?lat=-7.5&lng=109.5')->assertJsonPath('alerts.0.for_you', false);
+        $this->getJson('/api/map')->assertJsonPath('weather.0.polygons.0.0', [-8, 110]);
     }
 
     public function test_press_releases_become_news(): void

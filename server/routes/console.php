@@ -22,6 +22,9 @@ foreach (HazardFetcher::TASKS as $task => $minutes) {
 
 // Alert pushes run on the database queue; drain it every minute without a long-lived worker.
 Schedule::command('queue:work', ['--stop-when-empty', '--max-time=50'])->everyMinute()->withoutOverlapping(10);
+// Road and zone areas (BE-17) take minutes: own queue and process, so pushes are never delayed.
+Schedule::command('queue:work', ['--queue=maps', '--stop-when-empty', '--max-time=50', '--timeout=540'])
+    ->everyMinute()->withoutOverlapping(10)->runInBackground();
 
 // PVMBG hazard map tiles (BE-15): once a day, agreed with the organisers; tiles stay cached on the server.
 Schedule::command('geosiga:hazard-map')->dailyAt('02:30')->timezone('Asia/Jakarta')->withoutOverlapping()->runInBackground();

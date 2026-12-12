@@ -48,6 +48,20 @@ class AiGuidanceTest extends TestCase
         return $this->getJson("/api/alerts/{$this->alert->id}/guidance?region=r")->assertOk()->json('guidance');
     }
 
+    public function test_quake_with_tsunami_potential_gets_tsunami_steps(): void
+    {
+        Http::fake();
+        foreach ([['earthquake', 1, 'Lindungi kepala.'], ['tsunami', 3, 'Segera ke tempat tinggi.']] as [$kind, $tier, $step]) {
+            GuidanceTemplate::create(['kind' => $kind, 'tier' => $tier, 'title' => $kind, 'steps' => [$step],
+                'source' => 'BNPB', 'source_url' => null, 'is_example' => true]);
+        }
+        foreach ([1 => 'Lindungi kepala.', 3 => 'Segera ke tempat tinggi.'] as $tier => $step) {
+            $this->alert = HazardAlert::create(['kind' => 'earthquake', 'external_id' => "q{$tier}", 'source' => 'BMKG', 'tier' => $tier,
+                'title' => 'Gempa', 'published_at' => now()]);
+            $this->assertSame([$step], $this->guidance()['steps']);
+        }
+    }
+
     public function test_template_when_ai_disabled_and_no_call_made(): void
     {
         Http::fake();

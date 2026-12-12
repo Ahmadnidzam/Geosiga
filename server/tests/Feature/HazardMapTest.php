@@ -6,6 +6,7 @@ use App\Models\Region;
 use App\Models\SourceState;
 use App\Services\Hazard\HazardMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -66,6 +67,26 @@ class HazardMapTest extends TestCase
         $this->get('/api/hazard-map/krb/12/3300/2131.png')->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get('/api/hazard-map/krb/12/1/1.png')->assertNotFound();
         $this->get('/api/hazard-map/unknown/12/3300/2131.png')->assertNotFound();
+    }
+
+    public function test_national_map_fetches_a_viewed_tile_once_and_stops_after_rejection(): void
+    {
+        $this->fakeWms();
+        $this->getJson('/api/hazard-map')->assertOk()->assertJsonPath('layers.0.key', 'krb')
+            ->assertJsonPath('meta.source', 'Sumber: MAGMA Indonesia, PVMBG');
+        $this->get('/api/hazard-live/krb/5/25/16.png')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get('/api/hazard-live/krb/5/25/16.png')->assertOk();
+        $this->get('/api/hazard-live/krb/5/1/1.png')->assertStatus(503);   // outside Indonesia
+        $this->get('/api/hazard-live/krb/16/1/1.png')->assertStatus(503);  // too deep
+        Http::assertSentCount(1);
+
+        // Older than the max age and no fresh copy: an error, never shown as current.
+        touch(Storage::path(HazardMap::path('krb', 5, 25, 16)), now()->subDays(3)->timestamp);
+        Http::swap(new Factory);
+        Http::fake(['wms.test/*' => Http::response('Request Rejected', 403, ['Content-Type' => 'text/html'])]);
+        $this->get('/api/hazard-live/krb/5/25/16.png')->assertStatus(503);
+        $this->get('/api/hazard-live/krb/5/26/16.png')->assertStatus(503);
+        Http::assertSentCount(1);
     }
 
     public function test_old_tiles_are_flagged_stale_and_failures_keep_them(): void

@@ -22,11 +22,15 @@ import math
 import struct
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+Box = tuple[float, float, float, float]  # south, west, north, east
 
 ROOT = Path(__file__).resolve().parents[2]
 BOUNDARY = ROOT / "server/database/data/kabupaten-magelang.geojson"
@@ -42,7 +46,7 @@ FOOT_ONLY = {"path", "footway", "steps", "pedestrian", "bridleway", "cycleway"}
 NO_FOOT = {"motorway", "motorway_link"}  # toll roads
 
 
-def bbox(margin: float = KEEP_MARGIN_DEG) -> tuple[float, float, float, float]:
+def bbox(margin: float = KEEP_MARGIN_DEG) -> Box:
     geom = json.loads(BOUNDARY.read_text(encoding="utf-8"))["geometry"]
     rings = geom["coordinates"] if geom["type"] == "Polygon" else [r for p in geom["coordinates"] for r in p]
     lngs = [p[0] for r in rings for p in r]
@@ -50,24 +54,33 @@ def bbox(margin: float = KEEP_MARGIN_DEG) -> tuple[float, float, float, float]:
     return min(lats) - margin, min(lngs) - margin, max(lats) + margin, max(lngs) + margin
 
 
-def fetch(cache: Path) -> dict:
-    if cache.exists():
+def fetch(box: Box, cache: Path | None = None) -> dict:
+    if cache and cache.exists():
         logger.info("Using cached Overpass response %s", cache)
         return json.loads(cache.read_text(encoding="utf-8"))
-    s, w, n, e = bbox(QUERY_MARGIN_DEG)
+    s, w, n, e = box
     b = f"{s:.4f},{w:.4f},{n:.4f},{e:.4f}"
     hw = "|".join(sorted(MAJOR | MINOR | FOOT_ONLY))
     query = (
-        f'[out:json][timeout:300];'
+        f'[out:json][timeout:170];'
         f'(way["highway"~"^({hw})$"]({b});way["waterway"~"^(river|stream|canal)$"]({b}););out body;>;out skel qt;'
         f'node["place"~"^(town|village|suburb|hamlet)$"]({b});out body;'
     )
     req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": query}).encode(),
                                  headers={"User-Agent": "geosiga-map-build/0.1"})
     logger.info("Querying Overpass for bbox %s", b)
-    with urllib.request.urlopen(req, timeout=400) as res:
-        raw = res.read()
-    cache.write_bytes(raw)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as res:
+                raw = res.read()
+            break
+        except (urllib.error.URLError, TimeoutError) as err:  # busy public server: wait, then at most two more tries
+            logger.warning("Overpass: %s", err)
+            if attempt == 2:
+                raise
+            time.sleep(20)
+    if cache:
+        cache.write_bytes(raw)
     return json.loads(raw)
 
 
@@ -81,8 +94,8 @@ def dist_m(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 6371000 * 2 * math.asin(min(1.0, math.sqrt(h)))
 
 
-def build(osm: dict) -> tuple[bytes, bytes, tuple[int, int, int]]:
-    s, w, n, e = bbox()
+def build(osm: dict, box: Box) -> tuple[bytes, bytes, tuple[int, int, int]]:
+    s, w, n, e = box
     nodes = {el["id"]: (el["lat"], el["lon"]) for el in osm["elements"] if el["type"] == "node" and "lat" in el}
     inside = {i for i, (lat, lng) in nodes.items() if s <= lat <= n and w <= lng <= e}
     roads = {"major": [], "minor": [], "path": []}
@@ -146,9 +159,21 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "geosiga-magelang-overpass.json")
+    ap.add_argument("--box", help="south,west,north,east: build base.bin and graph.bin for this box into --out (server, BE-17)")
+    ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
 
-    base, graph, (n_nodes, n_edges, n_places) = build(fetch(args.cache))
+    if args.box:
+        s, w, n, e = map(float, args.box.split(","))
+        base, graph, counts = build(fetch((s, w, n, e)), (s, w, n, e))
+        if not counts[1]:
+            logger.error("No roads in %s", args.box)
+            return 1
+        (args.out / "base.bin").write_bytes(base)
+        (args.out / "graph.bin").write_bytes(graph)
+        return 0
+
+    base, graph, (n_nodes, n_edges, n_places) = build(fetch(bbox(QUERY_MARGIN_DEG), args.cache), bbox())
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("magelang_*.json"):
         old.unlink()

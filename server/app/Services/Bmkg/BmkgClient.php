@@ -58,7 +58,7 @@ class BmkgClient
     /**
      * One CAP alert linked from the nowcast feed; only BMKG nowcast URLs are fetched.
      *
-     * @return array{event: string, severity: string, urgency: string, certainty: string, effective: string, expires: string, areas: list<string>}
+     * @return array{event: string, severity: string, urgency: string, certainty: string, effective: string, expires: string, areas: list<string>, polygons: list<list<array{float, float}>>}
      */
     public function capAlert(string $url): array
     {
@@ -72,9 +72,16 @@ class BmkgClient
             throw new RuntimeException('BMKG CAP: invalid XML');
         }
 
-        $areas = [];
+        $areas = $polygons = [];
         foreach ($info->area as $area) {
             $areas[] = trim((string) $area->areaDesc);
+            foreach ($area->polygon as $ring) {
+                // CAP 1.2: "lat,lng lat,lng ..."
+                $points = array_map(fn ($p) => array_map('floatval', explode(',', $p)), preg_split('/\s+/', trim((string) $ring)));
+                if (count($points) >= 4 && ! array_filter($points, fn ($p) => count($p) !== 2)) {
+                    $polygons[] = $points;
+                }
+            }
         }
 
         return [
@@ -85,6 +92,7 @@ class BmkgClient
             'effective' => trim((string) $info->effective),
             'expires' => trim((string) $info->expires),
             'areas' => $areas,
+            'polygons' => $polygons,
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AssemblyPoint;
 use App\Models\GuidanceTemplate;
 use App\Models\HazardAlert;
 use App\Models\NewsItem;
@@ -12,7 +13,7 @@ use App\Models\VolcanoStatus;
 use App\Services\Ai\GuidanceWriter;
 use App\Services\Hazard\AlertTargeting;
 use App\Services\Hazard\HazardFetcher;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\Hazard\Volcanoes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,12 +23,13 @@ class HazardController extends Controller
 {
     private const DISCLAIMER = 'GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG. Ikuti arahan petugas dan kanal resmi.';
 
-    private const ALERT_WINDOW_HOURS = 72;
-
     public function status(): JsonResponse
     {
         $volcanoes = VolcanoStatus::orderByDesc('level')->orderBy('name')
-            ->get(['name', 'level', 'status', 'valid_from']);
+            ->get(['name', 'level', 'status', 'valid_from'])
+            ->each(function (VolcanoStatus $v) {
+                [$v->latitude, $v->longitude] = Volcanoes::point($v->name) ?? [null, null];
+            });
 
         return $this->respond(['volcanoes' => $volcanoes], ['magma.volcano-status']);
     }
@@ -43,17 +45,12 @@ class HazardController extends Controller
             'lat' => ['sometimes', 'required_with:lng', 'numeric', 'between:-90,90'],
             'lng' => ['sometimes', 'required_with:lat', 'numeric', 'between:-180,180'],
         ]);
-        $since = now()->subHours(self::ALERT_WINDOW_HOURS);
-        $alerts = HazardAlert::query()
-            ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
-            // Volcano alerts carry the status start date, so recency uses detection time instead.
-            ->where(fn (Builder $q) => $q->where('published_at', '>=', $since)
-                ->orWhere(fn (Builder $q) => $q->where('kind', 'volcano')->where('created_at', '>=', $since)))
+        $alerts = HazardAlert::active()
             ->orderByRaw('tier IS NULL, tier DESC')
             ->latest('published_at')
             ->limit(100)
             ->get(['id', 'kind', 'external_id', 'source', 'tier', 'official_level', 'title', 'description', 'area',
-                'latitude', 'longitude', 'url', 'published_at', 'expires_at', 'created_at']);
+                'latitude', 'longitude', 'url', 'published_at', 'expires_at', 'created_at', 'raw']);
 
         $region = isset($where['region']) ? Region::firstWhere('slug', $where['region']) : null;
         $regions = Region::all();
@@ -63,11 +60,25 @@ class HazardController extends Controller
             } elseif (isset($where['lat'])) {
                 $alert->for_you = $targeting->concernsPoint($alert, (float) $where['lat'], (float) $where['lng'], $regions);
             }
+            [$alert->latitude, $alert->longitude] = $alert->point() ?? [null, null];
             $alert->makeHidden('external_id');
         }
 
         return $this->respond(['alerts' => $alerts],
             ['magma.volcano-status', 'magma.ground-movement', 'bmkg.earthquake', 'bmkg.weather']);
+    }
+
+    /** Extra shapes for the national map: BMKG warning polygons and every pemda assembly point. */
+    public function map(): JsonResponse
+    {
+        $weather = HazardAlert::where('kind', 'weather')->whereNotNull('tier')->where('expires_at', '>', now())->get()
+            ->map(fn (HazardAlert $a) => ['id' => $a->id, 'tier' => $a->tier, 'polygons' => $a->polygons()]);
+
+        return $this->respond([
+            'weather' => $weather,
+            'assembly_points' => AssemblyPoint::with('region:id,name')->orderBy('name')->get()
+                ->map(fn (AssemblyPoint $p) => $p->only(['name', 'latitude', 'longitude', 'description']) + ['region' => $p->region->name]),
+        ], ['bmkg.weather']);
     }
 
     public function news(): JsonResponse

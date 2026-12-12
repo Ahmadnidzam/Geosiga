@@ -2,7 +2,7 @@
 
 return [
     // Bump when the privacy policy text (DOC-03) changes; stored with every consent (UU PDP Pasal 24).
-    'privacy_policy_version' => '2026-12-12',
+    'privacy_policy_version' => '2026-12-13',
 
     'otp' => [
         'ttl_minutes' => 5,
@@ -16,6 +16,8 @@ return [
         'earthquake' => 100,
         'tsunami' => 300,
         'ground_movement' => 20,
+        // GEOSIGA's own notification radius around a raised volcano, not an official zone (13 Des 2026).
+        'volcano' => 30,
     ],
 
     // Online AI: guidance (BE-07) and assistant (BE-14). Event history may be sent to z.ai
@@ -23,6 +25,14 @@ return [
     'ai' => [
         'enabled' => (bool) env('GEOSIGA_AI_ENABLED', false),
         'cache_minutes' => 60,
+    ],
+
+    // Roads and zones around an affected user outside the bundled Magelang map (BE-17).
+    // New areas are only built for points an active alert concerns, so this never becomes a bulk download.
+    'area' => [
+        'python' => env('GEOSIGA_PYTHON', 'python3'),
+        'builds_per_day' => 40,
+        'road_days' => 30,
     ],
 
     // PVMBG hazard map layers (BE-15, keputusan "Lapisan peta PVMBG"). Public WMS, no token.
@@ -33,6 +43,8 @@ return [
         'wms_url' => env('MAGMA_WMS_URL', 'https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms'),
         'zoom' => 12,
         'max_age_hours' => 48,
+        // National map: tiles are fetched only when someone looks at them, then kept for a day.
+        'live' => ['min_zoom' => 4, 'max_zoom' => 13, 'per_minute' => 120, 'per_day' => 5000],
         'layers' => [
             'krb' => ['layer' => 'pmbgi:KRB_GA_2023_KSP', 'label' => 'KRB Gunung Api', 'role' => 'avoid'],
             'rekomendasi' => ['layer' => 'pmbgi:ga_rek', 'label' => 'Zona Rekomendasi Gunung Api', 'role' => 'avoid'],

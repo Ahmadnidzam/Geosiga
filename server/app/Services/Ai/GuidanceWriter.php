@@ -28,7 +28,7 @@ class GuidanceWriter
     /** @return array{title: string, steps: list<string>, mode: string, source: string, source_url: ?string, is_example: bool, sources?: list<array>, step_sources?: list<list<string>>}|null */
     public function forAlert(HazardAlert $alert, ?Region $region): ?array
     {
-        $template = GuidanceTemplate::where('kind', $alert->kind)->where('tier', '<=', max(1, (int) $alert->tier))
+        $template = GuidanceTemplate::where('kind', $alert->guidanceKind())->where('tier', '<=', max(1, (int) $alert->tier))
             ->orderByDesc('tier')->first();
         if ($template === null) {
             return null;
@@ -80,7 +80,7 @@ class GuidanceWriter
             }
         }
 
-        $guides = $region?->localGuides()->where(fn ($q) => $q->whereNull('kind')->orWhere('kind', $alert->kind))
+        $guides = $region?->localGuides()->where(fn ($q) => $q->whereNull('kind')->orWhere('kind', $alert->guidanceKind()))
             ->limit(3)->get() ?? [];
         foreach ($guides as $i => $guide) {
             $m['P'.($i + 1)] = ['label' => "Panduan pemda {$region->name}: {$guide->title}", 'url' => null,
@@ -100,7 +100,7 @@ class GuidanceWriter
             .'ditulis persis seperti "status_resmi". Dilarang memprediksi. '
             .'Jawab JSON: {"langkah":[{"teks":"...","sumber":["S1"]}]}';
         $user = json_encode([
-            'jenis' => $alert->kind,
+            'jenis' => $alert->guidanceKind(),
             'status_resmi' => $alert->official_level,
             'judul_peringatan' => $alert->title,
             'bahan' => collect($materials)->map(fn ($m, $id) => ['id' => $id, 'judul' => $m['label'], 'isi' => $m['isi']])->values()->all(),

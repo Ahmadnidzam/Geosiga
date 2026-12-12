@@ -94,7 +94,18 @@ class HazardFetcher
                 if ($level < 2 && ! $dropped) {
                     continue;
                 }
-                HazardAlert::firstOrCreate(['kind' => 'volcano', 'external_id' => "{$name}:{$level}:{$date}"], [
+                // MAGMA moves `date` forward daily while the level stays; only a level change is a new alert.
+                $last = HazardAlert::where('kind', 'volcano')->where('area', $name)->latest('id')->first();
+                if ($last !== null && (int) (explode(':', $last->external_id)[1] ?? 0) === $level) {
+                    continue;
+                }
+                [$lat, $lng] = Volcanoes::point($name) ?? [null, null];
+                HazardAlert::create([
+                    'kind' => 'volcano',
+                    // The same level can come back later the same day, so the id ends with the detection time.
+                    'external_id' => "{$name}:{$level}:".now()->format('YmdHisv'),
+                    'latitude' => $lat,
+                    'longitude' => $lng,
                     'source' => 'MAGMA',
                     'tier' => AlertRules::volcano($level),
                     'official_level' => $status,
