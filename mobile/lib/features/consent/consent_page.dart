@@ -6,10 +6,10 @@ import '../../core/location.dart';
 import '../../core/theme.dart';
 import '../privacy/policy_page.dart';
 import 'phone_page.dart';
-import 'region_page.dart';
 
-/// First-open consent (MB-12, UU PDP Pasal 20-25): separate, plain-language
-/// choices; declining still gives alerts through a manually chosen region.
+/// First-open consent (MB-12, MB-16, UU PDP Pasal 20-25): location is
+/// required; sharing with pemda is optional and comes with a name. The phone
+/// number comes next and may be skipped.
 class ConsentPage extends StatefulWidget {
   const ConsentPage({
     super.key,
@@ -30,8 +30,18 @@ class _ConsentPageState extends State<ConsentPage> {
   bool _alerts = false;
   bool _pemda = false;
   bool _adult = false;
+  final _name = TextEditingController();
   bool _busy = false;
   String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  bool get _ready =>
+      _alerts && _adult && (!_pemda || _name.text.trim().isNotEmpty);
 
   Future<void> _agree() async {
     setState(() {
@@ -47,6 +57,7 @@ class _ConsentPageState extends State<ConsentPage> {
           'consent_alerts': true,
           'adult_confirmed': true,
           'consent_pemda': _pemda,
+          if (_pemda) 'name': _name.text.trim(),
           'policy_version': DeviceSession.policyVersion,
           if (pos != null) 'latitude': pos.latitude,
           if (pos != null) 'longitude': pos.longitude,
@@ -67,15 +78,6 @@ class _ConsentPageState extends State<ConsentPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  Future<void> _decline() async {
-    final picked = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => RegionPage(api: widget.api, session: widget.session),
-      ),
-    );
-    if (picked == true) widget.onDone();
   }
 
   @override
@@ -115,7 +117,7 @@ class _ConsentPageState extends State<ConsentPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pendamping warga saat bencana geologi. Sebelum mulai, pilih data apa yang boleh kami pakai.',
+                    'Pendamping warga saat bencana geologi.',
                     style: t.bodyLarge?.copyWith(color: Palette.onBrand),
                   ),
                 ],
@@ -128,19 +130,14 @@ class _ConsentPageState extends State<ConsentPage> {
                 children: [
                   _Choice(
                     value: _alerts,
-                    onChanged: (v) => setState(() {
-                      _alerts = v;
-                      if (!v) _pemda = false;
-                    }),
+                    onChanged: (v) => setState(() => _alerts = v),
                     title: 'Peringatan di sekitar saya',
                     body:
                         'Saya setuju lokasi GPS terakhir, token notifikasi, dan permintaan bantuan saya diproses untuk menentukan peringatan yang dikirim ke HP ini.',
                   ),
                   _Choice(
                     value: _pemda,
-                    onChanged: _alerts
-                        ? (v) => setState(() => _pemda = v)
-                        : null,
+                    onChanged: (v) => setState(() => _pemda = v),
                     title:
                         'Bagikan nama dan nomor HP ke pemda/BPBD setempat (opsional)',
                     body:
@@ -152,9 +149,20 @@ class _ConsentPageState extends State<ConsentPage> {
                     title:
                         'Saya berusia 18 tahun ke atas, atau didampingi orang tua/wali yang menyetujui',
                   ),
-                  const SizedBox(height: 8),
+                  if (_pemda) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.name],
+                      maxLength: 100,
+                      onChanged: (_) => setState(() {}),
+                      decoration: const InputDecoration(labelText: 'Nama'),
+                      style: t.bodyLarge,
+                    ),
+                  ],
                   Text(
-                    'Persetujuan bisa dicabut kapan saja di menu Privasi; data Anda lalu dihapus. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG.',
+                    'GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG.',
                     style: t.bodyMedium,
                   ),
                   Align(
@@ -183,7 +191,7 @@ class _ConsentPageState extends State<ConsentPage> {
                       ),
                     ),
                   FilledButton(
-                    onPressed: _alerts && _adult && !_busy ? _agree : null,
+                    onPressed: _ready && !_busy ? _agree : null,
                     child: _busy
                         ? const SizedBox.square(
                             dimension: 22,
@@ -193,11 +201,6 @@ class _ConsentPageState extends State<ConsentPage> {
                             ),
                           )
                         : const Text('Setuju dan lanjut'),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _decline,
-                    child: const Text('Tidak setuju, pilih wilayah sendiri'),
                   ),
                 ],
               ),

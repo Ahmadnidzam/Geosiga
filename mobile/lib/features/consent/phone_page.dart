@@ -6,7 +6,8 @@ import '../../core/device_session.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/theme.dart';
 
-/// Name and phone for pemda, saved only after the SMS code is confirmed (BE-13).
+/// Phone number for pemda, saved only after the SMS code is confirmed (BE-13).
+/// The name was given at consent; this step may be skipped (MB-16).
 class PhonePage extends StatefulWidget {
   const PhonePage({super.key, required this.api, required this.session});
 
@@ -18,7 +19,6 @@ class PhonePage extends StatefulWidget {
 }
 
 class _PhonePageState extends State<PhonePage> {
-  final _name = TextEditingController();
   final _phone = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
@@ -34,7 +34,6 @@ class _PhonePageState extends State<PhonePage> {
   @override
   void dispose() {
     _timer?.cancel();
-    _name.dispose();
     _phone.dispose();
     _code.dispose();
     super.dispose();
@@ -59,7 +58,7 @@ class _PhonePageState extends State<PhonePage> {
       'POST',
       'devices/me/phone',
       token: widget.session.token,
-      body: {'name': _name.text.trim(), 'phone': _phone.text.trim()},
+      body: {'phone': _phone.text.trim()},
     );
     setState(() {
       _codeSent = true;
@@ -99,24 +98,10 @@ class _PhonePageState extends State<PhonePage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nama dan nomor HP')),
+      appBar: AppBar(title: const Text('Nomor HP')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            'Data ini hanya terlihat oleh pemda/BPBD tempat Anda berada, saat wilayah Anda terdampak.',
-            style: t.bodyLarge,
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _name,
-            enabled: !_codeSent,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-            decoration: const InputDecoration(labelText: 'Nama'),
-            style: t.bodyLarge,
-          ),
-          const SizedBox(height: 16),
           TextField(
             controller: _phone,
             enabled: !_codeSent,
@@ -180,7 +165,7 @@ class _PhonePageState extends State<PhonePage> {
           ],
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Lewati, isi nanti di menu Privasi'),
+            child: const Text('Lewati'),
           ),
         ],
       ),

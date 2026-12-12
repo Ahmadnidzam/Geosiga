@@ -74,7 +74,7 @@ class EvacPackage {
   ) async {
     final current = await load();
     try {
-      final slug = session.regionSlug ?? await _regionAt(api, session);
+      final slug = await _regionAt(api, session);
       final region = slug == null
           ? current.region
           : await api.send('GET', 'regions/$slug');

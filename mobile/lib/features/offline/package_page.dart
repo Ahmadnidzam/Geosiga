@@ -5,16 +5,25 @@ import '../../core/evac_package.dart';
 import '../../core/format.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/hazard_map.dart';
+import '../../core/speech.dart';
 import '../../core/theme.dart';
 import '../assistant/offline_model_card.dart';
 
 /// Offline tab (UI-02): what the evacuation package (MB-05) holds on this
 /// phone, when it was saved, a manual refresh, and the offline AI download.
 class PackagePage extends StatefulWidget {
-  const PackagePage({super.key, required this.api, required this.session});
+  const PackagePage({
+    super.key,
+    required this.api,
+    required this.session,
+    this.menu,
+  });
 
   final GeosigaApi api;
   final DeviceSession session;
+
+  /// Top-right menu from the shell (UI-04); none when opened from home.
+  final Widget? menu;
 
   @override
   State<PackagePage> createState() => _PackagePageState();
@@ -60,6 +69,22 @@ class _PackagePageState extends State<PackagePage> {
     );
   }
 
+  String _readText() {
+    final p = _package;
+    if (p == null) return 'Paket sedang dimuat.';
+    final saved = p.savedAt;
+    return [
+      saved == null
+          ? 'Paket belum tersimpan. Sambungkan internet lalu perbarui paket.'
+          : 'Paket siaga tersimpan ${fmtTime(saved.toIso8601String())}.',
+      if (p.region?['name'] != null) 'Wilayah paket: ${p.region!['name']}.',
+      _zones == null
+          ? 'Peta zona bahaya belum tersimpan.'
+          : 'Peta zona bahaya PVMBG tersimpan.',
+      '${p.templates.length} templat arahan dan ${p.localGuides.length} panduan pemda.',
+    ].join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -67,7 +92,13 @@ class _PackagePageState extends State<PackagePage> {
     final saved = p?.savedAt != null;
     final points = p?.assemblyPoints.length ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Paket Offline')),
+      appBar: AppBar(
+        title: const Text('Paket Offline'),
+        actions: [
+          ReadPageButton(text: () async => _readText()),
+          ?widget.menu,
+        ],
+      ),
       body: p == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

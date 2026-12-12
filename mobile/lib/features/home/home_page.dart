@@ -7,13 +7,14 @@ import '../../core/device_session.dart';
 import '../../core/evac_package.dart';
 import '../../core/format.dart';
 import '../../core/geosiga_api.dart';
-import '../../core/location.dart';
+import '../../core/speech.dart';
 import '../../core/theme.dart';
 import '../action/action_page.dart';
 import '../../core/open_link.dart';
 import '../assistant/assistant.dart';
-import '../assistant/assistant_page.dart';
+import '../drill/drill_page.dart';
 import '../education/education_page.dart';
+import '../news/news_page.dart';
 import '../offline/package_page.dart';
 import '../route/evac_map_page.dart';
 
@@ -25,11 +26,19 @@ class HomePage extends StatefulWidget {
     required this.api,
     required this.session,
     required this.onConsentChanged,
+    this.menu,
+    this.onOpenNews,
   });
 
   final GeosigaApi api;
   final DeviceSession session;
   final VoidCallback onConsentChanged;
+
+  /// Top-right menu (settings, SOS) from the shell (UI-04).
+  final Widget? menu;
+
+  /// Switches to the Berita tab; without it the news page is pushed.
+  final VoidCallback? onOpenNews;
 
   /// Mountain picture under the status card; optional asset.
   static const heroAsset = 'assets/brand/home-hero.jpg';
@@ -137,27 +146,20 @@ class _HomePageState extends State<HomePage> {
         centerTitle: false,
         title: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/brand/logo-geosiga.png',
-                width: 34,
-                height: 34,
-                excludeFromSemantics: true,
-              ),
+            // White mark: the full logo is orange and vanishes on the orange bar.
+            Image.asset(
+              'assets/brand/logo-mark-white.png',
+              width: 34,
+              height: 34,
+              excludeFromSemantics: true,
             ),
             const SizedBox(width: 10),
             const Text('GeoSiga'),
           ],
         ),
         actions: [
-          // Help (MB-12): only with consent; the dialog asks to confirm first.
-          if (widget.session.choice == 'granted')
-            IconButton(
-              tooltip: 'Minta bantuan',
-              icon: const Icon(Icons.sos, color: Palette.onBrand, size: 32),
-              onPressed: _askHelp,
-            ),
+          ReadPageButton(text: () async => _readText()),
+          ?widget.menu,
         ],
       ),
       body: RefreshIndicator(
@@ -168,14 +170,6 @@ class _HomePageState extends State<HomePage> {
             if (_error != null) _Banner(_error!),
             if (status == null && _error == null)
               const Center(child: CircularProgressIndicator()),
-            if (widget.session.regionName != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'Wilayah pilihan: ${widget.session.regionName}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
             if (status != null) ...[
               _StatusHero(
                 volcano: _topVolcano(status),
@@ -234,7 +228,12 @@ class _HomePageState extends State<HomePage> {
             isThreeLine: true,
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => ActionPage(alert: a)),
+              MaterialPageRoute<void>(
+                builder: (_) => ActionPage(
+                  alert: a,
+                  notCurrent: alerts?.notCurrent ?? false,
+                ),
+              ),
             ),
           ),
         ),
@@ -328,7 +327,12 @@ class _HomePageState extends State<HomePage> {
             FilledButton.icon(
               onPressed: top == null
                   ? () => _showAnswer('Langkah bersiap', AskIntent.prepare)
-                  : () => _open(ActionPage(alert: top)),
+                  : () => _open(
+                      ActionPage(
+                        alert: top,
+                        notCurrent: alerts?.notCurrent ?? false,
+                      ),
+                    ),
               icon: const Icon(Icons.check_circle_outline),
               label: Text(
                 top == null ? 'Lihat Langkah Bersiap' : 'Lihat Checklist Aksi',
@@ -351,7 +355,11 @@ class _HomePageState extends State<HomePage> {
       _Shortcut(
         Icons.directions_run,
         'Jalur Evakuasi',
-        () => _open(top == null ? const EvacMapPage() : ActionPage(alert: top)),
+        () => _open(
+          top == null
+              ? const EvacMapPage()
+              : ActionPage(alert: top, notCurrent: alerts?.notCurrent ?? false),
+        ),
       ),
       _Shortcut(
         Icons.download_for_offline_outlined,
@@ -364,14 +372,14 @@ class _HomePageState extends State<HomePage> {
         () => _open(EducationPage(api: widget.api)),
       ),
       _Shortcut(
-        Icons.smart_toy_outlined,
-        'Asisten AI',
-        () => _open(AssistantPage(api: widget.api, session: widget.session)),
+        Icons.school_outlined,
+        'Simulasi',
+        () => _open(const DrillPage()),
       ),
       _Shortcut(
-        Icons.call_outlined,
-        'Kontak Darurat',
-        () => _showAnswer('Kontak darurat', AskIntent.contacts),
+        Icons.campaign_outlined,
+        'Berita',
+        widget.onOpenNews ?? () => _open(NewsPage(api: widget.api)),
       ),
     ];
     Widget row(List<Widget> items) => IntrinsicHeight(
@@ -439,59 +447,25 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Help button (MB-12): logs location for the local pemda; never a substitute for 112.
-  Future<void> _askHelp() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Kirim permintaan bantuan?'),
-        content: const Text(
-          'Lokasi Anda dikirim ke pemda/BPBD setempat bila wilayah Anda terdampak. Bantuan tidak dijamin. Dalam keadaan darurat, telepon 112.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            style: FilledButton.styleFrom(backgroundColor: Palette.danger),
-            child: const Text('Ya'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final pos = await currentPosition();
-    if (pos == null) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Lokasi tidak didapat. Nyalakan GPS dan izinkan lokasi, atau telepon 112.',
-          ),
-        ),
-      );
-      return;
-    }
-    try {
-      final res = await widget.api.send(
-        'POST',
-        'devices/me/help',
-        token: widget.session.token,
-        body: {'latitude': pos.latitude, 'longitude': pos.longitude},
-      );
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('${res['message']}'),
-          duration: const Duration(seconds: 8),
-        ),
-      );
-    } on ApiError catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('${e.message} Telepon 112 bila darurat.')),
-      );
-    }
+  /// Main content for "Bacakan halaman" (UI-05): official status verbatim,
+  /// active alerts, update time, source and disclaimer (8.1-8.4).
+  String _readText() {
+    final status = _status;
+    if (status == null) return _error ?? 'Data sedang dimuat.';
+    final v = _topVolcano(status);
+    final alerts = ((_alerts?.body['alerts'] as List?) ?? [])
+        .cast<Map<String, dynamic>>()
+        .where((a) => a['tier'] != null)
+        .take(3);
+    return [
+      if (v != null) 'Status Gunung ${v['name']}: ${v['status']}.',
+      'Diperbarui ${_lastUpdate(status)}.',
+      if (status.notCurrent) 'Data tidak terkini.',
+      if (alerts.isEmpty) 'Tidak ada peringatan aktif.',
+      for (final a in alerts)
+        '${a['for_you'] == true ? 'Untuk wilayah Anda: ' : ''}${a['title']}.',
+      'Sumber: MAGMA Indonesia, PVMBG. GEOSIGA bukan kanal peringatan resmi.',
+    ].join(' ');
   }
 
   String _lastUpdate(Payload p) {

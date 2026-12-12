@@ -45,7 +45,12 @@ void main() {
     });
   });
 
-  Future<void> open(WidgetTester tester, {bool simulation = false}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    bool simulation = false,
+    Map<String, dynamic> alert = alert,
+    bool notCurrent = false,
+  }) async {
     // Tall surface so the whole page (below the map) is built.
     tester.view.physicalSize = const Size(1080, 8000);
     tester.view.devicePixelRatio = 2;
@@ -53,7 +58,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: geosigaTheme(),
-        home: ActionPage(alert: alert, simulation: simulation),
+        home: ActionPage(
+          alert: alert,
+          simulation: simulation,
+          notCurrent: notCurrent,
+        ),
       ),
     );
     for (var i = 0; i < 5; i++) {
@@ -89,5 +98,32 @@ void main() {
     expect(find.text('SIMULASI · Tindakan'), findsOneWidget);
     expect(find.textContaining('bukan data MAGMA'), findsOneWidget);
     expect(find.textContaining('terbit'), findsNothing);
+  });
+
+  testWidgets('highest tier opens on the red alarm, then the checklist', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      alert: {...alert, 'tier': 3, 'official_level': 'Level IV (Awas)'},
+    );
+
+    expect(find.text('PERINGATAN DARURAT'), findsOneWidget);
+    // Status verbatim, with the stored steps as quick steps.
+    expect(find.text('Level IV (Awas)'), findsOneWidget);
+    expect(find.text('Langkah Cepat:'), findsOneWidget);
+    expect(find.textContaining('bukan kanal peringatan resmi'), findsOneWidget);
+
+    await tester.tap(find.text('Saya Mengerti'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Checklist Aksi'), findsOneWidget);
+    expect(find.text('Status resmi: Level IV (Awas)'), findsOneWidget);
+  });
+
+  testWidgets('stored copy is marked not current', (tester) async {
+    await open(tester, notCurrent: true);
+
+    expect(find.textContaining('DATA TIDAK TERKINI'), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geosiga/core/alert_inbox.dart';
+import 'package:geosiga/core/device_session.dart';
 import 'package:geosiga/core/evac_package.dart';
 import 'package:geosiga/core/geosiga_api.dart';
 import 'package:geosiga/core/push.dart';
@@ -12,10 +13,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   test('a pushed alert is stored for offline use at once', () async {
     SharedPreferences.setMockInitialValues({
-      'consent_choice': 'declined',
-      'consent_policy': '2026-12-11',
-      'region_slug': 'kabupaten-magelang',
-      'region_name': 'Kabupaten Magelang',
+      'consent_choice': 'granted',
+      'consent_policy': DeviceSession.policyVersion,
+      'point_lat': -7.58,
+      'point_lng': 110.29,
     });
     final asked = <String>[];
     final api = GeosigaApi(
@@ -23,6 +24,11 @@ void main() {
       client: MockClient((r) async {
         asked.add(r.url.path);
         final body = switch (r.url.path) {
+          '/api/regions' => {
+            'regions': [
+              {'slug': 'kabupaten-magelang'},
+            ],
+          },
           '/api/regions/kabupaten-magelang' => {
             'slug': 'kabupaten-magelang',
             'name': 'Kabupaten Magelang',

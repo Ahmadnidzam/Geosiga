@@ -67,6 +67,18 @@ class OfflineModel {
     }
   }
 
+  /// Wi-Fi or another unmetered network; false when unknown.
+  static Future<bool> get unmetered async {
+    try {
+      return await const MethodChannel(
+            'geosiga/memory',
+          ).invokeMethod<bool>('unmetered') ??
+          false;
+    } on Exception {
+      return false;
+    }
+  }
+
   /// Starts the download, or joins the one already running.
   Future<void> download() => _job ??= _download().whenComplete(() {
     _job = null;

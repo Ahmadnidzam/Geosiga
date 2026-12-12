@@ -30,8 +30,7 @@ void main() {
       ),
     );
 
-    await tester.enterText(find.byType(TextField).at(0), 'Ani');
-    await tester.enterText(find.byType(TextField).at(1), '081234567890');
+    await tester.enterText(find.byType(TextField), '081234567890');
     await tester.tap(find.text('Kirim kode SMS'));
     await tester.pump();
     expect(sent, hasLength(1));

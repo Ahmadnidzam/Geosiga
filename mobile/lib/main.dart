@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'core/a11y.dart';
 import 'core/alert_inbox.dart';
@@ -8,13 +9,14 @@ import 'core/geosiga_api.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'features/action/action_page.dart';
+import 'features/assistant/assistant_bubble.dart';
 import 'features/consent/consent_page.dart';
 import 'features/home/home_page.dart';
 import 'features/intro/intro_page.dart';
 import 'features/news/news_page.dart';
 import 'features/offline/package_page.dart';
-import 'features/profile/profile_page.dart';
 import 'features/route/evac_map_page.dart';
+import 'features/settings/main_menu.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,7 +94,9 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
           await AlertInbox.find(payload);
       if (alert != null) {
         _nav.currentState?.push(
-          MaterialPageRoute<void>(builder: (_) => ActionPage(alert: alert)),
+          MaterialPageRoute<void>(
+            builder: (_) => ActionPage(alert: alert, notCurrent: p.notCurrent),
+          ),
         );
       }
     } on Exception {
@@ -107,41 +111,57 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GEOSIGA',
-      navigatorKey: _nav,
-      // Large text multiplies the user's system text size (MB-07).
-      builder: (context, child) => ValueListenableBuilder(
-        valueListenable: A11y.largeText,
-        builder: (context, large, _) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: large
-                ? TextScaler.linear(
-                    MediaQuery.textScalerOf(context).scale(1) * 1.3,
-                  )
-                : MediaQuery.textScalerOf(context),
-          ),
-          child: child!,
-        ),
-      ),
-      theme: geosigaTheme(),
-      home: !_introDone
-          ? IntroPage(
-              api: _api,
-              onDone: () => setState(() => _introDone = true),
-            )
-          : widget.session.choice == null
-          ? ConsentPage(api: _api, session: widget.session, onDone: _changed)
-          : _Shell(
-              api: _api,
-              session: widget.session,
-              onConsentChanged: _changed,
+    return ListenableBuilder(
+      listenable: A11y.all,
+      builder: (context, _) => MaterialApp(
+        title: 'GEOSIGA',
+        navigatorKey: _nav,
+        // Accessibility options (MB-07, UI-05) on top of the phone's own settings.
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          return MediaQuery(
+            data: mq.copyWith(
+              textScaler: A11y.largeText.value
+                  ? TextScaler.linear(mq.textScaler.scale(1) * 1.3)
+                  : mq.textScaler,
+              boldText: mq.boldText || A11y.boldText.value,
+              disableAnimations:
+                  mq.disableAnimations || A11y.reduceMotion.value,
             ),
+            child: _TapFeedback(child: child!),
+          );
+        },
+        theme: geosigaTheme(
+          highContrast: A11y.highContrast.value,
+          bigTargets: A11y.bigTargets.value,
+          reduceMotion: A11y.reduceMotion.value,
+        ),
+        home: !_introDone
+            ? IntroPage(
+                api: _api,
+                session: widget.session,
+                // Services (notification prompt, push registration) start once
+                // the intro has explained the permissions.
+                onConsented: () => setState(() {}),
+                onDone: () {
+                  _introDone = true;
+                  _changed();
+                },
+              )
+            : widget.session.choice == null
+            ? ConsentPage(api: _api, session: widget.session, onDone: _changed)
+            : _Shell(
+                api: _api,
+                session: widget.session,
+                onConsentChanged: _changed,
+              ),
+      ),
     );
   }
 }
 
-/// Five top-level screens (UI-02); each keeps its state while switching tabs.
+/// Four top-level screens (UI-02, UI-04); each keeps its state while switching
+/// tabs. The assistant bubble floats over all of them.
 class _Shell extends StatefulWidget {
   const _Shell({
     required this.api,
@@ -165,22 +185,38 @@ class _ShellState extends State<_Shell> {
 
   @override
   Widget build(BuildContext context) {
+    final menu = MainMenuButton(
+      api: widget.api,
+      session: widget.session,
+      onConsentChanged: widget.onConsentChanged,
+    );
     return Scaffold(
-      body: IndexedStack(
-        index: _tab,
+      body: Stack(
         children: [
-          HomePage(
-            api: widget.api,
-            session: widget.session,
-            onConsentChanged: widget.onConsentChanged,
+          IndexedStack(
+            index: _tab,
+            children: [
+              HomePage(
+                api: widget.api,
+                session: widget.session,
+                onConsentChanged: widget.onConsentChanged,
+                menu: menu,
+                onOpenNews: () => setState(() => _tab = 2),
+              ),
+              _mapOpened ? const EvacMapPage() : const SizedBox.shrink(),
+              NewsPage(api: widget.api, menu: menu),
+              PackagePage(api: widget.api, session: widget.session, menu: menu),
+            ],
           ),
-          _mapOpened ? const EvacMapPage() : const SizedBox.shrink(),
-          NewsPage(api: widget.api),
-          PackagePage(api: widget.api, session: widget.session),
-          ProfilePage(
-            api: widget.api,
-            session: widget.session,
-            onConsentChanged: widget.onConsentChanged,
+          Positioned.fill(
+            child: AssistantBubble(
+              api: widget.api,
+              session: widget.session,
+              // The map tab keeps its own buttons and route sheet at the bottom.
+              lift: _tab == 1
+                  ? MediaQuery.of(context).size.height * 0.34 + 112
+                  : 0,
+            ),
           ),
         ],
       ),
@@ -211,13 +247,34 @@ class _ShellState extends State<_Shell> {
             selectedIcon: Icon(Icons.download_for_offline),
             label: 'Offline',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
         ],
       ),
+    );
+  }
+}
+
+/// Short vibration on each tap when the user turns it on (UI-05).
+/// shortcut: fires on any tap, not only buttons; fine for a feedback aid.
+class _TapFeedback extends StatelessWidget {
+  const _TapFeedback({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    Offset? down;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) => down = e.position,
+      onPointerUp: (e) {
+        // A drag or scroll is not a tap.
+        if (A11y.haptics.value &&
+            down != null &&
+            (e.position - down!).distance < 12) {
+          HapticFeedback.mediumImpact();
+        }
+      },
+      child: child,
     );
   }
 }

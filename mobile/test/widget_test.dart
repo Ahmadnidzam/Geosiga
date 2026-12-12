@@ -54,12 +54,11 @@ http.Response _ok(Uri url) => http.Response(
   200,
 );
 
-// A user who already declined and picked a region manually.
-const _declined = {
-  'consent_choice': 'declined',
+// A user who already consented.
+const _consented = {
+  'consent_choice': 'granted',
   'consent_policy': DeviceSession.policyVersion,
-  'region_slug': 'kab-a',
-  'region_name': 'Kabupaten A',
+  'device_token': 't0k',
 };
 
 /// Tall screen so everything on the scrolling home page is built.
@@ -72,7 +71,7 @@ Future<Widget> _app(GeosigaApi api) async =>
     GeosigaApp(session: await DeviceSession.load(), api: api);
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues(_declined));
+  setUp(() => SharedPreferences.setMockInitialValues(_consented));
 
   testWidgets('home shows status verbatim with source and disclaimer', (
     tester,
@@ -114,7 +113,7 @@ void main() {
       baseUrl: 'http://x',
     );
     await api.load('status');
-    await api.load('alerts?region=kab-a');
+    await api.load('alerts');
     online = false;
 
     await tester.pumpWidget(await _app(api));
@@ -162,14 +161,24 @@ void main() {
 
     final agree = find.widgetWithText(FilledButton, 'Setuju dan lanjut');
     expect(tester.widget<FilledButton>(agree).onPressed, isNull);
+    // Location and age are required; pemda sharing is optional (MB-16).
     for (final label in ['Peringatan di sekitar saya', '18 tahun ke atas']) {
       final box = find.textContaining(label);
       await tester.ensureVisible(box);
       await tester.tap(box);
       await tester.pump();
     }
+    expect(find.text('Tidak setuju, pilih wilayah sendiri'), findsNothing);
+    // Sharing with pemda asks for a name before agreeing is possible.
+    final pemda = find.textContaining('Bagikan nama dan nomor HP');
+    await tester.ensureVisible(pemda);
+    await tester.tap(pemda);
     await tester.pump();
+    expect(tester.widget<FilledButton>(agree).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'Warga Contoh');
+    await tester.pumpAndSettle();
     await tester.ensureVisible(agree);
+    await tester.pumpAndSettle();
     await tester.tap(agree);
     // Registration awaits real futures (location plugin, mock HTTP).
     await tester.runAsync(
@@ -178,13 +187,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(sent?['consent_alerts'], isTrue);
-    expect(sent?['consent_pemda'], isFalse);
+    expect(sent?['consent_pemda'], isTrue);
+    expect(sent?['name'], 'Warga Contoh');
+    // The phone number step comes next and may be skipped.
+    await tester.tap(find.text('Lewati'));
+    await tester.pumpAndSettle();
     expect(sent?['policy_version'], DeviceSession.policyVersion);
-    expect(find.byTooltip('Minta bantuan'), findsOneWidget);
     expect((await DeviceSession.load()).token, 't0k');
+    // SOS (help request) sits in the top-right menu with settings.
+    await tester.tap(find.byTooltip('Menu'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.text('SOS · Minta bantuan'), findsOneWidget);
   });
 
-  testWidgets('withdrawing all consent deletes server data and asks again', (
+  testWidgets('logging out deletes server data and asks consent again', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -206,13 +223,20 @@ void main() {
     await tester.pumpWidget(await _app(api));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Profil'));
+    expect(find.text('Profil'), findsNothing);
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Privasi'));
+    await tester.tap(find.text('Pengaturan'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cabut semua persetujuan dan hapus data'));
+    final logout = find.text('Keluar');
+    await tester.scrollUntilVisible(
+      logout,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(logout);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cabut dan hapus'));
+    await tester.tap(find.widgetWithText(TextButton, 'Keluar'));
     await tester.pumpAndSettle();
 
     expect(deleted, 'Bearer t0k');
@@ -266,6 +290,8 @@ void main() {
       client: MockClient((r) async {
         if (r.url.path.endsWith('/assistant/ask')) {
           asked = jsonDecode(r.body) as Map<String, dynamic>;
+          // Slow server, so the pending bubble can be checked.
+          await Future<void>.delayed(const Duration(seconds: 1));
           return http.Response(
             jsonEncode({
               'mode': 'ai',
@@ -285,7 +311,10 @@ void main() {
     );
     await tester.pumpWidget(await _app(api));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Asisten AI'));
+    // Home grid offers simulation and news instead of assistant and contacts.
+    expect(find.text('Simulasi'), findsOneWidget);
+    expect(find.text('Kontak Darurat'), findsNothing);
+    await tester.tap(find.byTooltip('Asisten AI'));
     // The assistant loads its stored package with real futures.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -293,12 +322,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Gunung Contoh aman?');
     await tester.tap(find.byTooltip('Kirim'));
+    await tester.pump();
+    // The question shows at once, with what the assistant is doing.
+    expect(find.text('Gunung Contoh aman?'), findsOneWidget);
+    expect(find.textContaining('Berpikir · '), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );
     await tester.pumpAndSettle();
 
-    expect(asked, {'question': 'Gunung Contoh aman?', 'region': 'kab-a'});
+    expect(asked, {'question': 'Gunung Contoh aman?'});
+    expect(find.textContaining('Berpikir · '), findsNothing);
     expect(find.text('AI DARING'), findsOneWidget);
     expect(find.text('Contoh berstatus Level III (Siaga).'), findsOneWidget);
     expect(find.textContaining('bukan kanal peringatan resmi'), findsWidgets);

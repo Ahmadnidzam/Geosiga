@@ -1,19 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/device_session.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/map_assets.dart';
 import '../../core/theme.dart';
 import '../assistant/offline_model.dart';
+import '../consent/consent_page.dart';
+import 'intro_info.dart';
 
-/// Opening screen (UI-02): loads data while there is signal so later screens
-/// work offline (status, news, education, offline map), and on first open
-/// offers the offline AI download. Failures never block: each step says
-/// honestly whether it used fresh data, a stored copy, or nothing.
+/// Opening flow (UI-02), in order: load data while there is signal (status,
+/// news, education, offline map); on first open, the privacy consent
+/// (MB-12) and a briefing that asks each phone permission; then the offline
+/// AI download, on Wi-Fi or mobile data. Failures never block: each step
+/// says honestly whether it used fresh data, a stored copy, or nothing.
 class IntroPage extends StatefulWidget {
-  const IntroPage({super.key, required this.api, required this.onDone});
+  const IntroPage({
+    super.key,
+    required this.api,
+    required this.session,
+    required this.onConsented,
+    required this.onDone,
+  });
 
   final GeosigaApi api;
+  final DeviceSession session;
+
+  /// Consent was given inside the intro; the root rebuilds with the new session.
+  final VoidCallback onConsented;
   final VoidCallback onDone;
 
   /// Hero art; until the file exists the screen shows the brand gradient.
@@ -23,10 +37,12 @@ class IntroPage extends StatefulWidget {
   State<IntroPage> createState() => _IntroPageState();
 }
 
-enum _Ai { off, unsupported, ready, ask, downloading, later }
+enum _Stage { loading, consent, info, ai }
+
+enum _Ai { off, unsupported, ready, pending, downloading, failed }
 
 class _IntroPageState extends State<IntroPage> {
-  static const _askedKey = 'intro_ai_asked';
+  static const _infoKey = 'intro_info_seen';
 
   final _steps = <String, String?>{
     'Status gunung api': null,
@@ -34,10 +50,11 @@ class _IntroPageState extends State<IntroPage> {
     'Materi edukasi': null,
     'Peta luring Magelang': null,
   };
+  var _stage = _Stage.loading;
   _Ai? _ai;
+  bool _metered = false;
 
   bool get _loaded => _steps.values.every((v) => v != null);
-  bool get _waiting => _ai == _Ai.ask || _ai == _Ai.downloading;
 
   @override
   void initState() {
@@ -53,7 +70,7 @@ class _IntroPageState extends State<IntroPage> {
       _map(),
       _checkAi(),
     ]);
-    _finishIfReady();
+    if (_stage == _Stage.loading) _next();
   }
 
   Future<void> _fetch(String step, String path) async {
@@ -87,40 +104,64 @@ class _IntroPageState extends State<IntroPage> {
       state = _Ai.unsupported;
     } else if (await m.downloaded) {
       state = _Ai.ready;
-    } else if (m.progress.value != null) {
-      state = _Ai.downloading;
     } else {
-      final prefs = await SharedPreferences.getInstance();
-      state = prefs.getBool(_askedKey) == true ? _Ai.later : _Ai.ask;
+      state = m.progress.value != null ? _Ai.downloading : _Ai.pending;
+      _metered = !await OfflineModel.unmetered;
     }
     if (mounted) setState(() => _ai = state);
   }
 
-  Future<void> _answerAi(bool download) async {
+  /// Moves to the next stage; called when loading ends or is skipped.
+  Future<void> _next() async {
+    if (!mounted) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_askedKey, true);
-    if (!download) {
-      setState(() => _ai = _Ai.later);
-      _finishIfReady();
+    final next = switch (_stage) {
+      _Stage.loading when widget.session.choice == null => _Stage.consent,
+      _Stage.loading ||
+      _Stage.consent when prefs.getBool(_infoKey) != true => _Stage.info,
+      _ => _Stage.ai,
+    };
+    if (_stage == _Stage.info) await prefs.setBool(_infoKey, true);
+    if (!mounted) return;
+    if (next != _Stage.ai) {
+      setState(() => _stage = next);
       return;
     }
-    setState(() => _ai = _Ai.downloading);
-    try {
-      await OfflineModel.instance.download();
-      if (mounted) setState(() => _ai = _Ai.ready);
-    } on Exception {
-      if (mounted) setState(() => _ai = _Ai.later);
+    // Offline AI is the last thing prepared: it starts by itself on Wi-Fi or
+    // mobile data (the size is shown); the user may continue meanwhile.
+    if (_ai == _Ai.pending || _ai == _Ai.failed) {
+      setState(() {
+        _stage = _Stage.ai;
+        _ai = _Ai.downloading;
+      });
+      try {
+        await OfflineModel.instance.download();
+        if (mounted) setState(() => _ai = _Ai.ready);
+      } on Exception {
+        if (mounted) setState(() => _ai = _Ai.failed);
+      }
+      return;
     }
-    _finishIfReady();
-  }
-
-  void _finishIfReady() {
-    if (mounted && _loaded && _ai != null && !_waiting) widget.onDone();
+    if (_ai == _Ai.downloading) {
+      setState(() => _stage = _Stage.ai);
+      return;
+    }
+    widget.onDone();
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    if (_stage == _Stage.consent) {
+      return ConsentPage(
+        api: widget.api,
+        session: widget.session,
+        onDone: () {
+          widget.onConsented();
+          _next();
+        },
+      );
+    }
     return Scaffold(
       backgroundColor: Palette.brand,
       body: Stack(
@@ -142,111 +183,59 @@ class _IntroPageState extends State<IntroPage> {
           ),
           SafeArea(
             // Scrolls only when large text makes the panel taller than the screen.
-            child: CustomScrollView(
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
-                    child: Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(24),
-                          child: Image.asset(
-                            'assets/brand/logo-geosiga.png',
-                            width: 96,
-                            height: 96,
-                            excludeFromSemantics: true,
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+                      child: Column(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: Image.asset(
+                              'assets/brand/logo-geosiga.png',
+                              width: 96,
+                              height: 96,
+                              excludeFromSemantics: true,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 14),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            'GeoSiga',
-                            style: t.headlineMedium?.copyWith(
+                          const SizedBox(height: 14),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              'GeoSiga',
+                              style: t.headlineMedium?.copyWith(
+                                color: Palette.brandDark,
+                                fontSize: 40,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Siap · Pahami · Selamat',
+                            style: t.titleMedium?.copyWith(
                               color: Palette.brandDark,
-                              fontSize: 40,
                             ),
                           ),
-                        ),
-                        Text(
-                          'Siap · Pahami · Selamat',
-                          style: t.titleMedium?.copyWith(
-                            color: Palette.brandDark,
+                          const Spacer(),
+                          _Panel(
+                            children: _stage == _Stage.info
+                                ? [
+                                    IntroInfo(
+                                      locationConsented:
+                                          widget.session.choice == 'granted',
+                                      onContinue: _next,
+                                    ),
+                                  ]
+                                : _progress(t),
                           ),
-                        ),
-                        const Spacer(),
-                        _Panel(
-                          children: [
-                            Text(
-                              'Menyiapkan data agar tetap bisa dipakai tanpa sinyal',
-                              style: t.titleMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            for (final e in _steps.entries)
-                              _StepRow(label: e.key, result: e.value),
-                            _StepRow(label: 'AI luring', result: _aiText),
-                            // Slow or no signal must never keep someone from the app.
-                            if (!_loaded)
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  onPressed: widget.onDone,
-                                  child: const Text('Lewati'),
-                                ),
-                              ),
-                            if (_ai == _Ai.downloading)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: ValueListenableBuilder(
-                                  valueListenable:
-                                      OfflineModel.instance.progress,
-                                  builder: (_, p, _) =>
-                                      LinearProgressIndicator(value: p),
-                                ),
-                              ),
-                            if (_ai == _Ai.ask) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                'Unduh AI luring (1,2 GB) agar asisten memahami pertanyaan saat tanpa sinyal? Gunakan Wi-Fi. Bisa juga nanti dari menu Offline.',
-                                style: t.bodyMedium,
-                              ),
-                              const SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () => _answerAi(false),
-                                      child: const Text('Nanti'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: FilledButton(
-                                      onPressed: () => _answerAi(true),
-                                      child: const Text('Unduh'),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            if (_ai == _Ai.downloading)
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: TextButton(
-                                  // The download keeps running; progress shows under Offline.
-                                  onPressed: widget.onDone,
-                                  child: const Text('Lanjut, unduh di latar'),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -254,14 +243,59 @@ class _IntroPageState extends State<IntroPage> {
     );
   }
 
+  List<Widget> _progress(TextTheme t) => [
+    Text(
+      'Menyiapkan data agar tetap bisa dipakai tanpa sinyal',
+      style: t.titleMedium,
+    ),
+    const SizedBox(height: 8),
+    for (final e in _steps.entries) _StepRow(label: e.key, result: e.value),
+    _StepRow(label: 'AI luring', result: _aiText),
+    // Slow or no signal must never keep someone from the app.
+    if (_stage == _Stage.loading && !_loaded)
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(onPressed: _next, child: const Text('Lewati')),
+      ),
+    if (_ai == _Ai.downloading) ...[
+      const SizedBox(height: 6),
+      ValueListenableBuilder(
+        valueListenable: OfflineModel.instance.progress,
+        builder: (_, p, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LinearProgressIndicator(value: p),
+            const SizedBox(height: 4),
+            Text(
+              '${((p ?? 0) * 100).toStringAsFixed(0)}% dari 1,2 GB'
+              '${_metered ? ' · memakai data seluler' : ''}',
+              style: t.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    ],
+    if (_stage == _Stage.ai && _ai == _Ai.downloading)
+      Align(
+        alignment: Alignment.centerRight,
+        // The download keeps running; progress shows under Offline.
+        child: TextButton(
+          onPressed: widget.onDone,
+          child: const Text('Lanjut, unduh di latar'),
+        ),
+      ),
+    if (_stage == _Stage.ai && _ai != _Ai.downloading)
+      FilledButton(onPressed: widget.onDone, child: const Text('Masuk')),
+  ];
+
   String? get _aiText => switch (_ai) {
     null => null,
     _Ai.off => 'tidak dipasang di build pengembangan',
     _Ai.unsupported => 'tidak dipakai di HP ini (memori < 6 GB)',
     _Ai.ready => 'siap',
-    _Ai.ask => 'belum diunduh',
+    _Ai.pending => 'diunduh setelah langkah awal (1,2 GB)',
     _Ai.downloading => 'mengunduh...',
-    _Ai.later => 'belum diunduh (bisa dari menu Offline)',
+    _Ai.failed => 'unduhan gagal; coba lagi dari menu Offline',
   };
 }
 

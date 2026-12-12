@@ -11,16 +11,25 @@ import '../../core/map_assets.dart';
 import '../../core/open_link.dart';
 import '../../core/theme.dart';
 import '../route/route_page.dart';
+import 'emergency_view.dart';
 
 /// Action popup (MB-03): what to do now for one alert, from the offline
 /// package, with a map and an on-device route to the nearest assembly point.
 class ActionPage extends StatefulWidget {
-  const ActionPage({super.key, required this.alert, this.simulation = false});
+  const ActionPage({
+    super.key,
+    required this.alert,
+    this.simulation = false,
+    this.notCurrent = false,
+  });
 
   final Map<String, dynamic> alert;
 
   /// Training mode (MB-08): every screen says SIMULASI.
   final bool simulation;
+
+  /// The alert comes from a stored copy, not fresh data (Technical Provisions 8.4).
+  final bool notCurrent;
 
   @override
   State<ActionPage> createState() => _ActionPageState();
@@ -36,6 +45,9 @@ class _ActionPageState extends State<ActionPage> {
   String? _routeNote;
   TravelMode _mode = TravelMode.walk;
   bool _routing = false;
+
+  /// Highest tier opens on the red alarm screen until the user taps "Saya Mengerti".
+  bool _acknowledged = false;
 
   Map<String, dynamic> get a => widget.alert;
   int get tier => (a['tier'] as num?)?.toInt() ?? 1;
@@ -107,7 +119,7 @@ class _ActionPageState extends State<ActionPage> {
   Future<void> _speak(Map<String, dynamic>? g) async {
     final steps = ((g?['steps'] as List?) ?? []).cast<String>();
     await _tts.setLanguage('id-ID');
-    await _tts.setSpeechRate(0.45);
+    await _tts.setSpeechRate(A11y.speechRate.value);
     await _tts.speak(
       [
         if (widget.simulation) 'Ini simulasi, bukan peringatan sungguhan.',
@@ -129,10 +141,20 @@ class _ActionPageState extends State<ActionPage> {
     final guides = (_package?.localGuides ?? [])
         .where((x) => x['kind'] == null || x['kind'] == a['kind'])
         .toList();
+    if (tier >= 3 && !_acknowledged) {
+      return EmergencyView(
+        alert: a,
+        steps: steps,
+        simulation: widget.simulation,
+        footer:
+            '$_footer Tersedia tanpa sinyal: paket tersimpan otomatis di HP.',
+        onAcknowledge: () => setState(() => _acknowledged = true),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.simulation ? 'SIMULASI · Tindakan' : 'Tindakan sekarang',
+          widget.simulation ? 'SIMULASI · Tindakan' : 'Checklist Aksi',
         ),
       ),
       body: ListView(
@@ -166,25 +188,23 @@ class _ActionPageState extends State<ActionPage> {
                   )
                 else ...[
                   for (var i = 0; i < steps.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      decoration: i == steps.length - 1
+                          ? null
+                          : const BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(color: Palette.rule),
+                              ),
+                            ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 34,
-                            height: 34,
-                            alignment: Alignment.center,
-                            decoration: const BoxDecoration(
-                              color: Palette.brand,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '${i + 1}',
-                              style: t.titleMedium?.copyWith(
-                                color: Palette.onBrand,
-                              ),
-                            ),
+                          Icon(
+                            Icons.check_circle,
+                            color: Palette.brand,
+                            size: 32,
+                            semanticLabel: 'Langkah ${i + 1}',
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -298,7 +318,12 @@ class _ActionPageState extends State<ActionPage> {
                   ),
                   for (final x in guides)
                     Card(
+                      color: Palette.brandWash,
                       child: ListTile(
+                        leading: const Icon(
+                          Icons.lightbulb_outline,
+                          color: Palette.brandDark,
+                        ),
                         title: Text('${x['title']}', style: t.titleMedium),
                         subtitle: Text('${x['body']}'),
                       ),
@@ -320,19 +345,19 @@ class _ActionPageState extends State<ActionPage> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(
-              widget.simulation
-                  ? 'Skenario latihan buatan GEOSIGA, bukan data MAGMA Indonesia (PVMBG) maupun BMKG. '
-                        'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}.'
-                  : 'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])}. '
-                        'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG; ikuti arahan petugas.',
-              style: t.bodySmall,
-            ),
+            child: Text(_footer, style: t.bodySmall),
           ),
         ],
       ),
     );
   }
+
+  String get _footer => widget.simulation
+      ? 'Skenario latihan buatan GEOSIGA, bukan data MAGMA Indonesia (PVMBG) maupun BMKG. '
+            'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}.'
+      : '${widget.notCurrent ? 'DATA TIDAK TERKINI: status bisa sudah berubah. ' : ''}'
+            'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])}. '
+            'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG; ikuti arahan petugas.';
 
   String _routeSummary() {
     if (_me == null) {
@@ -403,41 +428,55 @@ class _HeaderState extends State<_Header> with SingleTickerProviderStateMixin {
     return AnimatedBuilder(
       animation: _pulse,
       builder: (context, child) => Container(
-        color: Color.lerp(bg, Palette.basalt, _pulse.value * 0.6),
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        decoration: BoxDecoration(
+          color: Color.lerp(bg, Palette.basalt, _pulse.value * 0.6),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        padding: const EdgeInsets.all(16),
         child: child,
       ),
       child: Semantics(
         liveRegion: true,
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (widget.simulation)
-              Text(
-                'SIMULASI · BUKAN PERINGATAN SUNGGUHAN',
-                style: t.titleMedium?.copyWith(color: fg, letterSpacing: 1.2),
+            Icon(Icons.warning_rounded, size: 44, color: fg),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.simulation)
+                    Text(
+                      'SIMULASI · BUKAN PERINGATAN SUNGGUHAN',
+                      style: t.titleMedium?.copyWith(
+                        color: fg,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  Text(
+                    ['', 'PERHATIAN', 'BERSIAP', 'DARURAT'][widget.tier.clamp(
+                      1,
+                      3,
+                    )],
+                    style: t.titleMedium?.copyWith(color: fg, letterSpacing: 2),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${widget.alert['title']}',
+                    style: t.headlineMedium?.copyWith(color: fg),
+                  ),
+                  if (widget.alert['official_level'] != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Status resmi: ${widget.alert['official_level']}',
+                      style: t.titleMedium?.copyWith(color: fg),
+                    ),
+                  ],
+                ],
               ),
-            if (widget.tier >= 3)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Icon(Icons.campaign, size: 56, color: fg),
-              ),
-            Text(
-              ['', 'PERHATIAN', 'BERSIAP', 'DARURAT'][widget.tier.clamp(1, 3)],
-              style: t.titleMedium?.copyWith(color: fg, letterSpacing: 2),
             ),
-            const SizedBox(height: 4),
-            Text(
-              '${widget.alert['title']}',
-              style: t.headlineMedium?.copyWith(color: fg),
-            ),
-            if (widget.alert['official_level'] != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Status resmi: ${widget.alert['official_level']}',
-                style: t.titleMedium?.copyWith(color: fg),
-              ),
-            ],
           ],
         ),
       ),

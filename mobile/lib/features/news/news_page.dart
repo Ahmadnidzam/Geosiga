@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import '../../core/format.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/open_link.dart';
+import '../../core/speech.dart';
 import '../../core/theme.dart';
 
 /// Official MAGMA releases (MB-10): title as published, time, link to the
 /// original, source and disclaimer. Cached copies are labelled as such.
 class NewsPage extends StatefulWidget {
-  const NewsPage({super.key, required this.api});
+  const NewsPage({super.key, required this.api, this.menu});
 
   final GeosigaApi api;
+
+  /// Top-right menu from the shell (UI-04); none when opened from home.
+  final Widget? menu;
 
   @override
   State<NewsPage> createState() => _NewsPageState();
@@ -35,11 +39,36 @@ class _NewsPageState extends State<NewsPage> {
     );
   }
 
+  /// Latest titles with time, source and disclaimer, for "Bacakan halaman".
+  Future<String> _readText() async {
+    try {
+      final p = await _news;
+      final items = ((p.body['news'] as List?) ?? [])
+          .cast<Map<String, dynamic>>()
+          .take(5);
+      return [
+        if (p.notCurrent) 'Bukan daftar terkini.',
+        if (items.isEmpty) 'Belum ada berita.',
+        for (final n in items)
+          '${n['title']}. Terbit ${fmtTime(n['published_at'])}.',
+        'Sumber: MAGMA Indonesia, PVMBG. GEOSIGA bukan kanal peringatan resmi.',
+      ].join(' ');
+    } on Exception {
+      return 'Berita tidak tersedia.';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Berita resmi')),
+      appBar: AppBar(
+        title: const Text('Berita resmi'),
+        actions: [
+          ReadPageButton(text: _readText),
+          ?widget.menu,
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<Payload>(

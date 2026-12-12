@@ -73,13 +73,27 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 ## Tampilan mobile dan uji AI luring (11 Des 2026)
 - Tampilan mobile mengikuti referensi UI pengguna sebagai acuan, bukan salinan persis; aturan data tetap (status apa adanya, sumber/waktu/keterangan, zona PVMBG apa adanya, tanpa zona hitungan sendiri).
 - Navigasi bawah: Beranda, Peta, Berita, Offline, Profil. Edukasi, Asisten, dan Kontak Darurat dibuka dari pintasan beranda.
-- Halaman intro memuat data awal dan menawarkan unduh AI luring sekali. Model AI luring (1,2 GB) hanya aktif di build rilis atau dengan `--dart-define=GEOSIGA_AI_LURING=true`, sehingga diuji sungguhan hanya di tahap uji akhir (U-01).
+- Halaman intro adalah pintu awal (diubah 11 Des): muat data → persetujuan privasi (pertama kali) → info yang wajib diketahui + permintaan izin notifikasi, lokasi (hanya bila setuju lokasi), mikrofon (opsional) → unduh AI luring otomatis, boleh lewat data seluler (ukuran 1,2 GB ditampilkan, bisa lanjut ke aplikasi sambil mengunduh). Model AI luring hanya aktif di build rilis atau dengan `--dart-define=GEOSIGA_AI_LURING=true`, sehingga diuji sungguhan hanya di tahap uji akhir (U-01).
+- Mikrofon asisten memakai pengenal suara bawaan HP lewat `speech_to_text` (BSD-3). **(usulan, perlu dikonfirmasi tim)** Mesin pengenal suara bawaan Android umumnya layanan Google (proprietary, bisa daring); dianggap setara mesin TTS yang sudah dipakai, karena bisa diganti mesin open source di pengaturan HP (Peraturan 10.5–10.6). GEOSIGA tidak menerima rekaman suara.
 
 ## Hosting penilaian (11 Des 2026)
 - Server: VPS Ubuntu 24.04 (1 CPU, 2 GB RAM) di belakang NAT; domain `geosigaa.my.id`. Stack: Nginx, PHP 8.3-FPM, MariaDB 10.11, penjadwal Laravel lewat cron.
 - HTTPS lewat Cloudflare Tunnel (`cloudflared`, Apache-2.0) karena port 443 publik tidak diteruskan ke VPS NAT. Pengganti open source bila diperlukan: Let's Encrypt langsung di VPS dengan port 443 terbuka, atau reverse tunnel open source (mis. frp).
 - Akses SSH hanya dengan key; kredensial VPS, MAGMA, z.ai, dan FCM hanya ada di VPS (`.env` server, `/etc/geosiga/`), tidak di repositori.
 - Saat penjadwal VPS aktif, penjadwal lokal dimatikan agar satu kredensial MAGMA tidak login/polling dari dua mesin.
+
+## Navigasi mobile (12 Des 2026, UI-04)
+- Tanpa halaman/tab Profil; pengaturan dan SOS lewat menu ☰ kanan atas. Pengaturan tidak mengulang isi kebijakan privasi.
+- Asisten AI berupa gelembung melayang di tab utama (bukan layar penuh), dengan chat dan mikrofon; proses AI ditampilkan bertahap.
+- Grid beranda: Simulasi dan Berita menggantikan Asisten AI dan Kontak Darurat.
+
+## Aksesibilitas sehari-hari (12 Des 2026, UI-05)
+- Aksesibilitas membantu memakai aplikasi sehari-hari, bukan hanya saat darurat. Dipilih pengguna: kontras tinggi, tombol lebih besar, teks tebal, kurangi animasi, getar saat menekan, tombol bacakan halaman, kecepatan suara, jawaban asisten dibacakan otomatis. Semua bawaan mati, kecuali kecepatan suara Normal.
+- Panel Aksesibilitas tanpa teks penjelasan.
+
+## Persetujuan awal dan Keluar (12 Des 2026, MB-16)
+- Lokasi dan 18+/wali wajib; pilih wilayah manual dihapus. Berbagi ke pemda tetap opsional (opsi tanpa risiko persetujuan dipaksa menurut UU PDP); bila dipilih, nama wajib, nomor HP boleh dilewati.
+- Tanpa akun: "Keluar" di Pengaturan = cabut persetujuan + hapus data perangkat di server. Permintaan hapus juga lewat email tim (placeholder `costumerservic@gesoiga.com`).
 
 ## Mode SMS Gateway OTP (12 Des 2026)
 - Server produksi (VPS NAT) tidak bisa menjangkau HP gateway, jadi dipakai mode cloud: `SMS_GATEWAY_URL=https://api.sms-gate.app/3rdparty/v1`, kredensial dibuat aplikasi di HP cadangan tim, hanya di `.env` VPS.

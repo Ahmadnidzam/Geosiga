@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geosiga_map/geosiga_map.dart';
 
+import '../../core/a11y.dart';
 import '../../core/evac_package.dart';
 import '../../core/evac_route.dart';
 import '../../core/format.dart';
@@ -106,7 +107,7 @@ class _RoutePageState extends State<RoutePage> {
 
   Future<void> _say(String text) async {
     await _tts.setLanguage('id-ID');
-    await _tts.setSpeechRate(0.45);
+    await _tts.setSpeechRate(A11y.speechRate.value);
     await _tts.speak(text);
   }
 

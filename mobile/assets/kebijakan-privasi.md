@@ -1,13 +1,13 @@
 # Kebijakan Privasi GEOSIGA
 
-Versi 2026-12-11
+Versi 2026-12-12
 
 GEOSIGA membantu Anda bersiap dan bertindak saat bencana geologi. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG. Kebijakan ini menjelaskan data apa yang kami proses, untuk apa, dan apa hak Anda, sesuai Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
 
 ## Siapa pengendali data
 
 Tim pengembang GEOSIGA (peserta MAGMA API Hack 2026).
-Kontak: [ISI KONTAK TIM SEBELUM RILIS]
+Kontak: costumerservic@gesoiga.com
 
 ## Dasar pemrosesan
 
@@ -30,7 +30,7 @@ Kami tidak meminta akun, email, atau kata sandi. Perangkat Anda dikenali dengan 
 
 Data yang diproses:
 - Nama yang Anda isi.
-- Nomor HP yang sudah Anda verifikasi lewat kode SMS.
+- Nomor HP yang sudah Anda verifikasi lewat kode SMS (boleh dilewati).
 - Lokasi terakhir dan permintaan bantuan dari Persetujuan 1.
 
 Penerima: hanya akun pemda/BPBD kabupaten/kota tempat Anda berada.
@@ -57,10 +57,9 @@ Data disimpan sampai Anda mencabut persetujuan, atau sampai layanan notifikasi m
 ## Hak Anda
 
 - Mendapat informasi tentang pemrosesan data Anda (kebijakan ini).
-- Melihat dan memperbaiki nama dan nomor HP Anda di menu Privasi.
-- Mencabut Persetujuan 2 saja: nama dan nomor HP langsung dihapus, peringatan tetap berjalan.
-- Mencabut semua persetujuan: seluruh data perangkat dihapus dari server.
-- Menolak sejak awal: Anda tetap bisa melihat peringatan dengan memilih wilayah sendiri, tanpa data apa pun dikirim ke server.
+- Memberi atau mencabut Persetujuan 2 kapan saja di Pengaturan; saat dicabut, nama dan nomor HP langsung dihapus dan peringatan tetap berjalan.
+- Mengisi atau mengubah nomor HP di Pengaturan.
+- Mencabut semua persetujuan dan menghapus data: tekan "Keluar" di Pengaturan (seluruh data perangkat langsung dihapus dari server), atau kirim email ke kontak di atas.
 - Mengajukan keberatan atau pertanyaan lewat kontak di atas.
 
 ## Perubahan kebijakan

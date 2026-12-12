@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class DeviceSession {
   DeviceSession(this._prefs);
 
-  static const policyVersion = '2026-12-11';
+  static const policyVersion = '2026-12-12';
 
   final SharedPreferences _prefs;
 
@@ -15,15 +15,13 @@ class DeviceSession {
 
   String? get token => _prefs.getString('device_token');
 
-  /// null: not asked yet; 'granted' or 'declined'. A new policy version asks again.
+  /// null: not asked yet; 'granted' after consent. A new policy version asks again.
   String? get choice => _prefs.getString('consent_policy') == policyVersion
       ? _prefs.getString('consent_choice')
       : null;
 
   bool get consentPemda => _prefs.getBool('consent_pemda') ?? false;
   bool get phoneVerified => _prefs.getBool('phone_verified') ?? false;
-  String? get regionSlug => _prefs.getString('region_slug');
-  String? get regionName => _prefs.getString('region_name');
 
   Future<void> grant(String token, {required bool pemda}) async {
     await _prefs.setString('device_token', token);
@@ -31,16 +29,9 @@ class DeviceSession {
     await _setChoice('granted');
   }
 
-  Future<void> decline(String slug, String name) async {
-    await _prefs.setString('region_slug', slug);
-    await _prefs.setString('region_name', name);
-    await _setChoice('declined');
-  }
-
   /// Last known point, rounded to ~1 km, used only to ask the server which
-  /// alerts concern this device (in-app fallback); never sent when declined.
+  /// alerts concern this device (in-app fallback).
   String? get alertsQuery {
-    if (choice == 'declined' && regionSlug != null) return 'region=$regionSlug';
     final lat = _prefs.getDouble('point_lat');
     final lng = _prefs.getDouble('point_lng');
     if (choice == 'granted' && lat != null && lng != null) {
