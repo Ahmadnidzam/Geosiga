@@ -197,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Level III (Siaga)'), findsOneWidget);
-    expect(find.textContaining('Berlaku sejak 02/01/2026'), findsOneWidget);
+    expect(find.textContaining('Data status 02/01/2026'), findsOneWidget);
     expect(find.textContaining('Sumber: MAGMA Indonesia'), findsOneWidget);
     await tester.tap(find.text('Level I'));
     await tester.pumpAndSettle();

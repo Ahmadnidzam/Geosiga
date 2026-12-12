@@ -190,7 +190,18 @@ class _AssistantPanelState extends State<AssistantPanel> {
     if (i == AskIntent.helpMessage) _setStep('Mengambil lokasi Anda…');
     final pos = i == AskIntent.helpMessage ? await currentPosition() : null;
     _setStep('Menyusun jawaban dari data tersimpan…');
-    final a = brain.answer(i, lat: pos?.latitude, lng: pos?.longitude);
+    // The signal may be gone since the panel opened: reload, so old data is
+    // never called current. A slow network must not hold up the answer.
+    final fresh = await _load().timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => RuleAssistant(
+        brain.package,
+        brain.alerts,
+        alertsCurrent: false,
+        alertsSavedAt: brain.alertsSavedAt,
+      ),
+    );
+    final a = fresh.answer(i, lat: pos?.latitude, lng: pos?.longitude);
     if (!byModel) return a;
     return Answer(
       a.text,

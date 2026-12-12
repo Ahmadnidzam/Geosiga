@@ -401,7 +401,7 @@ class _NationalMapPageState extends State<NationalMapPage> {
 
   void _showVolcano(Map<String, dynamic> v) => _sheet('Gunung ${v['name']}', [
     '${v['status']}',
-    'Berlaku sejak ${fmtDate(v['valid_from'])}',
+    'Data status ${fmtDate(v['valid_from'])}',
   ]);
 
   void _showPoint(Map<String, dynamic> p) => _sheet('${p['name']}', [

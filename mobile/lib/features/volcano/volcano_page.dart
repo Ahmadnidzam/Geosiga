@@ -132,7 +132,7 @@ class _VolcanoPageState extends State<VolcanoPage> {
                 ),
                 title: Text('${v['name']}', style: t.titleMedium),
                 subtitle: Text(
-                  '${v['status']}\nBerlaku sejak ${fmtDate(v['valid_from'])}',
+                  '${v['status']}\nData status ${fmtDate(v['valid_from'])}',
                 ),
               ),
             ),
