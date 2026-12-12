@@ -37,6 +37,7 @@ class DeviceApiTest extends TestCase
             'consent_alerts' => true,
             'adult_confirmed' => true,
             'consent_pemda' => $pemda,
+            'name' => $pemda ? 'Warga Awal' : null,
             'policy_version' => config('geosiga.privacy_policy_version'),
             'fcm_token' => 'fcm-abc',
             'latitude' => -7.54,
@@ -57,6 +58,9 @@ class DeviceApiTest extends TestCase
             ->assertJsonValidationErrors('adult_confirmed');
         $this->postJson('/api/devices', ['consent_alerts' => true, 'adult_confirmed' => true, 'consent_pemda' => false, 'policy_version' => 'old'])
             ->assertJsonValidationErrors('policy_version');
+        // Pemda consent is optional, but comes with a name (MB-16).
+        $this->postJson('/api/devices', ['consent_alerts' => true, 'adult_confirmed' => true, 'consent_pemda' => true, 'policy_version' => config('geosiga.privacy_policy_version')])
+            ->assertJsonValidationErrors('name');
         $this->assertSame(0, Device::count());
     }
 
@@ -183,5 +187,29 @@ class DeviceApiTest extends TestCase
         $this->assertSame('+6281234567890', PhoneVerifier::normalize('+62 812 3456 7890'));
         $this->assertSame('+6281234567890', PhoneVerifier::normalize('6281234567890'));
         $this->assertNull(PhoneVerifier::normalize('0211234567')); // landline
+    }
+
+    public function test_registration_stores_name_and_phone_step_may_omit_it(): void
+    {
+        $token = $this->register();
+        $device = Device::sole();
+        $this->assertSame('Warga Awal', $device->name);
+        $this->assertNull($device->phone);
+
+        $this->postJson('/api/devices/me/phone', ['phone' => '081234567890'], $this->auth($token))->assertOk();
+        $this->postJson('/api/devices/me/phone/verify', ['code' => $this->sentCode], $this->auth($token))->assertOk();
+        $this->assertSame('Warga Awal', $device->fresh()->name);
+        $this->assertNotNull($device->fresh()->phone_verified_at);
+    }
+
+    public function test_pemda_consent_can_be_given_later_with_a_name(): void
+    {
+        $token = $this->register(false);
+        $this->assertNull(Device::sole()->name);
+        $this->patchJson('/api/devices/me', ['consent_pemda' => true], $this->auth($token))->assertJsonValidationErrors('name');
+        $this->patchJson('/api/devices/me', ['consent_pemda' => true, 'name' => 'Budi'], $this->auth($token))->assertJsonPath('consent_pemda', true);
+        $this->assertSame('Budi', Device::sole()->name);
+        $this->patchJson('/api/devices/me', ['consent_pemda' => false], $this->auth($token));
+        $this->assertNull(Device::sole()->name);
     }
 }

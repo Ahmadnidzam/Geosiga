@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 // Citizen device data (BE-12). No accounts: consent issues a device token (UU PDP Pasal 20-25).
@@ -23,6 +24,8 @@ class DeviceController extends Controller
             'consent_alerts' => ['accepted'],
             'adult_confirmed' => ['accepted'],
             'consent_pemda' => ['required', 'boolean'],
+            // Pemda consent stays optional; when given, a name comes with it (MB-16).
+            'name' => ['nullable', 'required_if_accepted:consent_pemda', 'string', 'max:100'],
             'policy_version' => ['required', 'string', 'in:'.config('geosiga.privacy_policy_version')],
             'fcm_token' => ['nullable', 'string', 'max:4096'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
@@ -33,6 +36,7 @@ class DeviceController extends Controller
         DB::transaction(function () use ($data, $token) {
             $device = Device::create([
                 'token_hash' => Device::hashToken($token),
+                'name' => $data['consent_pemda'] ? trim($data['name']) : null,
                 'fcm_token' => $data['fcm_token'] ?? null,
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
@@ -57,7 +61,12 @@ class DeviceController extends Controller
             'latitude' => ['sometimes', 'required_with:longitude', 'numeric', 'between:-90,90'],
             'longitude' => ['sometimes', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'consent_pemda' => ['sometimes', 'boolean'],
+            'name' => ['sometimes', 'string', 'max:100'],
         ]);
+        $pemda = $data['consent_pemda'] ?? ($device->consent_pemda_at !== null);
+        if ($pemda && ! isset($data['name']) && $device->name === null) {
+            throw ValidationException::withMessages(['name' => 'Isi nama untuk berbagi data ke pemda.']);
+        }
 
         if (array_key_exists('fcm_token', $data)) {
             $device->fcm_token = $data['fcm_token'];
@@ -73,6 +82,9 @@ class DeviceController extends Controller
                 $device->fill(['name' => null, 'phone' => null, 'phone_verified_at' => null]);
             }
         }
+        if ($pemda && isset($data['name'])) {
+            $device->name = trim($data['name']);
+        }
         $device->save();
 
         return response()->json($this->summary($device));
@@ -83,12 +95,12 @@ class DeviceController extends Controller
         $device = $this->device($request);
         abort_if($device->consent_pemda_at === null, 403, 'Persetujuan berbagi data dengan pemda belum diberikan.');
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['sometimes', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:20'],
         ]);
 
         try {
-            $verifier->start($device, $data['name'], $data['phone']);
+            $verifier->start($device, $data['name'] ?? (string) $device->name, $data['phone']);
         } catch (RuntimeException $e) {
             report($e);
 

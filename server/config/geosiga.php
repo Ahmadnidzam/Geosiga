@@ -2,7 +2,7 @@
 
 return [
     // Bump when the privacy policy text (DOC-03) changes; stored with every consent (UU PDP Pasal 24).
-    'privacy_policy_version' => '2026-12-11',
+    'privacy_policy_version' => '2026-12-12',
 
     'otp' => [
         'ttl_minutes' => 5,
