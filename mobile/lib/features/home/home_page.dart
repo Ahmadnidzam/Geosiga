@@ -12,7 +12,7 @@ import 'nearby_card.dart';
 /// The tabs of the shell, in order; home shortcuts jump to them.
 enum AppTab { home, map, evacuation, news, alerts }
 
-/// Home (MB-02, UI-07): what official alerts say about the user's
+/// Home: what official alerts say about the user's
 /// surroundings, what to do when affected, shortcuts, news and education.
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -27,7 +27,7 @@ class HomePage extends StatefulWidget {
   final ValueChanged<AppTab> onTab;
   final ValueChanged<Map<String, dynamic>> onAlert;
 
-  /// Top-right menu (settings, SOS) from the shell (UI-04).
+  /// Top-right menu (settings, SOS) from the shell.
   final Widget Function(Future<String> Function() readText)? menu;
 
   @override
@@ -79,7 +79,7 @@ class _HomePageState extends State<HomePage> {
               Appear(
                 child: NearbyCard(live: live, onOpen: widget.onAlert),
               ),
-              // Only while a disaster affects the user (UI-07).
+              // Only while a disaster affects the user.
               if (live.threat != null) _todo(live.threat!),
               const SizedBox(height: 16),
               Appear(key: const ValueKey('grid'), order: 2, child: _grid()),
@@ -181,7 +181,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Main content for "Bacakan halaman" (UI-05).
+  /// Main content for "Bacakan halaman".
   String _readText() => [
     switch (live.nearby) {
       NearbyState.safe => 'Aman. Tidak ada peringatan bencana di sekitar Anda.',

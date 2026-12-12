@@ -4,8 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Citizen data (BE-12, BE-13). Processed only with explicit consent (UU PDP Pasal 20-25);
-// see plan/PM/KEPUTUSAN.md "Data pribadi warga", "Data warga untuk pemda", "Verifikasi nomor HP".
+// Citizen data. Processed only with explicit consent (UU PDP Pasal 20-25);
+// see mobile/assets/kebijakan-privasi.md.
 return new class extends Migration
 {
     public function up(): void
@@ -56,7 +56,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Every pemda view of individual citizen data (keputusan 11 Des).
+        // Every pemda view of individual citizen data.
         Schema::create('pemda_access_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();

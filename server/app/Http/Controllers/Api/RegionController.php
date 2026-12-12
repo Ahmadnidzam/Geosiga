@@ -7,7 +7,7 @@ use App\Models\Region;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-// Public region data: manual region choice (MB-12) and the evacuation package (MB-05, MB-11).
+// Public region data: manual region choice and the evacuation package.
 class RegionController extends Controller
 {
     /** Optional ?lat=&lng= keeps only regions containing that point (the point is not stored). */

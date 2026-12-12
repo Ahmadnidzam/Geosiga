@@ -6,7 +6,7 @@ import '../../core/theme.dart';
 import '../action/action_page.dart';
 import '../alerts/alerts_page.dart';
 
-/// Evakuasi tab (UI-07): only for people affected now. Shows the procedure
+/// Evakuasi tab: only for people affected now. Shows the procedure
 /// and route for the most serious nearby alert, otherwise says there is none.
 class EvacuationPage extends StatelessWidget {
   const EvacuationPage({

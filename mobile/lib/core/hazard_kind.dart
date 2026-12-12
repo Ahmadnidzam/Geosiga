@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Labels and icons of the alert categories, shared by every page (UI-07).
+/// Labels and icons of the alert categories, shared by every page.
 enum HazardKind {
   volcano('volcano', 'Gunung api', Icons.volcano),
   earthquake('earthquake', 'Gempa bumi', Icons.vibration),

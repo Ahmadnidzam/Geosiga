@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
-// Scheduled feed fetching (BE-04), change detection and tiers (BE-05), official releases as news (BE-10).
+// Scheduled feed fetching, change detection and tiers, official releases as news.
 // Only endpoints listed in the official MAGMA API documentation are used.
 class HazardFetcher
 {

@@ -1,9 +1,8 @@
-# Secrets and credentials (never commit; see AGENTS.md)
+# Secrets and credentials (never commit)
 .env
 .env.*
 !.env.example
 *.env
-plan/MAGMA.env
 *.pem
 *.key
 credentials*.json

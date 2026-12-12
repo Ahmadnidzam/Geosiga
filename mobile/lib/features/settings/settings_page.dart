@@ -9,7 +9,7 @@ import 'privacy_settings_page.dart';
 import 'server_action.dart';
 import 'sources_row.dart';
 
-/// Pengaturan (UI-04, UI-06): one row per section, each opening a page where
+/// Pengaturan: one row per section, each opening a page where
 /// every control is usable directly; leaving sits at the bottom.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -31,7 +31,7 @@ class _SettingsPageState extends State<SettingsPage> with ServerAction {
   DeviceSession get s => widget.session;
 
   /// No accounts: leaving withdraws consent and deletes this device's
-  /// server data (UU PDP Pasal 9, 40), then asks for consent again (MB-16).
+  /// server data (UU PDP Pasal 9, 40), then asks for consent again.
   Future<void> _logout() => run(() async {
     if (!await confirm(
       'Keluar?',

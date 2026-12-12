@@ -118,7 +118,7 @@ class MagmaClient
 
         $limits = config('magma.limits');
 
-        // shortcut: fixed 60 s window, could burst across a window edge; real polling stays far below the limit.
+        // Fixed 60 s window; a burst across the edge is possible, but real polling stays far below the limit.
         $minuteKey = self::MINUTE_KEY.':'.intdiv(time(), 60);
         $this->cache()->add($minuteKey, 0, 120);
         if ($this->cache()->increment($minuteKey) > $limits['per_minute']) {

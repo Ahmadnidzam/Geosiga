@@ -7,7 +7,7 @@ use App\Models\HazardAlert;
 use App\Models\Region;
 use Illuminate\Support\Collection;
 
-// Who should be warned about an alert (BE-12, MB-04): devices inside a region the alert
+// Who should be warned about an alert: devices inside a region the alert
 // concerns, or within the configured radius of a point event.
 class AlertTargeting
 {

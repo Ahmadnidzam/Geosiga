@@ -48,7 +48,7 @@ return new class extends Migration
             $table->index('published_at');
         });
 
-        // Official MAGMA releases shown as news (BE-10).
+        // Official MAGMA releases shown as news.
         Schema::create('news_items', function (Blueprint $table) {
             $table->id();
             $table->string('kind', 32);

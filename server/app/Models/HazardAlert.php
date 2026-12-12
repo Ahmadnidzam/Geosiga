@@ -63,7 +63,7 @@ class HazardAlert extends Model
 
     protected static function booted(): void
     {
-        // Push new alerts and alerts whose tier went up (BMKG quake merge), MB-04.
+        // Push new alerts and alerts whose tier went up (BMKG quake merge).
         static::created(fn (self $a) => $a->tier !== null && SendAlertPush::dispatch($a->id));
         static::updated(fn (self $a) => $a->wasChanged('tier') && $a->tier > (int) $a->getOriginal('tier') && SendAlertPush::dispatch($a->id));
     }

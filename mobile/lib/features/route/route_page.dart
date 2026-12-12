@@ -14,7 +14,7 @@ import '../../core/location.dart';
 import '../../core/map_assets.dart';
 import '../../core/theme.dart';
 
-/// Evacuation route (MB-14), laid out like a common map app: full-screen map,
+/// Evacuation route, laid out like a common map app: full-screen map,
 /// origin/destination card, a bottom sheet with time, distance
 /// and turn-by-turn steps, my-location and layer buttons, and a "Mulai" mode
 /// that follows the user and speaks each turn. Works offline: road graph and

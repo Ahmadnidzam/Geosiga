@@ -7,7 +7,7 @@ use App\Models\VolcanoStatus;
 use RuntimeException;
 
 /*
- * Plain-language summary of one official report (BE-07, keputusan "Peran AI").
+ * Plain-language summary of one official report.
  * Only the stored report text goes to the AI; the result is checked like every AI output.
  */
 class NewsSummarizer

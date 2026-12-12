@@ -17,7 +17,7 @@ Future<void> firebaseBackgroundHandler(RemoteMessage message) async {
   await Push.prepareOffline(GeosigaApi(), message.data);
 }
 
-/// Push setup (MB-04): only after alert consent; sends the FCM token and the
+/// Push setup: only after alert consent; sends the FCM token and the
 /// current location to the server so it can target alerts. FCM is optional:
 /// without it the home screen still polls and notifies in-app.
 class Push {
@@ -53,7 +53,7 @@ class Push {
     }
   }
 
-  /// Principle (MB-05): an alert that reaches the phone is stored for offline
+  /// Principle: an alert that reaches the phone is stored for offline
   /// use at once, after the notification is shown: the alert itself (its
   /// action page opens without signal) and the evacuation package (region,
   /// assembly points, guidance for this alert, PVMBG zone tiles).

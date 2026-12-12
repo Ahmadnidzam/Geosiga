@@ -12,7 +12,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-// Push one alert to every device it concerns (MB-04). Status text is passed verbatim.
+// Push one alert to every device it concerns. Status text is passed verbatim.
 class SendAlertPush implements ShouldQueue
 {
     use Queueable;

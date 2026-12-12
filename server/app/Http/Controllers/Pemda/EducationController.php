@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// Education materials (AD-02); files go to the private disk and are served by the API (BE-09).
+// Education materials; files go to the private disk and are served by the API.
 class EducationController extends Controller
 {
     public function index(Request $request): View

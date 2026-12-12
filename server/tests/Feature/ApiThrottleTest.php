@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// Each route group has its own request counter (BE-16): the app's normal reads (status, tiles)
+// Each route group has its own request counter: the app's normal reads (status, tiles)
 // must not use up the small budget of consent registration or the assistant.
 class ApiThrottleTest extends TestCase
 {

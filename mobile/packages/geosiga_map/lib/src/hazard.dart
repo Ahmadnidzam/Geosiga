@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-/// How a hazard layer affects routes (keputusan "Lapisan peta PVMBG").
+/// How a hazard layer affects routes.
 enum HazardRole { avoid, penalty, show }
 
 /// One PVMBG hazard layer as cached by the GEOSIGA server: 256 px Web

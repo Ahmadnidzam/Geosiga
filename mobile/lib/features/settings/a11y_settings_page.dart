@@ -4,7 +4,7 @@ import '../../core/a11y.dart';
 import '../../core/speech.dart';
 import '../../core/theme.dart';
 
-/// Pengaturan → Aksesibilitas (MB-07, UI-05, UI-06): every option on one page.
+/// Pengaturan → Aksesibilitas: every option on one page.
 class A11ySettingsPage extends StatelessWidget {
   const A11ySettingsPage({super.key});
 

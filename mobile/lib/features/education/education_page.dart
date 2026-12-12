@@ -5,7 +5,7 @@ import '../../core/geosiga_api.dart';
 import '../../core/open_link.dart';
 import '../../core/theme.dart';
 
-/// Education from the local pemda (MB-09). Opening the list also stores every
+/// Education from the local pemda. Opening the list also stores every
 /// material's text so it can be read offline later.
 class EducationPage extends StatefulWidget {
   const EducationPage({super.key, required this.api});

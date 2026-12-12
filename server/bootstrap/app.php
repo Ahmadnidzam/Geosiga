@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectUsersTo('/pemda');
-        // Production sits behind Cloudflare Tunnel -> Nginx on the same host; trust only local hops (OPS-01).
+        // Production sits behind Cloudflare Tunnel -> Nginx on the same host; trust only local hops.
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

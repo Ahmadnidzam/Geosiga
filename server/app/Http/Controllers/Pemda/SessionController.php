@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-// Login only: accounts are created by an admin with `geosiga:user` (BE-08), there is no sign-up.
+// Login only: accounts are created by an admin with `geosiga:user`, there is no sign-up.
 class SessionController extends Controller
 {
     public function create(): View

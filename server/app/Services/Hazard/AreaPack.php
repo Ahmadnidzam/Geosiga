@@ -13,7 +13,7 @@ use RuntimeException;
 
 /*
  * Roads (OpenStreetMap) and PVMBG zones around an affected user, for places outside the map bundled
- * in the app (BE-17). Areas are shared per grid cell, so the server learns only a ~5 km square and
+ * in the app. Areas are shared per grid cell, so the server learns only a ~5 km square and
  * neighbours reuse one build.
  */
 class AreaPack

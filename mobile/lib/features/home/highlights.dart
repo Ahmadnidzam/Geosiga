@@ -8,7 +8,7 @@ import '../education/education_page.dart';
 import '../news/news_page.dart';
 
 /// Five latest official releases and the education materials on the home
-/// page (UI-07). Titles are as published.
+/// page. Titles are as published.
 class HomeHighlights extends StatefulWidget {
   const HomeHighlights({
     super.key,

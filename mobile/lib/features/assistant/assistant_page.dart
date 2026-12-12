@@ -15,8 +15,8 @@ import '../action/action_page.dart';
 import 'assistant.dart';
 import 'offline_model.dart';
 
-/// Assistant chat (MB-06), shown in the floating bubble on the main tabs
-/// (UI-04). Works offline: answers only from data on the phone.
+/// Assistant chat, shown in the floating bubble on the main tabs.
+/// Works offline: answers only from data on the phone.
 class AssistantPanel extends StatefulWidget {
   const AssistantPanel({
     super.key,
@@ -97,7 +97,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
     return brain;
   }
 
-  /// Free questions go to the online assistant first (BE-14, MB-13); it answers
+  /// Free questions go to the online assistant first; it answers
   /// only from official data on the server. Null = offline or not answerable.
   Future<Answer?> _askOnline(String question) async {
     try {
@@ -177,7 +177,7 @@ class _AssistantPanelState extends State<AssistantPanel> {
       final online = await _askOnline(question);
       if (online != null) return online;
     }
-    // Offline (keputusan "Peran AI"): every typed question goes to the offline
+    // Offline: every typed question goes to the offline
     // AI first; it only picks what is asked, the answer comes from stored data.
     // Rules are the fallback when the model is absent or unsure.
     AskIntent? picked;

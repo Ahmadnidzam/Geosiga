@@ -142,7 +142,7 @@ class _UjiPerangkatPageState extends State<UjiPerangkatPage> {
     await _tampilDarurat(1);
   }
 
-  // shortcut: Dart timer only runs while the app process lives; real alerts (MB-04)
+  // The Dart timer only runs while the app process lives; real alerts
   // need a native scheduler so repeats survive the app being killed.
   Future<void> _tampilDarurat(int ke) async {
     if (!_daruratAktif) return;
@@ -182,7 +182,7 @@ class _UjiPerangkatPageState extends State<UjiPerangkatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Uji perangkat (U-03, U-04)')),
+      appBar: AppBar(title: const Text('Uji perangkat')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -202,7 +202,7 @@ class _UjiPerangkatPageState extends State<UjiPerangkatPage> {
           FilledButton.icon(
             onPressed: _bicara,
             icon: const Icon(Icons.record_voice_over),
-            label: const Text('U-04: Uji suara Indonesia'),
+            label: const Text('Uji suara Indonesia'),
           ),
           const Divider(height: 32),
           for (final t in _tingkat)
@@ -210,13 +210,13 @@ class _UjiPerangkatPageState extends State<UjiPerangkatPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: OutlinedButton(
                 onPressed: () => t.darurat ? _mulaiDarurat() : _kirim(t),
-                child: Text('U-03: Notifikasi level ${t.level} ${t.nama}'),
+                child: Text('Notifikasi level ${t.level} ${t.nama}'),
               ),
             ),
           FilledButton.tonal(
             onPressed: () => _mulaiDarurat(tunda: const Duration(seconds: 10)),
             child: const Text(
-              'U-03: Level 4 layar penuh (kunci layar, 10 detik)',
+              'Level 4 layar penuh (kunci layar, 10 detik)',
             ),
           ),
           const Divider(height: 32),

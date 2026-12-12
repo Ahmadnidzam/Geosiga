@@ -7,8 +7,8 @@ import '../../core/speech.dart';
 import '../../core/theme.dart';
 import 'settings_page.dart';
 
-/// Top-right menu on the main tabs (UI-04): settings, read the page
-/// aloud (UI-06) and the SOS help request.
+/// Top-right menu on the main tabs: settings, read the page
+/// aloud and the SOS help request.
 class MainMenuButton extends StatelessWidget {
   const MainMenuButton({
     super.key,
@@ -74,7 +74,7 @@ class MainMenuButton extends StatelessWidget {
     );
   }
 
-  /// Help button (MB-12): logs location for the local pemda; never a substitute for 112.
+  /// Help button: logs location for the local pemda; never a substitute for 112.
   Future<void> _askHelp(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await showDialog<bool>(

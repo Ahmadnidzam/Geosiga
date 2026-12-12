@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/open_link.dart';
 import '../../core/theme.dart';
 
-/// Full-screen red alarm for the highest tier (UI-02), shown before the
+/// Full-screen red alarm for the highest tier, shown before the
 /// checklist. Text is the official status verbatim and the first stored
 /// steps; nothing is added. The siren pulses at 1 Hz as a visual alarm for
 /// deaf users, unless the phone asks to reduce motion.

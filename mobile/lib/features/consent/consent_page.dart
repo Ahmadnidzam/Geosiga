@@ -7,7 +7,7 @@ import '../../core/theme.dart';
 import '../privacy/policy_page.dart';
 import 'phone_page.dart';
 
-/// First-open consent (MB-12, MB-16, UU PDP Pasal 20-25): location is
+/// First-open consent (UU PDP Pasal 20-25): location is
 /// required; sharing with pemda is optional and comes with a name. The phone
 /// number comes next and may be skipped.
 class ConsentPage extends StatefulWidget {

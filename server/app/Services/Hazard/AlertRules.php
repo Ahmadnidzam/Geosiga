@@ -2,7 +2,7 @@
 
 namespace App\Services\Hazard;
 
-// Fixed rules mapping official values to GEOSIGA alert tiers (plan/draft-fitur-peringatan-dan-asisten-ai.md).
+// Fixed rules mapping official values to GEOSIGA alert tiers.
 // Tiers only decide how loudly to notify; official levels are always shown as published.
 // null = informational, no notification.
 final class AlertRules

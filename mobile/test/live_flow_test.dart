@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// UI-07: what the app says about the user's surroundings. Synthetic server
+// What the app says about the user's surroundings. Synthetic server
 // responses; no network.
 
 Map<String, dynamic> _alert(

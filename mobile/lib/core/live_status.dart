@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'live_data.dart';
 import 'theme.dart';
 
-/// Small dot beside the menu (UI-08): green online, grey offline, red when
+/// Small dot beside the menu: green online, grey offline, red when
 /// online but data does not come in. Tapping tells the state and the time.
 class LinkDot extends StatelessWidget {
   const LinkDot({super.key, required this.live});

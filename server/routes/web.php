@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/unduh', [LandingController::class, 'download'])->name('download');
 
-// Pemda/BPBD pages (AD-01, AD-02). No public registration: accounts come from `geosiga:user`.
+// Pemda/BPBD pages. No public registration: accounts come from `geosiga:user`.
 Route::middleware('guest')->group(function () {
     Route::get('/masuk', [Pemda\SessionController::class, 'create'])->name('login');
     Route::post('/masuk', [Pemda\SessionController::class, 'store'])->middleware('throttle:20,1');

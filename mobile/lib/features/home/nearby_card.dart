@@ -5,7 +5,7 @@ import '../../core/hazard_kind.dart';
 import '../../core/live_data.dart';
 import '../../core/theme.dart';
 
-/// Top panel of the home page (UI-07): what official alerts say about the
+/// Top panel of the home page: what official alerts say about the
 /// user's surroundings. "Aman" needs fresh data and a known position.
 class NearbyCard extends StatelessWidget {
   const NearbyCard({super.key, required this.live, required this.onOpen});

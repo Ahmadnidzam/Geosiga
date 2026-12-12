@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Pemda side (BE-08): regions, accounts created by an admin (no public sign-up), assembly points, local guides.
+// Pemda side: regions, accounts created by an admin (no public sign-up), assembly points, local guides.
 return new class extends Migration
 {
     public function up(): void

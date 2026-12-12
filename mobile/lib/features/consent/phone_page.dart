@@ -6,8 +6,8 @@ import '../../core/device_session.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/theme.dart';
 
-/// Phone number for pemda, saved only after the SMS code is confirmed (BE-13).
-/// The name was given at consent; this step may be skipped (MB-16).
+/// Phone number for pemda, saved only after the SMS code is confirmed.
+/// The name was given at consent; this step may be skipped.
 class PhonePage extends StatelessWidget {
   const PhonePage({super.key, required this.api, required this.session});
 
@@ -34,7 +34,7 @@ class PhonePage extends StatelessWidget {
   );
 }
 
-/// Number and SMS code fields, also used in place in Pengaturan → Privasi (UI-06).
+/// Number and SMS code fields, also used in place in Pengaturan → Privasi.
 class PhoneForm extends StatefulWidget {
   const PhoneForm({
     super.key,

@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-// Keputusan "Peran AI": AI summarizes stored official report text only; checked like every AI output.
+// AI summarizes stored official report text only; checked like every AI output.
 class NewsSummaryTest extends TestCase
 {
     use RefreshDatabase;

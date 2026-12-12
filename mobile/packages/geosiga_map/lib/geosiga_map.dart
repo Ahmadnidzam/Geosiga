@@ -1,6 +1,6 @@
 /// GEOSIGA map library: offline vector base map of Kabupaten Magelang with
 /// zone, point, and route layers, plus on-device A* walking routes.
-/// See plan/rancangan-peta-dan-rute.md and plan/PM/KEPUTUSAN.md (11 Des 2026).
+/// See docs/cara-kerja.md.
 library;
 
 export 'package:flutter_map/flutter_map.dart'

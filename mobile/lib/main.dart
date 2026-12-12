@@ -39,8 +39,8 @@ Future<void> main() async {
   runApp(GeosigaApp(session: await DeviceSession.load()));
 }
 
-/// Root widget: intro loads data (UI-02), consent comes next (MB-12), then home. Features live under
-/// lib/features/ per plan/struktur-folder.md.
+/// Root widget: intro loads data, consent comes next, then home. Features live under
+/// lib/features/.
 class GeosigaApp extends StatefulWidget {
   const GeosigaApp({super.key, required this.session, this.api});
 
@@ -131,7 +131,7 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
       builder: (context, _) => MaterialApp(
         title: 'GEOSIGA',
         navigatorKey: _nav,
-        // Accessibility options (MB-07, UI-05) on top of the phone's own settings.
+        // Accessibility options on top of the phone's own settings.
         builder: (context, child) {
           final mq = MediaQuery.of(context);
           return MediaQuery(
@@ -175,7 +175,7 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
   }
 }
 
-/// Five top-level screens (UI-02, UI-07); each keeps its state while switching
+/// Five top-level screens; each keeps its state while switching
 /// tabs and reads the same live data. The assistant bubble floats over them.
 class _Shell extends StatefulWidget {
   const _Shell({
@@ -324,8 +324,8 @@ class _ShellState extends State<_Shell> with WidgetsBindingObserver {
   );
 }
 
-/// Short vibration on each tap when the user turns it on (UI-05).
-/// shortcut: fires on any tap, not only buttons; fine for a feedback aid.
+/// Short vibration on each tap when the user turns it on.
+/// Fires on any tap, not only buttons; fine for a feedback aid.
 class _TapFeedback extends StatelessWidget {
   const _TapFeedback({required this.child});
 

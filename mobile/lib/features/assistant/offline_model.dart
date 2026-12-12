@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'assistant.dart';
 
-/// Qwen3.5-2B Q4_0 on llama.cpp (KEPUTUSAN 10 Des 2026), Apache-2.0,
+/// Qwen3.5-2B Q4_0 on llama.cpp, Apache-2.0,
 /// © Qwen team; GGUF by unsloth. Pinned revision and checksum so the phone
 /// only ever loads this exact file.
 class OfflineModel {
@@ -30,7 +30,7 @@ class OfflineModel {
   );
 
   /// Peak memory measured at ~2.5 GB on a 7.5 GB phone; below 6 GB total the
-  /// rule-based assistant is used instead (PRD: low-memory fallback).
+  /// rule-based assistant is used instead (low-memory fallback).
   static const minTotalRam = 6 * 1024 * 1024 * 1024;
 
   /// The 1,2 GB model is only offered in release builds, or in debug with
@@ -42,7 +42,7 @@ class OfflineModel {
   );
 
   /// Download progress 0..1 while a download runs, shown only in
-  /// Pengaturan → AI offline (UI-06); null when idle.
+  /// Pengaturan → AI offline; null when idle.
   final progress = ValueNotifier<double?>(null);
   Future<void>? _job;
 
@@ -181,7 +181,7 @@ class OfflineModel {
     }
   }
 
-  /// Shared AI rules (BE-14), identical to the server copy.
+  /// Shared AI rules, identical to the server copy.
   static Future<String> _rules() =>
       rootBundle.loadString('assets/ai/aturan-ai.md');
 

@@ -4,8 +4,8 @@ import 'package:geosiga_map/geosiga_map.dart';
 
 import 'area_pack.dart';
 
-/// Roads for drawing and routing: bundled for Kabupaten Magelang (MB-11),
-/// downloaded around the user elsewhere (MB-18).
+/// Roads for drawing and routing: bundled for Kabupaten Magelang,
+/// downloaded around the user elsewhere.
 class MapAssets {
   MapAssets(this.base, this.graph);
 

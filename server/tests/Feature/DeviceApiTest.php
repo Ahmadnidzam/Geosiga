@@ -58,7 +58,7 @@ class DeviceApiTest extends TestCase
             ->assertJsonValidationErrors('adult_confirmed');
         $this->postJson('/api/devices', ['consent_alerts' => true, 'adult_confirmed' => true, 'consent_pemda' => false, 'policy_version' => 'old'])
             ->assertJsonValidationErrors('policy_version');
-        // Pemda consent is optional, but comes with a name (MB-16).
+        // Pemda consent is optional, but comes with a name.
         $this->postJson('/api/devices', ['consent_alerts' => true, 'adult_confirmed' => true, 'consent_pemda' => true, 'policy_version' => config('geosiga.privacy_policy_version')])
             ->assertJsonValidationErrors('name');
         $this->assertSame(0, Device::count());

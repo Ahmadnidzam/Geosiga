@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-// Cached PVMBG hazard map tiles for the app (BE-15). Source, update time and stale flag on every layer (8.1, 8.4).
+// Cached PVMBG hazard map tiles for the app. Source, update time and stale flag on every layer (8.1, 8.4).
 class HazardMapController extends Controller
 {
     public function show(Region $region): JsonResponse

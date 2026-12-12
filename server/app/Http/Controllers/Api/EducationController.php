@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-// Education for the mobile app (BE-09); materials are kept on the device for offline reading (MB-09).
+// Education for the mobile app; materials are kept on the device for offline reading.
 class EducationController extends Controller
 {
     public function index(): JsonResponse

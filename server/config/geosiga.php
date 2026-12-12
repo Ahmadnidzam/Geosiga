@@ -1,8 +1,8 @@
 <?php
 
 return [
-    // Bump when the privacy policy text (DOC-03) changes; stored with every consent (UU PDP Pasal 24).
-    'privacy_policy_version' => '2026-12-13',
+    // Bump when the privacy policy text changes; stored with every consent (UU PDP Pasal 24).
+    'privacy_policy_version' => '2026-12-13b',
 
     'otp' => [
         'ttl_minutes' => 5,
@@ -11,17 +11,17 @@ return [
         'per_device_per_hour' => 5,
     ],
 
-    // Point alerts reach devices within this distance of the epicentre/location (MB-04).
+    // Point alerts reach devices within this distance of the epicentre/location.
     'alert_radius_km' => [
         'earthquake' => 100,
         'tsunami' => 300,
         'ground_movement' => 20,
-        // GEOSIGA's own notification radius around a raised volcano, not an official zone (13 Des 2026).
+        // GEOSIGA's own notification radius around a raised volcano, not an official zone.
         'volcano' => 30,
     ],
 
-    // Online AI: guidance (BE-07) and assistant (BE-14). Event history may be sent to z.ai
-    // (keputusan "Data MAGMA untuk AI", 11 Des 2026); never credentials or personal data.
+    // Online AI: guidance and assistant. Event history may be sent to z.ai,
+    // never credentials or personal data.
     'ai' => [
         'enabled' => (bool) env('GEOSIGA_AI_ENABLED', false),
         // Steps are kept until their material changes; a failed call is tried again soon.
@@ -29,7 +29,7 @@ return [
         'retry_minutes' => 10,
     ],
 
-    // Roads and zones around an affected user outside the bundled Magelang map (BE-17).
+    // Roads and zones around an affected user outside the bundled Magelang map.
     // New areas are only built for points an active alert concerns, so this never becomes a bulk download.
     'area' => [
         'python' => env('GEOSIGA_PYTHON', 'python3'),
@@ -37,7 +37,7 @@ return [
         'road_days' => 30,
     ],
 
-    // PVMBG hazard map layers (BE-15, keputusan "Lapisan peta PVMBG"). Public WMS, no token.
+    // PVMBG hazard map layers. Public WMS, no token.
     // Agreed with the organisers: 256x256 EPSG:3857 tiles at one zoom over each region, once a day,
     // cached on the server; the app downloads them from GEOSIGA, never from PVMBG.
     // role: avoid = routes go around it, penalty = routes prefer other roads, show = display only.

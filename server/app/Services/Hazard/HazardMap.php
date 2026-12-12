@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /*
- * PVMBG hazard map tiles (BE-15). Fetches 256x256 EPSG:3857 GetMap tiles exactly as in the
+ * PVMBG hazard map tiles. Fetches 256x256 EPSG:3857 GetMap tiles exactly as in the
  * official documentation, one zoom, only over a region's bounding box, at most once a day,
  * and keeps them on the server. Zones are shown as published; nothing is redrawn or predicted.
  */

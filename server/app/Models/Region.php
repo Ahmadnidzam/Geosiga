@@ -50,7 +50,7 @@ class Region extends Model
     }
 
     /**
-     * Reasons this region is affected now: tier >= 2 per BE-05 rules (keputusan "Wilayah terdampak").
+     * Reasons this region is affected now: tier >= 2 per AlertRules.
      *
      * @return list<string>
      */
@@ -76,14 +76,14 @@ class Region extends Model
         return $threats;
     }
 
-    /** Whether an alert is about this region (also decides push recipients, MB-04). */
+    /** Whether an alert is about this region (also decides push recipients). */
     public function concerns(HazardAlert $alert): bool
     {
         return match (true) {
             // external_id is "{name}:{level}:{date}" for volcano alerts.
             $alert->kind === 'volcano' => in_array(explode(':', $alert->external_id)[0], $this->volcanoes, true),
             $alert->latitude !== null => $this->contains($alert->latitude, $alert->longitude),
-            // shortcut: weather CAP area is province-level and ground movement has no coordinates;
+            // Weather CAP area is province-level and ground movement has no coordinates;
             // match by province/region name until per-district parsing is added.
             $alert->kind === 'weather' => str_contains((string) $alert->area, $this->province),
             default => str_contains(mb_strtolower($alert->title.' '.$alert->area), mb_strtolower($this->name)),

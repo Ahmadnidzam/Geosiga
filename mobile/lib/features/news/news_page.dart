@@ -6,14 +6,14 @@ import '../../core/open_link.dart';
 import '../../core/speech.dart';
 import '../../core/theme.dart';
 
-/// Official MAGMA releases (MB-10): title as published, time, link to the
+/// Official MAGMA releases: title as published, time, link to the
 /// original, source and disclaimer. Cached copies are labelled as such.
 class NewsPage extends StatefulWidget {
   const NewsPage({super.key, required this.api, this.menu});
 
   final GeosigaApi api;
 
-  /// Top-right menu from the shell (UI-04); none when opened from home.
+  /// Top-right menu from the shell; none when opened from home.
   final Widget Function(Future<String> Function() readText)? menu;
 
   static String kindLabel(Object? kind) => _kinds[kind] ?? '$kind';

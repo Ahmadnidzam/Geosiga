@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'geosiga_api.dart';
 
-/// PVMBG hazard tiles on the phone (MB-14), part of the evacuation package:
+/// PVMBG hazard tiles on the phone, part of the evacuation package:
 /// downloaded from the GEOSIGA server (never from PVMBG directly) while there
 /// is signal, shown and used for routes offline.
 class HazardMapStore {

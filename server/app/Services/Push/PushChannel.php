@@ -2,7 +2,7 @@
 
 namespace App\Services\Push;
 
-// Swappable push transport (keputusan "Notifikasi push"): FCM now; the app also polls as a fallback.
+// Swappable push transport: FCM now; the app also polls as a fallback.
 interface PushChannel
 {
     /**

@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Intro starts the 1,2 GB offline-AI download by itself only on unmetered networks. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Emergency repeats (MB-04) are scheduled natively so they survive the app being closed. -->
+    <!-- Emergency repeats are scheduled natively so they survive the app being closed. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />

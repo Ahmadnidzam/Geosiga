@@ -1,8 +1,6 @@
-# GEOSIGA mobile
+# GEOSIGA Mobile
 
-Flutter app (Android 13+). Structure: `plan/struktur-folder.md` section 3.
+Aplikasi Android (Android 13 ke atas) dengan Flutter.
 
-```
-flutter pub get
-flutter run
-```
+- [Membangun aplikasi](../docs/instalasi-dan-penggunaan.md#4-membangun-aplikasi-android)
+- [Peta kode sumber](../docs/cara-kerja.md#peta-kode-sumber)

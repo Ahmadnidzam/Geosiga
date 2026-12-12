@@ -17,7 +17,7 @@ use App\Services\Hazard\Volcanoes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-// Read-only JSON for the mobile app (BE-06). Every payload carries source, fetch time,
+// Read-only JSON for the mobile app. Every payload carries source, fetch time,
 // a stale flag and the "not an official warning channel" notice (Technical Provisions 8.1, 8.4).
 class HazardController extends Controller
 {
@@ -36,7 +36,7 @@ class HazardController extends Controller
 
     /**
      * Optional ?region=slug or ?lat=&lng= adds "for_you" per alert so the app can raise an
-     * in-app notification when push is unavailable (MB-04 fallback). The point is not stored.
+     * in-app notification when push is unavailable (fallback). The point is not stored.
      */
     public function alerts(Request $request, AlertTargeting $targeting): JsonResponse
     {
@@ -92,7 +92,7 @@ class HazardController extends Controller
             ['magma.press-release', 'magma.eruption', 'magma.volcano-report', 'magma.ground-movement', 'magma.earthquake-review']);
     }
 
-    /** Steps for one alert, written by AI from valid sources (BE-07; template when AI is off or fails). */
+    /** Steps for one alert, written by AI from valid sources (template when AI is off or fails). */
     public function alertGuidance(Request $request, HazardAlert $alert, GuidanceWriter $writer): JsonResponse
     {
         $slug = $request->validate(['region' => ['sometimes', 'string', 'exists:regions,slug']])['region'] ?? null;

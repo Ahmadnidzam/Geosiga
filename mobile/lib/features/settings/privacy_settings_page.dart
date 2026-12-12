@@ -7,7 +7,7 @@ import '../consent/phone_page.dart';
 import '../privacy/policy_page.dart';
 import 'server_action.dart';
 
-/// Pengaturan → Privasi (MB-16, UI-06): sharing, phone number and the policy,
+/// Pengaturan → Privasi: sharing, phone number and the policy,
 /// all usable in place.
 class PrivacySettingsPage extends StatefulWidget {
   const PrivacySettingsPage({
@@ -27,7 +27,7 @@ class _PrivacySettingsPageState extends State<PrivacySettingsPage>
     with ServerAction {
   DeviceSession get s => widget.session;
 
-  /// Pemda sharing is optional (MB-16): turning it on asks for a name;
+  /// Pemda sharing is optional: turning it on asks for a name;
   /// turning it off deletes name and phone on the server (Pasal 9).
   Future<void> _setPemda(bool on) async {
     String? name;

@@ -14,7 +14,7 @@ import '../../core/theme.dart';
 import '../route/route_page.dart';
 import 'emergency_view.dart';
 
-/// Action popup (MB-03): what to do now for one alert, from the offline
+/// Action popup: what to do now for one alert, from the offline
 /// package, with a map and an on-device route to the nearest assembly point.
 class ActionPage extends StatefulWidget {
   const ActionPage({
@@ -28,7 +28,7 @@ class ActionPage extends StatefulWidget {
 
   final Map<String, dynamic> alert;
 
-  /// Training mode (MB-08): real Magelang data with a practice position in the
+  /// Training mode: real Magelang data with a practice position in the
   /// danger zone. Every screen says SIMULASI.
   final EvacPackage? drill;
 
@@ -39,7 +39,7 @@ class ActionPage extends StatefulWidget {
 
   final String title;
 
-  /// Top-right menu when shown as a tab (UI-04).
+  /// Top-right menu when shown as a tab.
   final Widget Function(Future<String> Function() readText)? menu;
 
   @override
@@ -68,7 +68,7 @@ class _ActionPageState extends State<ActionPage> {
   void initState() {
     super.initState();
     _load(first: true);
-    // Roads and zones may arrive while the page is open (MB-18).
+    // Roads and zones may arrive while the page is open.
     if (!widget.simulation) {
       EvacPackage.changed.addListener(_load);
       AreaPack.status.addListener(_redraw);

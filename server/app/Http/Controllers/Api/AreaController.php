@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
-// Roads and zones around an affected point (BE-17). The point itself is not stored.
+// Roads and zones around an affected point. The point itself is not stored.
 class AreaController extends Controller
 {
     public function show(Request $request, AreaPack $areas): JsonResponse

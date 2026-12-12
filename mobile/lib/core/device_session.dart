@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class DeviceSession {
   DeviceSession(this._prefs);
 
-  static const policyVersion = '2026-12-13';
+  static const policyVersion = '2026-12-13b';
 
   final SharedPreferences _prefs;
 

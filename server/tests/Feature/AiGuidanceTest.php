@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
-// Keputusan "Arahan AI (diubah)": AI writes steps only from valid material and cites it.
+// AI writes steps only from valid material and cites it.
 class AiGuidanceTest extends TestCase
 {
     use RefreshDatabase;

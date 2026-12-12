@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\GuidanceTemplate;
 use Illuminate\Database\Seeder;
 
-// Example templates (CONTOH) paraphrased from the BNPB public pocket guide; to be approved by the team.
+// Example templates (CONTOH) paraphrased from the BNPB public pocket guide, labelled CONTOH until a pemda approves them.
 class GuidanceTemplateSeeder extends Seeder
 {
     private const SOURCE = 'BNPB, Buku Saku Tanggap Tangkas Tangguh Menghadapi Bencana, Edisi 2012';

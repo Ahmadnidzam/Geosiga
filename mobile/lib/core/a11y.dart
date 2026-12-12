@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Accessibility preferences (MB-07, UI-05), stored on the phone. They help
+/// Accessibility preferences, stored on the phone. They help
 /// everyday use of the app, not only during an emergency.
 class A11y {
   A11y._();
@@ -15,7 +15,7 @@ class A11y {
   static final haptics = ValueNotifier<bool>(false);
   static final readAssistant = ValueNotifier<bool>(false);
 
-  /// flutter_tts rate; 0.45 was the app's fixed rate before UI-05.
+  /// flutter_tts rate; 0.45 is the normal rate.
   static final speechRate = ValueNotifier<double>(normalRate);
   static const slowRate = 0.3, normalRate = 0.45, fastRate = 0.6;
 

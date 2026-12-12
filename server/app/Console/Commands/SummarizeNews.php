@@ -11,7 +11,7 @@ class SummarizeNews extends Command
 {
     protected $signature = 'geosiga:summarize-news {--limit=5}';
 
-    protected $description = 'Summarize recent official reports with AI (BE-07); skipped when AI is disabled';
+    protected $description = 'Summarize recent official reports with AI; skipped when AI is disabled';
 
     public function handle(NewsSummarizer $summarizer): int
     {

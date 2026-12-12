@@ -11,10 +11,10 @@ import '../assistant/offline_model.dart';
 import '../consent/consent_page.dart';
 import 'intro_info.dart';
 
-/// Opening flow (UI-02), in order: load data while there is signal (status,
+/// Opening flow, in order: load data while there is signal (status,
 /// news, education, offline map); on first open, the privacy consent
-/// (MB-12) and a briefing that asks each phone permission. The offline AI then
-/// downloads in the background; its progress is in settings (UI-06). Failures never block: each step
+/// and a briefing that asks each phone permission. The offline AI then
+/// downloads in the background; its progress is in settings. Failures never block: each step
 /// says honestly whether it used fresh data, a stored copy, or nothing.
 class IntroPage extends StatefulWidget {
   const IntroPage({

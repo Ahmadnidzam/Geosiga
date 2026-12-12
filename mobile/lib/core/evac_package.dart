@@ -10,7 +10,7 @@ import 'evac_route.dart';
 import 'geosiga_api.dart';
 import 'hazard_map.dart';
 
-/// Evacuation package kept on the phone (MB-05): region, assembly points,
+/// Evacuation package kept on the phone: region, assembly points,
 /// local guides, action-step templates and per-alert guidance, downloaded
 /// while there is signal so it works when the network is gone.
 class EvacPackage {
@@ -29,7 +29,7 @@ class EvacPackage {
   /// The last download for the user's alerts did not finish.
   static bool failed = false;
 
-  /// Region whose real zones, roads and guides the drill uses (MB-08).
+  /// Region whose real zones, roads and guides the drill uses.
   static const drillRegion = 'kabupaten-magelang';
 
   /// Practice position on the slope of Merapi, inside KRB III on the PVMBG map.
@@ -62,7 +62,7 @@ class EvacPackage {
       : alert['kind'];
 
   /// Pemda guides written for this kind of hazard; they replace the system's
-  /// steps (keputusan 13 Des 2026).
+  /// steps.
   List<Map<String, dynamic>> pemdaStepsFor(Map<String, dynamic> alert) =>
       localGuides.where((g) => g['kind'] == _stepsKind(alert)).toList();
 

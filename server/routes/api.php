@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Middleware\AuthenticateDevice;
 use Illuminate\Support\Facades\Route;
 
-// Each throttle has its own prefix: without it Laravel shares one counter (domain + IP) across all routes (BE-16).
+// Each throttle has its own prefix: without it Laravel shares one counter (domain + IP) across all routes.
 
 Route::get('/health', HealthController::class);
 
@@ -24,7 +24,7 @@ Route::controller(HazardController::class)->middleware('throttle:60,1,hazard')->
     Route::get('/alerts/{alert}/guidance', 'alertGuidance');
 });
 
-// Citizen devices (BE-12, BE-13). Personal data only after explicit consent.
+// Citizen devices. Personal data only after explicit consent.
 Route::post('/devices', [DeviceController::class, 'register'])->middleware('throttle:10,1,register');
 Route::middleware([AuthenticateDevice::class, 'throttle:30,1,device'])->prefix('devices/me')->controller(DeviceController::class)->group(function () {
     Route::patch('/', 'update');
@@ -34,24 +34,24 @@ Route::middleware([AuthenticateDevice::class, 'throttle:30,1,device'])->prefix('
     Route::post('/help', 'help');
 });
 
-// Education materials from pemda (BE-09).
+// Education materials from pemda.
 Route::controller(EducationController::class)->middleware('throttle:60,1,education')->prefix('education')->group(function () {
     Route::get('/', 'index');
     Route::get('/{material}', 'show');
     Route::get('/{material}/file', 'file');
 });
 
-// Regions with assembly points and local guides (BE-08; used by MB-05, MB-11, MB-12).
+// Regions with assembly points and local guides (used by the evacuation package).
 Route::middleware('throttle:60,1,regions')->group(function () {
     Route::get('/regions', [RegionController::class, 'index']);
     Route::get('/regions/{region:slug}', [RegionController::class, 'show']);
-    // Cached PVMBG hazard map tiles (BE-15); keys come from config, coordinates are integers.
+    // Cached PVMBG hazard map tiles; keys come from config, coordinates are integers.
     Route::get('/regions/{region:slug}/hazard-map', [HazardMapController::class, 'show']);
     Route::get('/hazard-map', [HazardMapController::class, 'national']);
     Route::get('/area', [AreaController::class, 'show']);
 });
 
-// Online assistant (BE-14): z.ai over official data only; tight limit keeps AI cost and load low.
+// Online assistant: z.ai over official data only; tight limit keeps AI cost and load low.
 Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:10,1,assistant');
 
 // Tile files for the evacuation package; many per download, so a looser limit.

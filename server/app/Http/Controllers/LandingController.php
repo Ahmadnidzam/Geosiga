@@ -7,7 +7,7 @@ use App\Models\VolcanoStatus;
 use App\Services\Hazard\HazardFetcher;
 use Illuminate\View\View;
 
-// Public pages (UI-09): what GEOSIGA is, its data sources, login and APK download.
+// Public pages: what GEOSIGA is, its data sources, login and APK download.
 class LandingController extends Controller
 {
     private const FEED = 'magma.volcano-status';

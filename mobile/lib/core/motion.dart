@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Fades and lifts its child in once, later for a higher [order]. Shows it at
-/// once when the user reduces motion (UI-05).
+/// once when the user reduces motion.
 class Appear extends StatelessWidget {
   const Appear({super.key, this.order = 0, required this.child});
 

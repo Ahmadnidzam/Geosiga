@@ -8,7 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Mockery;
 use Tests\TestCase;
 
-// Feeds are polled inside schedule:run, one PHP process per minute instead of one per task (OPS-02).
+// Feeds are polled inside schedule:run, one PHP process per minute instead of one per task.
 class ScheduleTest extends TestCase
 {
     public function test_every_feed_is_scheduled_in_process_and_runs_the_fetcher(): void

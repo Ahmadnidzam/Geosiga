@@ -5,7 +5,7 @@ import '../../core/alert_notifier.dart';
 import '../../core/location.dart';
 import '../../core/theme.dart';
 
-/// First-open briefing inside the intro (UI-02): what GEOSIGA is and is not,
+/// First-open briefing inside the intro: what GEOSIGA is and is not,
 /// and every phone permission it uses, each explained before the system
 /// asks. Nothing here is required to continue.
 class IntroInfo extends StatefulWidget {

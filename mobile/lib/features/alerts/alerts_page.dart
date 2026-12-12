@@ -6,7 +6,7 @@ import '../../core/live_data.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';
 
-/// Waspada tab (UI-07): every active alert in Indonesia with a count per
+/// Waspada tab: every active alert in Indonesia with a count per
 /// category. Tapping a count filters the list.
 class AlertsPage extends StatefulWidget {
   const AlertsPage({

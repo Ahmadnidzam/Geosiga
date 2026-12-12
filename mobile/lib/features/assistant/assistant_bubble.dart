@@ -6,7 +6,7 @@ import '../../core/device_session.dart';
 import '../../core/geosiga_api.dart';
 import 'assistant_page.dart';
 
-/// Round assistant button over the main tabs (UI-04). Tapping grows it into
+/// Round assistant button over the main tabs. Tapping grows it into
 /// a chat panel that covers part of the screen; the chat is kept until the
 /// app closes.
 class AssistantBubble extends StatefulWidget {

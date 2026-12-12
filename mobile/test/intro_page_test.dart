@@ -45,7 +45,7 @@ void main() {
       find.textContaining('Status gunung api: tidak tersedia'),
       findsOneWidget,
     );
-    // Offline AI status lives only in settings (UI-06).
+    // Offline AI status lives only in settings.
     expect(find.textContaining('AI offline'), findsNothing);
 
     // The offline map may still be loading; skipping must always work.
@@ -86,7 +86,7 @@ void main() {
     expect(find.textContaining('Status gunung api: siap'), findsOneWidget);
     expect(find.textContaining('Berita resmi: siap'), findsOneWidget);
     expect(find.textContaining('Materi edukasi: siap'), findsOneWidget);
-    // shortcut: the bundled map does not finish parsing in widget tests, so
+    // The bundled map does not finish parsing in widget tests, so
     // the automatic hand-off after the last step is checked on the device.
     expect(done, 0);
   });
@@ -128,7 +128,7 @@ void main() {
     expect(find.textContaining('bukan kanal peringatan resmi'), findsOneWidget);
     expect(find.text('Notifikasi peringatan'), findsOneWidget);
     expect(find.text('Mikrofon (opsional)'), findsOneWidget);
-    // Everyone in the app has agreed to share location (MB-16).
+    // Everyone in the app has agreed to share location.
     expect(find.text('Lokasi'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Lanjut'));

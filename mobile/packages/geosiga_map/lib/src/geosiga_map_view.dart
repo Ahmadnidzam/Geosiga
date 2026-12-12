@@ -15,7 +15,7 @@ class MapPoint {
   final String label;
 }
 
-/// Four layers over the offline base map (plan/rancangan-peta-dan-rute.md):
+/// Four layers over the offline base map:
 /// base map (never replaced), zones, points, route.
 class GeosigaMapView extends StatelessWidget {
   const GeosigaMapView({

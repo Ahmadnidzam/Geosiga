@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Action-step templates per hazard kind and alert tier (BE-11). AI may only pick,
+        // Action-step templates per hazard kind and alert tier. AI may only pick,
         // order and localise these steps; it may never add new ones.
         Schema::create('guidance_templates', function (Blueprint $table) {
             $table->id();

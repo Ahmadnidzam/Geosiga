@@ -8,7 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'format.dart';
 
-/// Tiered alert notifications (MB-04), carrying over what U-03 verified on a
+/// Tiered alert notifications, carrying over what was verified on a
 /// device: one sound per tier, tier 3 on the alarm stream at max volume with a
 /// vibration that ends with the siren, full-screen, shown up to 3 times until
 /// the app is opened. Used for FCM pushes and the in-app polling fallback.
@@ -24,7 +24,7 @@ class AlertNotifier {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
-  // Tier t uses the U-03 sound of level t+1; vibration patterns from U-03.
+  // Tier t uses the sound of level t+1 and its vibration pattern.
   static const _vibration = {
     1: [0, 300, 200, 300],
     2: [0, 600, 300, 600, 300, 600],
@@ -170,7 +170,7 @@ class AlertNotifier {
         await prefs.setInt('alarm_volume_before', before);
       }
     } on MissingPluginException {
-      // shortcut: the volume channel lives in MainActivity, so a push handled while the app is
+      // The volume channel lives in MainActivity, so a push handled while the app is
       // closed plays at the current alarm volume; move it into a plugin if that proves too quiet.
     } on PlatformException {
       // Same as above.

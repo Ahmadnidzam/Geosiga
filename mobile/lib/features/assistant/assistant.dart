@@ -23,7 +23,7 @@ class Answer {
   final bool openRoute;
 }
 
-/// Offline assistant without a model (MB-06 fallback, also used on phones
+/// Offline assistant without a model (fallback, also used on phones
 /// without enough memory). Picks an intent from the question, then quotes.
 class RuleAssistant {
   RuleAssistant(

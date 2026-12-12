@@ -11,7 +11,7 @@ import 'map_assets.dart';
 
 enum AreaStatus { idle, preparing, unavailable }
 
-/// Roads and PVMBG zones around an affected user outside Magelang (MB-18).
+/// Roads and PVMBG zones around an affected user outside Magelang.
 /// The server builds them once per ~5 km cell; the phone keeps the last one,
 /// so the route still works after the signal is gone.
 class AreaPack {

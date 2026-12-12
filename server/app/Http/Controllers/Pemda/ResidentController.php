@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /*
- * Named residents in the pemda's own region, only while the region is affected
- * (keputusan "Data warga untuk pemda" + "Wilayah terdampak"). Every view is logged per resident;
+ * Named residents in the pemda's own region, only while the region is affected.
+ * Every view is logged per resident;
  * there is no export and the page is never cached.
  */
 class ResidentController extends Controller

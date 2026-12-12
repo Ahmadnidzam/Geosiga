@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/open_link.dart';
 
-/// Every source and technology that must be credited, in one place (UI-08).
+/// Every source and technology that must be credited, in one place.
 /// Names only: PVMBG, Badan Geologi and ESDM logos are not allowed
 /// (Technical Provisions 8.5). Full list: docs/komponen-dan-lisensi.md.
 class SourcesRow extends StatelessWidget {

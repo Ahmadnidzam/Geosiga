@@ -7,7 +7,7 @@ use App\Models\PhoneVerification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
-// Phone OTP (BE-13): 6 digits, short-lived, hashed, limited attempts and resends.
+// Phone OTP: 6 digits, short-lived, hashed, limited attempts and resends.
 class PhoneVerifier
 {
     public function __construct(private SmsGateway $sms) {}

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
-// Citizen device data (BE-12). No accounts: consent issues a device token (UU PDP Pasal 20-25).
+// Citizen device data. No accounts: consent issues a device token (UU PDP Pasal 20-25).
 class DeviceController extends Controller
 {
     public function register(Request $request): JsonResponse
@@ -24,7 +24,7 @@ class DeviceController extends Controller
             'consent_alerts' => ['accepted'],
             'adult_confirmed' => ['accepted'],
             'consent_pemda' => ['required', 'boolean'],
-            // Pemda consent stays optional; when given, a name comes with it (MB-16).
+            // Pemda consent stays optional; when given, a name comes with it.
             'name' => ['nullable', 'required_if_accepted:consent_pemda', 'string', 'max:100'],
             'policy_version' => ['required', 'string', 'in:'.config('geosiga.privacy_policy_version')],
             'fcm_token' => ['nullable', 'string', 'max:4096'],

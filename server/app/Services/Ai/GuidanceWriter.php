@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /*
- * Action steps for one alert in one region (BE-07, keputusan "Arahan AI (diubah)").
+ * Action steps for one alert in one region.
  * The API rarely carries steps, so AI writes them, but only from valid material the server
  * hands over (official MAGMA recommendation, BNPB-based template, pemda guides); every step
  * must name its material. Anything else (no source, other status, prediction) falls back to

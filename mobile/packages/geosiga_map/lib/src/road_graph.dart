@@ -207,7 +207,7 @@ class RoadGraph {
     );
   }
 
-  /// Nearest safe point by road (keputusan "Tujuan evakuasi"), computed here,
+  /// Nearest safe point by road, computed here,
   /// offline, without API or AI: the first road node, in the same weighted
   /// cost order as [route], that lies outside every zone in [danger] (1 =
   /// inside a PVMBG zone) and more than [buffer] metres by road from it.

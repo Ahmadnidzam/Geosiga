@@ -5,7 +5,7 @@ import '../../core/geosiga_api.dart';
 import '../../core/theme.dart';
 import '../action/action_page.dart';
 
-/// Training mode (MB-08). Scenarios are made up and every screen they open is
+/// Training mode. Scenarios are made up and every screen they open is
 /// labelled SIMULASI. Zones, roads and guides are the real ones of Magelang,
 /// downloaded at the start, with the user placed inside the Merapi zone.
 class DrillPage extends StatefulWidget {

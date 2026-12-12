@@ -172,7 +172,7 @@ void main() {
 
     final agree = find.widgetWithText(FilledButton, 'Setuju dan lanjut');
     expect(tester.widget<FilledButton>(agree).onPressed, isNull);
-    // Location and age are required; pemda sharing is optional (MB-16).
+    // Location and age are required; pemda sharing is optional.
     for (final label in ['Peringatan di sekitar saya', '18 tahun ke atas']) {
       final box = find.textContaining(label);
       await tester.ensureVisible(box);
@@ -225,7 +225,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Read-aloud lives inside the menu, not beside it (UI-06).
+    // Read-aloud lives inside the menu, not beside it.
     expect(find.byTooltip('Bacakan halaman'), findsNothing);
     await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();

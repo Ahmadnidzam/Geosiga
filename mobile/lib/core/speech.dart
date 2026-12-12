@@ -3,7 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import 'a11y.dart';
 
-/// Shared text-to-speech at the user's chosen rate (UI-05).
+/// Shared text-to-speech at the user's chosen rate.
 abstract final class Speech {
   static final _tts = FlutterTts();
 
@@ -17,8 +17,8 @@ abstract final class Speech {
   static Future<void> stop() => _tts.stop();
 }
 
-/// App-bar button that reads the page's main content aloud (UI-05), for
-/// pages without the main menu, which has its own entry (UI-06).
+/// App-bar button that reads the page's main content aloud, for
+/// pages without the main menu, which has its own entry.
 class ReadPageButton extends StatelessWidget {
   const ReadPageButton({super.key, required this.text});
 

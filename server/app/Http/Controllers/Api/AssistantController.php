@@ -8,7 +8,7 @@ use App\Services\Ai\OnlineAssistant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-// Online assistant (BE-14). mode "unavailable" tells the app to answer with its offline assistant.
+// Online assistant. mode "unavailable" tells the app to answer with its offline assistant.
 class AssistantController extends Controller
 {
     public function ask(Request $request, OnlineAssistant $assistant): JsonResponse

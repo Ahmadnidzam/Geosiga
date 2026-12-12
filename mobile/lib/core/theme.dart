@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// GEOSIGA brand theme (UI-02, after referensi_UI_Mobile.jpeg): warm white
+/// GEOSIGA brand theme: warm white
 /// surfaces, white cards, the logo's lava orange for bars and primary actions.
 /// Level colours are reserved for official statuses and always appear next to
 /// their text. Atkinson Hyperlegible is bundled (OFL) so it works offline and
@@ -35,7 +35,7 @@ abstract final class Palette {
       level == 2 || level == 3 ? ink : Colors.white;
 }
 
-/// Accessibility options (UI-05): [highContrast] turns soft greys, borders
+/// Accessibility options: [highContrast] turns soft greys, borders
 /// and the bar to black on white; [bigTargets] enlarges touch areas;
 /// [reduceMotion] removes page transitions.
 ThemeData geosigaTheme({

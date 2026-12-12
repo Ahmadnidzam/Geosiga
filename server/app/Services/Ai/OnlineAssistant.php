@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /*
- * Online assistant (BE-14, keputusan "Asisten daring"). z.ai answers a free question only from
+ * Online assistant. z.ai answers a free question only from
  * official data held by GEOSIGA (statuses, region alerts, event history, latest PVMBG activity
  * reports, templates, assembly points, pemda guides). No credentials, coordinates or personal data are sent. Output that
  * breaks the shared rules returns null, and the app falls back to its rule-based assistant.

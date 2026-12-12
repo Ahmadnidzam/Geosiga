@@ -8,7 +8,7 @@ import '../../core/live_data.dart';
 import '../../core/open_link.dart';
 import '../../core/theme.dart';
 
-/// Peta tab (UI-07): all of Indonesia, online. Every volcano, active alert,
+/// Peta tab: all of Indonesia, online. Every volcano, active alert,
 /// PVMBG zone layer and pemda assembly point as published; no routes, those
 /// belong to the Evakuasi tab.
 class NationalMapPage extends StatefulWidget {

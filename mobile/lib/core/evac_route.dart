@@ -30,7 +30,7 @@ class RouteOption {
 
 /// Destinations on the phone, offline: the nearest pemda assembly points
 /// first, then the safe point computed from the PVMBG zones, all routed
-/// around the zones (MB-14, MB-18).
+/// around the zones.
 class EvacRoutes {
   static const safeName = 'Titik aman terdekat';
   static const safeNote =
@@ -129,7 +129,7 @@ class EvacRoutes {
   }
 
   /// Order of destinations, best first. Pemda points replace the computed one
-  /// (keputusan 13 Des 2026) when a road reaches them outside the zones. In a
+  /// when a road reaches them outside the zones. In a
   /// volcano alert a point inside a zone to avoid is never a destination; for
   /// other hazards it comes last.
   static List<RouteOption> rank(
@@ -171,7 +171,7 @@ String offRoadNote(RouteResult r, LatLng me) {
       : 'Jalan terdekat di peta berjarak ${fmtMetres(gap)} dari Anda (garis lurus), belum termasuk jarak dan waktu rute. ';
 }
 
-/// Zone sentence shown with a route, from the official tiles (MB-14).
+/// Zone sentence shown with a route, from the official tiles.
 String zoneNote(RouteResult r, {required bool inside, required bool known}) {
   if (!known) return 'Peta zona PVMBG untuk lokasi ini belum tersimpan di HP.';
   if (inside) {

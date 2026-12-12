@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import 'offline_model.dart';
 
-/// Status and download control for the offline AI (MB-06), shown only in
+/// Status and download control for the offline AI, shown only in
 /// Pengaturan → AI offline. The download keeps running when the page is closed.
 class OfflineModelCard extends StatefulWidget {
   const OfflineModelCard({super.key});

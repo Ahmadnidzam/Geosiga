@@ -159,7 +159,7 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path(tempfile.gettempdir()) / "geosiga-magelang-overpass.json")
-    ap.add_argument("--box", help="south,west,north,east: build base.bin and graph.bin for this box into --out (server, BE-17)")
+    ap.add_argument("--box", help="south,west,north,east: build base.bin and graph.bin for this box into --out (server)")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
 

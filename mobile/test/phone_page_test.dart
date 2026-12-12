@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// MB-15: resend goes to the same number after a 60 s wait; "Ubah nomor" unlocks the fields.
+// Resend goes to the same number after a 60 s wait; "Ubah nomor" unlocks the fields.
 void main() {
   testWidgets('resend waits 60 s, change number unlocks the form', (
     tester,

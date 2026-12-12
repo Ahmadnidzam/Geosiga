@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
-// The only way to create pemda/admin accounts: there is no public registration (BE-08).
+// The only way to create pemda/admin accounts: there is no public registration.
 class CreateUser extends Command
 {
     protected $signature = 'geosiga:user {email} {--name=} {--role=pemda : admin or pemda} {--region= : Region slug (required for pemda)}';

@@ -16,7 +16,7 @@ enum LinkState { online, offline, trouble }
 
 enum NearbyState { locating, unavailable, notCurrent, safe, notice, threat }
 
-/// Official status and alerts, polled once for every tab (UI-07). The server
+/// Official status and alerts, polled once for every tab. The server
 /// matches alerts to the position; this only sorts the result.
 class LiveData extends ChangeNotifier {
   LiveData(this.api, this.session);
@@ -173,7 +173,7 @@ class LiveData extends ChangeNotifier {
     return fmtTime(feed?['fetched_at'] ?? status?.savedAt.toIso8601String());
   }
 
-  /// In-app fallback (MB-04) and evacuation package (MB-05). Stored copies
+  /// In-app fallback and evacuation package. Stored copies
   /// never trigger notifications.
   Future<void> _act() async {
     if (alerts!.notCurrent) return;

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme.dart';
 
-/// Privacy policy bundled with the app so it reads offline (DOC-03).
+/// Privacy policy bundled with the app so it reads offline.
 class PolicyPage extends StatelessWidget {
   const PolicyPage({super.key});
 
@@ -17,7 +17,7 @@ class PolicyPage extends StatelessWidget {
   );
 }
 
-/// The policy itself, also shown in place in Pengaturan → Privasi (UI-06).
+/// The policy itself, also shown in place in Pengaturan → Privasi.
 class PolicyText extends StatelessWidget {
   const PolicyText({super.key});
 
