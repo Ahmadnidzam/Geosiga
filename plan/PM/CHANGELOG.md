@@ -2,6 +2,10 @@
 
 Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
+## 12 Des 2026
+
+- BE-13: mode cloud SMS Gateway for Android (`https://api.sms-gate.app/3rdparty/v1`, keputusan 12 Des); `SmsGateway` kini `POST {url}/messages` sesuai dokumentasi (sebelumnya `/message`), komentar `config/services.php` dan uji `DeviceApiTest` disesuaikan. Kredensial gateway diisi pengguna langsung di `.env` VPS. Aplikasi gateway capcom6 v1.79.6 (APK resmi GitHub) dipasang lewat USB; lisensi aplikasi dan server relai dicek (Apache-2.0) dan dicatat di `docs/komponen-dan-lisensi.md` (DOC-01).
+
 ## 11 Des 2026
 
 - OPS-01 (selesai): kredensial MAGMA/z.ai/FCM diisi pengguna langsung di VPS; `FCM_CREDENTIALS` dikoreksi ke `/etc/geosiga/firebase.json` (sempat berisi path laptop), folder `/etc/geosiga` 711 agar www-data membaca berkas Firebase (db.pass tetap tertutup). `geosiga:fetch magma.volcano-status` di VPS: 69 gunung, Merapi "Level III (Siaga)" apa adanya, `stale: false`. Cron `schedule:run` (www-data) dipasang; semua tugas (MAGMA status/erupsi/gerakan tanah, BMKG gempa/cuaca) tanpa error, `failed_jobs` 0. `http://` dialihkan 301 ke `https://`; `/masuk` 200, `/pemda` mengalihkan ke login HTTPS. Akun pemda dibuat pengguna. APK rilis `flutter build apk --release --dart-define=GEOSIGA_API=https://geosigaa.my.id` (65,6 MB, ditandatangani kunci debug). Belum: uji APK di HP (checkpoint langkah 3, U-01, U-02, push FCM asli).

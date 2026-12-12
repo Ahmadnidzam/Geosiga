@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
-// SMS Gateway for Android (https://docs.sms-gate.app), local or cloud mode: POST {url}/message.
+// SMS Gateway for Android (https://docs.sms-gate.app), local or cloud mode: POST {url}/messages (cloud base: https://api.sms-gate.app/3rdparty/v1).
 class SmsGateway
 {
     public function send(string $phone, string $text): void
@@ -20,7 +20,7 @@ class SmsGateway
             Http::timeout($config['timeout'])
                 ->withBasicAuth($config['username'], $config['password'])
                 ->acceptJson()
-                ->post(rtrim($config['url'], '/').'/message', [
+                ->post(rtrim($config['url'], '/').'/messages', [
                     'textMessage' => ['text' => $text],
                     'phoneNumbers' => [$phone],
                 ])

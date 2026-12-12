@@ -80,3 +80,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 - HTTPS lewat Cloudflare Tunnel (`cloudflared`, Apache-2.0) karena port 443 publik tidak diteruskan ke VPS NAT. Pengganti open source bila diperlukan: Let's Encrypt langsung di VPS dengan port 443 terbuka, atau reverse tunnel open source (mis. frp).
 - Akses SSH hanya dengan key; kredensial VPS, MAGMA, z.ai, dan FCM hanya ada di VPS (`.env` server, `/etc/geosiga/`), tidak di repositori.
 - Saat penjadwal VPS aktif, penjadwal lokal dimatikan agar satu kredensial MAGMA tidak login/polling dari dua mesin.
+
+## Mode SMS Gateway OTP (12 Des 2026)
+- Server produksi (VPS NAT) tidak bisa menjangkau HP gateway, jadi dipakai mode cloud: `SMS_GATEWAY_URL=https://api.sms-gate.app/3rdparty/v1`, kredensial dibuat aplikasi di HP cadangan tim, hanya di `.env` VPS.
+- Nomor HP dan teks OTP melewati server relai publik sms-gate.app (pesan diproses di-hash setelah 1 menit, dihapus setelah 30 hari, menurut kebijakan privasinya). Pengganti open source: server relai capcom6 di-self-host di VPS (cukup ganti `SMS_GATEWAY_URL`).

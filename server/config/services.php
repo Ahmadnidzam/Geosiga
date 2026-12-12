@@ -46,7 +46,7 @@ return [
     ],
 
     // SMS Gateway for Android (capcom6, Apache-2.0) for phone OTP. URL is the local server
-    // (http://<phone-ip>:8080) or the cloud API base; credentials come from env only.
+    // (http://<phone-ip>:8080) or the cloud API base https://api.sms-gate.app/3rdparty/v1; credentials come from env only.
     'sms_gateway' => [
         'url' => env('SMS_GATEWAY_URL'),
         'username' => env('SMS_GATEWAY_USERNAME'),

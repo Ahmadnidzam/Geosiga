@@ -23,7 +23,7 @@ class DeviceApiTest extends TestCase
     {
         parent::setUp();
         config(['services.sms_gateway' => ['url' => 'http://gateway.test', 'username' => 'u', 'password' => 'p', 'timeout' => 5]]);
-        Http::fake(['gateway.test/message' => function (Request $r) {
+        Http::fake(['gateway.test/messages' => function (Request $r) {
             preg_match('/\d{6}/', $r['textMessage']['text'], $m);
             $this->sentCode = $m[0];
 

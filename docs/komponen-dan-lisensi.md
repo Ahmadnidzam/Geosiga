@@ -47,6 +47,7 @@ Dokumen ini memenuhi butir DOC-01 (Peraturan 10.5–10.6). Daftar dibuat 11 Des 
 |---|---|---|
 | Firebase Cloud Messaging | Push peringatan | Kanal push di server adalah antarmuka `PushChannel` yang bisa ditukar (misalnya ntfy atau UnifiedPush). Aplikasi juga memeriksa peringatan sendiri saat dibuka dan menampilkan notifikasi dalam aplikasi |
 | z.ai API | Arahan AI daring | Mati secara bawaan (`GEOSIGA_AI_ENABLED=false`) sampai ada izin panitia. Penggantinya templat arahan berbasis aturan di server dan model Qwen luring di HP |
+| Relai cloud SMS Gateway for Android (`api.sms-gate.app`) | Mengirim SMS OTP verifikasi nomor HP lewat HP Android tim (aplikasi `capcom6/android-sms-gateway` v1.79.6, Apache-2.0) | Perangkat lunak relainya open source (`android-sms-gateway/server`, Apache-2.0) dan bisa di-host sendiri; cukup ganti `SMS_GATEWAY_URL` |
 | Ubin peta OpenFreeMap (halaman pemda) | Peta dasar web | Perangkat lunaknya open source dan bisa di-host sendiri; datanya OSM |
 
 ## Pengungkapan AI
