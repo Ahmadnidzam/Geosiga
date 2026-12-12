@@ -17,7 +17,8 @@ abstract final class Speech {
   static Future<void> stop() => _tts.stop();
 }
 
-/// App-bar button that reads the page's main content aloud (UI-05).
+/// App-bar button that reads the page's main content aloud (UI-05), for
+/// pages without the main menu, which has its own entry (UI-06).
 class ReadPageButton extends StatelessWidget {
   const ReadPageButton({super.key, required this.text});
 

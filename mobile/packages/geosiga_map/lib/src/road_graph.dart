@@ -6,30 +6,24 @@ import 'package:latlong2/latlong.dart';
 
 import 'hazard.dart';
 
-enum TravelMode { walk, motor }
-
 /// A computed route along OSM roads.
 class RouteResult {
   const RouteResult({
     required this.points,
     required this.metres,
-    required this.mode,
     this.zoneMetres = 0,
   });
 
   final List<LatLng> points;
   final double metres;
-  final TravelMode mode;
 
   /// Length still inside an avoided zone (KRB II/III, recommended zone):
   /// 0 when the route stays out; >0 only when no other road exists, e.g.
   /// the user starts inside a zone.
   final double zoneMetres;
 
-  /// Rough travel time: walking 4.5 km/h, motorbike 25 km/h on village roads.
-  Duration get duration => Duration(
-    seconds: (metres / (mode == TravelMode.walk ? 1.25 : 6.9)).round(),
-  );
+  /// Rough travel time, walking 4.5 km/h.
+  Duration get duration => Duration(seconds: (metres / 1.25).round());
 }
 
 /// Road graph from `magelang_graph.bin` (format in tools/map-assets/build_magelang.py).
@@ -42,7 +36,6 @@ class RoadGraph {
     this._to,
     this._metres,
     this._walk,
-    this._motor,
   );
 
   final Int32List _lat, _lng; // e5 degrees
@@ -50,7 +43,7 @@ class RoadGraph {
   _start; // CSR: neighbours of node i are _to[_start[i] .. _start[i+1])
   final Int32List _to;
   final Uint16List _metres;
-  final Uint8List _walk, _motor; // 1 when the directed half-edge is allowed
+  final Uint8List _walk; // 1 when people may walk the half-edge
 
   int get nodeCount => _lat.length;
 
@@ -82,34 +75,31 @@ class RoadGraph {
     final fill = Int32List.fromList(start);
     final to = Int32List(2 * m),
         metres = Uint16List(2 * m),
-        walk = Uint8List(2 * m),
-        motor = Uint8List(2 * m);
+        walk = Uint8List(2 * m);
     for (var e = 0; e < m; e++) {
       final p = edgeBase + e * 12;
       final a = data.getInt32(p, Endian.little),
           b = data.getInt32(p + 4, Endian.little);
       final d = data.getUint16(p + 8, Endian.little), f = data.getUint8(p + 10);
-      for (final (from, dest, motorBit) in [(a, b, 2), (b, a, 4)]) {
+      for (final (from, dest) in [(a, b), (b, a)]) {
         final k = fill[from]++;
         to[k] = dest;
         metres[k] = d;
         walk[k] = f & 1;
-        motor[k] = (f & motorBit) != 0 ? 1 : 0;
       }
     }
-    return RoadGraph._(lat, lng, start, to, metres, walk, motor);
+    return RoadGraph._(lat, lng, start, to, metres, walk);
   }
 
   LatLng point(int i) => LatLng(_lat[i] / 1e5, _lng[i] / 1e5);
 
-  /// Nearest node touching an edge usable by [mode], in or out (linear scan:
+  /// Nearest node touching an edge open to walkers (linear scan:
   /// ~1e6 ops, fine once per route).
-  int nearest(LatLng p, TravelMode mode) {
-    final allowed = mode == TravelMode.walk ? _walk : _motor;
+  int nearest(LatLng p) {
     final usable = Uint8List(_lat.length);
     for (var u = 0; u < _lat.length; u++) {
       for (var e = _start[u]; e < _start[u + 1]; e++) {
-        if (allowed[e] == 1) usable[u] = usable[_to[e]] = 1;
+        if (_walk[e] == 1) usable[u] = usable[_to[e]] = 1;
       }
     }
     final la = (p.latitude * 1e5).round(), lo = (p.longitude * 1e5).round();
@@ -149,13 +139,11 @@ class RoadGraph {
   RouteResult? route(
     LatLng from,
     LatLng to, {
-    TravelMode mode = TravelMode.walk,
     List<List<LatLng>> avoid = const [],
     Float32List? weights,
   }) {
-    final s = nearest(from, mode), t = nearest(to, mode);
+    final s = nearest(from), t = nearest(to);
     if (s < 0 || t < 0) return null;
-    final allowed = mode == TravelMode.walk ? _walk : _motor;
     final w = weights;
     final blocked = Uint8List(_lat.length);
     if (avoid.isNotEmpty) {
@@ -183,7 +171,7 @@ class RoadGraph {
       closed[u] = 1;
       for (var e = _start[u]; e < _start[u + 1]; e++) {
         final v = _to[e];
-        if (allowed[e] == 0 || blocked[v] == 1 || closed[v] == 1) continue;
+        if (_walk[e] == 0 || blocked[v] == 1 || closed[v] == 1) continue;
         final cost = g[u] + _metres[e] * (w == null ? 1 : math.max(w[u], w[v]));
         if (cost < g[v]) {
           g[v] = cost;
@@ -193,10 +181,10 @@ class RoadGraph {
       }
     }
     if (g[t].isInfinite) return null;
-    return _result(prev, t, w, mode);
+    return _result(prev, t, w);
   }
 
-  RouteResult _result(Int32List prev, int t, Float32List? w, TravelMode mode) {
+  RouteResult _result(Int32List prev, int t, Float32List? w) {
     final path = <LatLng>[];
     var metres = 0.0, zone = 0.0;
     for (var v = t; v != -1; v = prev[v]) {
@@ -215,7 +203,6 @@ class RoadGraph {
     return RouteResult(
       points: path.reversed.toList(),
       metres: metres,
-      mode: mode,
       zoneMetres: zone,
     );
   }
@@ -228,13 +215,11 @@ class RoadGraph {
   RouteResult? safePoint(
     LatLng from,
     Uint8List danger, {
-    TravelMode mode = TravelMode.walk,
     Float32List? weights,
     double buffer = 500,
   }) {
-    final s = nearest(from, mode);
+    final s = nearest(from);
     if (s < 0 || !danger.contains(1)) return null;
-    final allowed = mode == TravelMode.walk ? _walk : _motor;
     final n = _lat.length;
 
     // Road distance from the nearest zone node, explored only up to [buffer].
@@ -267,10 +252,10 @@ class RoadGraph {
       final u = heap.pop();
       if (closed[u] == 1) continue;
       closed[u] = 1;
-      if (near[u].isInfinite) return _result(prev, u, weights, mode);
+      if (near[u].isInfinite) return _result(prev, u, weights);
       for (var e = _start[u]; e < _start[u + 1]; e++) {
         final v = _to[e];
-        if (allowed[e] == 0 || closed[v] == 1) continue;
+        if (_walk[e] == 0 || closed[v] == 1) continue;
         final k = weights == null ? 1.0 : math.max(weights[u], weights[v]);
         final cost = g[u] + _metres[e] * k;
         if (cost < g[v]) {
@@ -283,12 +268,13 @@ class RoadGraph {
     return null;
   }
 
-  /// Node mask: 1 where any of [zones] marks the node (weight above 1).
+  /// Node mask: 1 where any of [zones] marks the node (weight above 1), or
+  /// where one has no stored tile: unknown ground is never called safe.
   Uint8List dangerMask(List<HazardRaster> zones) {
     final m = Uint8List(_lat.length);
     for (var i = 0; i < _lat.length; i++) {
       final p = point(i);
-      if (zones.any((z) => z.weightAt(p) > 1)) m[i] = 1;
+      if (zones.any((z) => !z.covers(p) || z.weightAt(p) > 1)) m[i] = 1;
     }
     return m;
   }
@@ -301,7 +287,6 @@ class RoadGraph {
     ByteData graph,
     LatLng from,
     List<LatLng> targets, {
-    TravelMode mode = TravelMode.walk,
     List<HazardRaster> hazards = const [],
     List<HazardRaster> safeZones = const [],
     double buffer = 500,
@@ -314,13 +299,10 @@ class RoadGraph {
           : g.safePoint(
               from,
               g.dangerMask(safeZones),
-              mode: mode,
               weights: w,
               buffer: buffer,
             ),
-      routes: [
-        for (final t in targets) g.route(from, t, mode: mode, weights: w),
-      ],
+      routes: [for (final t in targets) g.route(from, t, weights: w)],
     );
   });
 
@@ -329,14 +311,12 @@ class RoadGraph {
     ByteData graph,
     LatLng from,
     LatLng to, {
-    TravelMode mode = TravelMode.walk,
     List<List<LatLng>> avoid = const [],
     List<HazardRaster> hazards = const [],
   }) async => (await routeManyInBackground(
     graph,
     from,
     [to],
-    mode: mode,
     avoid: avoid,
     hazards: hazards,
   )).first;
@@ -347,15 +327,13 @@ class RoadGraph {
     ByteData graph,
     LatLng from,
     List<LatLng> targets, {
-    TravelMode mode = TravelMode.walk,
     List<List<LatLng>> avoid = const [],
     List<HazardRaster> hazards = const [],
   }) => Isolate.run(() {
     final g = RoadGraph.parse(graph);
     final w = hazards.isEmpty ? null : g.weights(hazards);
     return [
-      for (final t in targets)
-        g.route(from, t, mode: mode, avoid: avoid, weights: w),
+      for (final t in targets) g.route(from, t, avoid: avoid, weights: w),
     ];
   });
 }
@@ -427,3 +405,27 @@ class _Heap {
     _key[b] = k;
   }
 }
+
+/// Metres from [p] to the nearest place on the line through [path], not just
+/// its corners: straight roads can be hundreds of metres between nodes.
+double distanceToPath(LatLng p, List<LatLng> path) {
+  const perDeg = 111320.0;
+  final k = math.cos(p.latitude * math.pi / 180) * perDeg;
+  var best = double.infinity;
+  for (var i = 0; i < path.length; i++) {
+    final a = path[i], b = path[math.min(i + 1, path.length - 1)];
+    final ax = (a.longitude - p.longitude) * k;
+    final ay = (a.latitude - p.latitude) * perDeg;
+    final dx = (b.longitude - a.longitude) * k;
+    final dy = (b.latitude - a.latitude) * perDeg;
+    final len2 = dx * dx + dy * dy;
+    final t = len2 == 0 ? 0.0 : (-(ax * dx + ay * dy) / len2).clamp(0.0, 1.0);
+    final x = ax + t * dx, y = ay + t * dy;
+    best = math.min(best, math.sqrt(x * x + y * y));
+  }
+  return best;
+}
+
+/// Whether [p] has not set off yet: nothing on [path] is nearer than its start.
+bool beforeRoute(LatLng p, List<LatLng> path) =>
+    distanceToPath(p, path) > distanceToPath(p, [path.first]) - 1;

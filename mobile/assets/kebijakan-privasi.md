@@ -1,6 +1,6 @@
 # Kebijakan Privasi GEOSIGA
 
-Versi 2026-12-12
+Versi 2026-12-13
 
 GEOSIGA membantu Anda bersiap dan bertindak saat bencana geologi. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG. Kebijakan ini menjelaskan data apa yang kami proses, untuk apa, dan apa hak Anda, sesuai Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
 
@@ -48,6 +48,7 @@ Bantuan tidak dijamin. Dalam keadaan darurat tetap hubungi 112 atau BPBD setempa
 - Google Firebase Cloud Messaging mengirim notifikasi ke perangkat Anda; yang diterima Google adalah token notifikasi dan isi peringatan.
 - Kode verifikasi dikirim lewat SMS dari ponsel gateway milik tim GEOSIGA.
 - Asisten AI daring hanya menerima nama wilayah dan isi peringatan resmi, tidak menerima koordinat, nama, maupun nomor HP Anda.
+- Peta dasar di tab Peta diambil langsung dari server OpenStreetMap. Seperti membuka situs web, server itu menerima alamat IP Anda dan bagian peta yang Anda lihat; GEOSIGA tidak mengirim nama, nomor HP, atau titik GPS Anda ke sana.
 - Data bencana berasal dari MAGMA Indonesia (PVMBG) dan Data Terbuka BMKG. Data Anda tidak dikirim ke mereka.
 
 ## Berapa lama disimpan

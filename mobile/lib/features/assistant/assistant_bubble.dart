@@ -10,18 +10,10 @@ import 'assistant_page.dart';
 /// a chat panel that covers part of the screen; the chat is kept until the
 /// app closes.
 class AssistantBubble extends StatefulWidget {
-  const AssistantBubble({
-    super.key,
-    required this.api,
-    required this.session,
-    this.lift = 0,
-  });
+  const AssistantBubble({super.key, required this.api, required this.session});
 
   final GeosigaApi api;
   final DeviceSession session;
-
-  /// Extra distance from the bottom, to clear a tab's own bottom controls.
-  final double lift;
 
   @override
   State<AssistantBubble> createState() => _AssistantBubbleState();
@@ -82,7 +74,7 @@ class _AssistantBubbleState extends State<AssistantBubble> {
             if (!_open)
               Positioned(
                 right: 16,
-                bottom: 16 + widget.lift,
+                bottom: 16,
                 child: FloatingActionButton(
                   heroTag: 'assistant',
                   tooltip: 'Asisten AI',

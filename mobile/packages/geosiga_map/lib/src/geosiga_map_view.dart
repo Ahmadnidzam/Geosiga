@@ -64,6 +64,14 @@ class GeosigaMapView extends StatelessWidget {
         options: MapOptions(
           initialCenter: center ?? fallback,
           initialZoom: zoom,
+          // A preview cannot be panned, so it must show the whole route.
+          initialCameraFit: !interactive && route != null
+              ? CameraFit.bounds(
+                  bounds: LatLngBounds.fromPoints([?center, ...route!.points]),
+                  padding: const EdgeInsets.all(32),
+                  maxZoom: 16,
+                )
+              : null,
           interactionOptions: InteractionOptions(
             flags: interactive
                 ? InteractiveFlag.all & ~InteractiveFlag.rotate
@@ -97,9 +105,12 @@ class GeosigaMapView extends StatelessWidget {
                   color: const Color(0xFF15325A),
                 ),
                 Polyline(points: route!.points, strokeWidth: 6, color: _route),
-                // Off-road stretch from the user to the first road, dotted.
+                // Off-road stretch from the user to the first road, dotted;
+                // gone once the user is under way.
                 for (final u in points.where(
-                  (p) => p.kind == MapPointKind.user,
+                  (p) =>
+                      p.kind == MapPointKind.user &&
+                      beforeRoute(p.point, route!.points),
                 ))
                   Polyline(
                     points: [u.point, route!.points.first],
@@ -117,9 +128,11 @@ class GeosigaMapView extends StatelessWidget {
                   width: 48,
                   height: 48,
                   child: Semantics(
-                    label: p.kind == MapPointKind.user
-                        ? 'Posisi Anda'
-                        : 'Titik kumpul ${p.label}',
+                    label: switch (p.kind) {
+                      MapPointKind.user => 'Posisi Anda',
+                      MapPointKind.destination => 'Tujuan ${p.label}',
+                      MapPointKind.assembly => 'Titik kumpul ${p.label}',
+                    },
                     button: onTapPoint != null,
                     child: GestureDetector(
                       onTap: onTapPoint == null ? null : () => onTapPoint!(p),

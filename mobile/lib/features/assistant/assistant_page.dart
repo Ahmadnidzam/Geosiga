@@ -13,7 +13,6 @@ import '../../core/theme.dart';
 import '../action/action_page.dart';
 import 'assistant.dart';
 import 'offline_model.dart';
-import 'offline_model_card.dart';
 
 /// Assistant chat (MB-06), shown in the floating bubble on the main tabs
 /// (UI-04). Works offline: answers only from data on the phone.
@@ -299,11 +298,6 @@ class _AssistantPanelState extends State<AssistantPanel> {
                   'Bukan kanal peringatan resmi.',
                   style: t.bodySmall,
                 ),
-                // Development builds have no offline model; the card would only say so.
-                if (OfflineModel.enabled) ...[
-                  const SizedBox(height: 8),
-                  const OfflineModelCard(),
-                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,

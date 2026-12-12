@@ -3,6 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geosiga_map/geosiga_map.dart';
 
 import '../../core/a11y.dart';
+import '../../core/area_pack.dart';
 import '../../core/evac_package.dart';
 import '../../core/evac_route.dart';
 import '../../core/format.dart';
@@ -19,17 +20,27 @@ class ActionPage extends StatefulWidget {
   const ActionPage({
     super.key,
     required this.alert,
-    this.simulation = false,
+    this.drill,
     this.notCurrent = false,
+    this.title = 'Checklist Aksi',
+    this.menu,
   });
 
   final Map<String, dynamic> alert;
 
-  /// Training mode (MB-08): every screen says SIMULASI.
-  final bool simulation;
+  /// Training mode (MB-08): real Magelang data with a practice position in the
+  /// danger zone. Every screen says SIMULASI.
+  final EvacPackage? drill;
+
+  bool get simulation => drill != null;
 
   /// The alert comes from a stored copy, not fresh data (Technical Provisions 8.4).
   final bool notCurrent;
+
+  final String title;
+
+  /// Top-right menu when shown as a tab (UI-04).
+  final Widget Function(Future<String> Function() readText)? menu;
 
   @override
   State<ActionPage> createState() => _ActionPageState();
@@ -40,10 +51,11 @@ class _ActionPageState extends State<ActionPage> {
   EvacPackage? _package;
   MapAssets? _map;
   LatLng? _me;
+  bool _located = false;
+  bool _zonesKnown = false;
   List<RouteOption> _options = const [];
   bool _inZone = false;
   String? _routeNote;
-  TravelMode _mode = TravelMode.walk;
   bool _routing = false;
 
   /// Highest tier opens on the red alarm screen until the user taps "Saya Mengerti".
@@ -55,43 +67,77 @@ class _ActionPageState extends State<ActionPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    _load(first: true);
+    // Roads and zones may arrive while the page is open (MB-18).
+    if (!widget.simulation) {
+      EvacPackage.changed.addListener(_load);
+      AreaPack.status.addListener(_redraw);
+    }
   }
+
+  void _redraw() => setState(() {});
 
   @override
   void dispose() {
+    EvacPackage.changed.removeListener(_load);
+    AreaPack.status.removeListener(_redraw);
     _tts.stop();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final package = await EvacPackage.load();
+  Future<void> _load({bool first = false}) async {
+    final package = widget.drill ?? await EvacPackage.load();
+    if (!mounted) return;
     setState(() => _package = package);
-    if (A11y.autoRead.value) _speak(package.guidanceFor(a));
-    final map = await MapAssets.load()
-        .then<MapAssets?>((m) => m)
-        .catchError((Object _) => null);
-    final pos = await currentPosition();
+    if (first && A11y.autoRead.value) _speak();
+    final LatLng? me;
+    if (widget.simulation) {
+      me = EvacPackage.drillPoint;
+    } else {
+      final pos = await currentPosition();
+      me = pos == null ? _me : LatLng(pos.latitude, pos.longitude);
+    }
+    final map = me == null || _stepsOnly ? null : await MapAssets.forPoint(me);
     if (!mounted) return;
     setState(() {
       _map = map;
-      _me = pos == null ? null : LatLng(pos.latitude, pos.longitude);
+      _me = me;
+      _located = true;
     });
     await _computeRoute();
   }
 
+  /// A drill always happens inside the Merapi zone, whatever the scenario, so
+  /// every one gets a route out of it.
+  String get _routeKind => widget.simulation ? 'volcano' : '${a['kind']}';
+
+  /// Tsunami drill: the practice position is on a mountain and GEOSIGA has no
+  /// tsunami zones, so any route would teach the wrong thing.
+  bool get _stepsOnly =>
+      widget.simulation && a['kind'] == 'earthquake' && tier >= 3;
+
+  String get _scope => widget.simulation ? EvacPackage.drillScope : '';
+
   RouteOption? get _best => _options.isEmpty ? null : _options.first;
   RouteResult? get _route => _best?.route;
 
-  /// Best of the three nearest assembly points, around PVMBG zones (MB-14).
+  /// Pemda points first, else the computed safe point, around PVMBG zones.
   Future<void> _computeRoute() async {
     final me = _me, map = _map, package = _package;
     if (me == null || map == null || package == null) return;
     setState(() => _routing = true);
-    final options = await EvacRoutes.plan(package, map, me, _mode);
-    final inZone = await EvacRoutes.insideZone(me);
+    final options = await EvacRoutes.plan(
+      package,
+      map,
+      me,
+      kind: _routeKind,
+      scope: _scope,
+    );
+    final inZone = await EvacRoutes.insideZone(me, scope: _scope);
+    final known = await EvacRoutes.zonesKnown(me, scope: _scope);
     if (!mounted) return;
     setState(() {
+      _zonesKnown = known;
       _inZone = inZone;
       _routing = false;
       _options = options;
@@ -110,36 +156,52 @@ class _ActionPageState extends State<ActionPage> {
           package: package,
           map: map,
           me: me,
+          kind: _routeKind,
           simulation: widget.simulation,
         ),
       ),
     );
   }
 
-  Future<void> _speak(Map<String, dynamic>? g) async {
-    final steps = ((g?['steps'] as List?) ?? []).cast<String>();
+  /// Steps on screen: pemda guides for this hazard replace the system's.
+  List<String> get _steps {
+    final pemda = _package?.pemdaStepsFor(a) ?? const [];
+    if (pemda.isNotEmpty) {
+      return [for (final x in pemda) '${x['title']}. ${x['body']}'];
+    }
+    return ((_package?.guidanceFor(a)?['steps'] as List?) ?? []).cast<String>();
+  }
+
+  /// Everything "Bacakan" says.
+  String _readText() {
+    final steps = _steps;
+    return [
+      if (widget.simulation) 'Ini simulasi, bukan peringatan sungguhan.',
+      '${a['title']}.',
+      if (a['official_level'] != null) 'Status resmi: ${a['official_level']}.',
+      if (widget.notCurrent) 'Data tidak terkini.',
+      for (var i = 0; i < steps.length; i++) 'Langkah ${i + 1}. ${steps[i]}',
+      if (_route != null)
+        'Tujuan: ${_best?.name}, sekitar ${(_route!.metres / 1000).toStringAsFixed(1)} kilometer.',
+    ].join(' ');
+  }
+
+  Future<void> _speak() async {
     await _tts.setLanguage('id-ID');
     await _tts.setSpeechRate(A11y.speechRate.value);
-    await _tts.speak(
-      [
-        if (widget.simulation) 'Ini simulasi, bukan peringatan sungguhan.',
-        '${a['title']}.',
-        if (a['official_level'] != null)
-          'Status resmi: ${a['official_level']}.',
-        for (var i = 0; i < steps.length; i++) 'Langkah ${i + 1}. ${steps[i]}',
-        if (_route != null)
-          'Titik kumpul tujuan: ${_best?.name}, sekitar ${(_route!.metres / 1000).toStringAsFixed(1)} kilometer.',
-      ].join(' '),
-    );
+    await _tts.speak(_readText());
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final g = _package?.guidanceFor(a);
-    final steps = ((g?['steps'] as List?) ?? []).cast<String>();
+    final steps = _steps;
+    final fromPemda = _package?.pemdaStepsFor(a).isNotEmpty ?? false;
+    final prepare = _package?.prepareFor(a);
+    // General pemda guides; those for this hazard are the steps themselves.
     final guides = (_package?.localGuides ?? [])
-        .where((x) => x['kind'] == null || x['kind'] == a['kind'])
+        .where((x) => x['kind'] == null)
         .toList();
     if (tier >= 3 && !_acknowledged) {
       return EmergencyView(
@@ -153,12 +215,11 @@ class _ActionPageState extends State<ActionPage> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.simulation ? 'SIMULASI · Tindakan' : 'Checklist Aksi',
-        ),
+        title: Text(widget.simulation ? 'SIMULASI · Tindakan' : widget.title),
+        actions: [?widget.menu?.call(() async => _readText())],
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
           _Header(alert: a, tier: tier, simulation: widget.simulation),
           Padding(
@@ -175,13 +236,13 @@ class _ActionPageState extends State<ActionPage> {
                       ),
                     ),
                     OutlinedButton.icon(
-                      onPressed: () => _speak(g),
+                      onPressed: _speak,
                       icon: const Icon(Icons.volume_up),
                       label: const Text('Bacakan'),
                     ),
                   ],
                 ),
-                if (g == null)
+                if (steps.isEmpty)
                   Text(
                     'Langkah untuk jenis peringatan ini belum tersimpan. Ikuti arahan petugas dan BPBD setempat.',
                     style: t.bodyLarge,
@@ -221,43 +282,26 @@ class _ActionPageState extends State<ActionPage> {
                     ),
                   const SizedBox(height: 10),
                   Text(
-                    '${g['label'] ?? ''} Sumber: ${g['source'] ?? '-'}',
+                    fromPemda
+                        ? 'Arahan pemda/BPBD ${_package?.region?['name'] ?? 'setempat'}.'
+                        : '${g?['label'] ?? ''} Sumber: ${g?['source'] ?? '-'}',
                     style: t.bodySmall,
                   ),
-                  if (g['source_url'] != null)
+                  if (!fromPemda && g?['source_url'] != null)
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(
                         onPressed: () =>
-                            openLink(context, '${g['source_url']}'),
+                            openLink(context, '${g!['source_url']}'),
                         child: const Text('Buka sumber templat'),
                       ),
                     ),
                 ],
+                if (prepare != null) _Prepare(prepare),
                 const SizedBox(height: 12),
                 Semantics(
                   header: true,
                   child: Text('Menuju titik aman', style: t.titleLarge),
-                ),
-                const SizedBox(height: 8),
-                SegmentedButton<TravelMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: TravelMode.walk,
-                      label: Text('Jalan kaki'),
-                      icon: Icon(Icons.directions_walk),
-                    ),
-                    ButtonSegment(
-                      value: TravelMode.motor,
-                      label: Text('Motor'),
-                      icon: Icon(Icons.two_wheeler),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (s) {
-                    setState(() => _mode = s.first);
-                    _computeRoute();
-                  },
                 ),
                 const SizedBox(height: 8),
                 Text(_routeSummary(), style: t.bodyLarge),
@@ -265,47 +309,49 @@ class _ActionPageState extends State<ActionPage> {
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            height: 240,
-            child: _map == null
-                ? const Center(child: CircularProgressIndicator())
-                : Semantics(
-                    button: true,
-                    label: 'Buka peta rute layar penuh',
-                    child: GestureDetector(
-                      onTap: _openRoute,
-                      child: AbsorbPointer(
-                        child: GeosigaMapView(
-                          base: _map!.base,
-                          center: _me,
-                          route: _route,
-                          interactive: false,
-                          points: [
-                            if (_best != null)
-                              MapPoint(
-                                _best!.point,
-                                MapPointKind.destination,
-                                _best!.name,
-                              ),
-                            if (_me != null)
-                              MapPoint(_me!, MapPointKind.user, 'Anda'),
-                          ],
-                        ),
-                      ),
+          if (_map != null) ...[
+            SizedBox(
+              height: 240,
+              child: Semantics(
+                button: true,
+                label: 'Buka peta rute layar penuh',
+                child: GestureDetector(
+                  onTap: _openRoute,
+                  child: AbsorbPointer(
+                    child: GeosigaMapView(
+                      // The camera is set once, so start again with a route.
+                      key: ObjectKey(_route),
+                      base: _map!.base,
+                      center: _me,
+                      route: _route,
+                      interactive: false,
+                      points: [
+                        if (_best != null)
+                          MapPoint(
+                            _best!.point,
+                            MapPointKind.destination,
+                            _best!.name,
+                          ),
+                        if (_me != null)
+                          MapPoint(_me!, MapPointKind.user, 'Anda'),
+                      ],
                     ),
                   ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
+                ),
               ),
-              onPressed: _me == null || _map == null ? null : _openRoute,
-              icon: const Icon(Icons.directions),
-              label: const Text('Lihat rute dan petunjuk arah'),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                onPressed: _openRoute,
+                icon: const Icon(Icons.directions),
+                label: const Text('Lihat rute dan petunjuk arah'),
+              ),
+            ),
+          ],
           if (guides.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
@@ -353,29 +399,85 @@ class _ActionPageState extends State<ActionPage> {
   }
 
   String get _footer => widget.simulation
-      ? 'Skenario latihan buatan GEOSIGA, bukan data MAGMA Indonesia (PVMBG) maupun BMKG. '
+      ? 'Skenario dan posisi latihan buatan GEOSIGA, bukan data MAGMA Indonesia (PVMBG) maupun BMKG. '
+            '${_stepsOnly ? '' : 'Peta zona, jalan, dan arahannya memakai data Kabupaten Magelang. '}'
             'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}.'
       : '${widget.notCurrent ? 'DATA TIDAK TERKINI: status bisa sudah berubah. ' : ''}'
             'Sumber: ${a['source'] == 'BMKG' ? 'BMKG' : 'MAGMA Indonesia, PVMBG'} · terbit ${fmtTime(a['published_at'])}. '
             'Paket disimpan ${fmtTime(_package?.savedAt?.toIso8601String())}. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG; ikuti arahan petugas.';
 
   String _routeSummary() {
+    const follow =
+        'Ikuti langkah di atas dan arahan petugas, atau telepon 112.';
+    if (_stepsOnly) {
+      return 'Latihan ini tanpa rute: posisi latihan ada di gunung, bukan di pantai, dan GEOSIGA belum punya peta zona tsunami. '
+          'Pada kejadian sungguhan, segera ke tempat tinggi dan ikuti arahan petugas.';
+    }
+    if (!_located) return 'Mencari lokasi Anda...';
     if (_me == null) {
       return 'Lokasi Anda belum didapat. Nyalakan GPS untuk melihat rute.';
     }
+    if (_map == null) {
+      if (a['kind'] == 'weather') {
+        return 'Peringatan cuaca tidak disertai rute. $follow';
+      }
+      return AreaPack.status.value == AreaStatus.preparing
+          ? 'Menyiapkan peta jalan dan zona di sekitar Anda. Pertama kali bisa beberapa menit; langkah di atas sudah bisa diikuti.'
+          : 'Peta jalan untuk lokasi ini belum tersedia di HP, jadi rute belum bisa dibuat. $follow';
+    }
     if (_routing) return 'Menghitung rute di HP...';
     if (_options.isEmpty) {
-      return 'Tidak ada tujuan evakuasi: posisi Anda di luar zona PVMBG yang tersimpan (lebih dari 500 m), atau peta zona dan titik kumpul belum tersimpan. Ikuti arahan petugas.';
+      final why = EvacRoutes.noDestination(
+        kind: _routeKind,
+        known: _zonesKnown,
+        inside: _inZone,
+      );
+      return '$why $follow';
     }
     if (_route != null) {
       final r = _route!;
       return '${_best?.name}: ${fmtMetres(r.metres)}, sekitar ${r.duration.inMinutes} menit '
-          '${_mode == TravelMode.walk ? 'jalan kaki' : 'naik motor'}. '
-          '${zoneNote(r, inside: _inZone)} '
+          'jalan kaki. '
+          '${offRoadNote(r, _me!)}'
+          '${zoneNote(r, inside: _inZone, known: _zonesKnown)} '
           '${_best!.computed ? '${EvacRoutes.safeNote} ' : ''}'
+          '${widget.simulation && a['kind'] != 'volcano' ? 'Tujuan ini untuk latihan; pada kejadian sungguhan ikuti titik kumpul dan arahan petugas. ' : ''}'
           'Rute mengikuti jalan OpenStreetMap; jalan bisa tertutup, ikuti petugas.';
     }
     return '${_best?.name ?? 'Titik kumpul'}: ${_routeNote ?? ''}';
+  }
+}
+
+/// Collapsible list of what to prepare, from the stored template.
+class _Prepare extends StatelessWidget {
+  const _Prepare(this.template);
+
+  final Map<String, dynamic> template;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Card(
+      margin: const EdgeInsets.only(top: 12),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: const Icon(Icons.backpack_outlined, color: Palette.brand),
+        title: Text('Yang perlu disiapkan', style: t.titleMedium),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final s in (template['steps'] as List? ?? []))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text('• $s', style: t.bodyLarge),
+            ),
+          Text(
+            '${template['is_example'] == true ? 'CONTOH templat, belum disahkan.' : 'Templat arahan.'} Sumber: ${template['source'] ?? '-'}',
+            style: t.bodySmall,
+          ),
+        ],
+      ),
+    );
   }
 }
 

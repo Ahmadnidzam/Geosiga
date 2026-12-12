@@ -20,20 +20,14 @@ void main() {
         const LatLng(-7.5812, 110.2925),
         const LatLng(-7.5531, 110.2602),
       )!;
-      final motor = g.route(
-        const LatLng(-7.5812, 110.2925),
-        const LatLng(-7.5531, 110.2602),
-        mode: TravelMode.motor,
-      )!;
       // ignore: avoid_print
       print(
-        'nodes ${g.nodeCount}, walk ${walk.metres.round()} m, motor ${motor.metres.round()} m, ${watch.elapsedMilliseconds} ms',
+        'nodes ${g.nodeCount}, walk ${walk.metres.round()} m, ${watch.elapsedMilliseconds} ms',
       );
       expect(
         walk.metres,
         inInclusiveRange(4000, 9000),
       ); // straight line ~4.6 km
-      expect(motor.metres, greaterThanOrEqualTo(walk.metres));
     },
     skip: graphFile.existsSync()
         ? false

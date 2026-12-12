@@ -36,7 +36,7 @@ ByteData graph(List<(double, double)> nodes, List<(int, int, int, int)> edges) {
 void main() {
   // 0 -- 1 -- 3   short way via 1 (footpath: walk only)
   //  \       /
-  //   -- 2 --     long way via 2 (road: walk + motor, 2->3 one-way)
+  //   -- 2 --     long way via 2 (road)
   final g = RoadGraph.parse(
     graph(
       [(0, 0), (0, 0.01), (-0.01, 0.01), (0, 0.02)],
@@ -51,12 +51,9 @@ void main() {
     expect(r.points[1], const LatLng(0, 0.01));
   });
 
-  test('motorbike avoids footpaths and respects one-way', () {
-    expect(g.route(from, to, mode: TravelMode.motor)!.metres, 3200);
-    expect(
-      g.route(to, from, mode: TravelMode.motor),
-      isNull,
-    ); // 3->2 is against the one-way
+  test('roads closed to walkers are not used', () {
+    final toll = RoadGraph.parse(graph([(0, 0), (0, 0.01)], [(0, 1, 1100, 6)]));
+    expect(toll.route(from, const LatLng(0, 0.01)), isNull);
   });
 
   test('avoid zone forces the detour', () {
@@ -135,11 +132,21 @@ void main() {
     expect(line.safePoint(const LatLng(0, 0), Uint8List(8)), isNull);
   });
 
+  test('a node without stored zone tiles is never safe', () {
+    final g = RoadGraph.parse(
+      graph([(0.01, 0.01), (0.01, 0.02)], [(0, 1, 1100, 7)]),
+    );
+    final clear = HazardRaster('krb', 12, {
+      HazardLayer.tileKey(2048, 2047): Uint8List(256 * 256 * 4),
+    });
+    expect(g.dangerMask([clear]), [0, 0]);
+    expect(g.dangerMask([const HazardRaster('krb', 12, {})]), [1, 1]);
+  });
+
   test('turn-by-turn steps from the route shape', () {
     final r = RouteResult(
       points: const [LatLng(0, 0), LatLng(0, 0.005), LatLng(0.005, 0.005)],
       metres: 1100,
-      mode: TravelMode.walk,
     );
     final steps = routeSteps(r, destination: 'Balai Desa');
     expect(steps.map((s) => s.turn), [Turn.start, Turn.left, Turn.arrive]);

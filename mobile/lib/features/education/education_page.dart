@@ -87,7 +87,7 @@ class _EducationPageState extends State<EducationPage> {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => _MaterialPage(
+                          builder: (_) => EducationDetailPage(
                             api: widget.api,
                             id: m['id'] as int,
                           ),
@@ -104,8 +104,8 @@ class _EducationPageState extends State<EducationPage> {
   }
 }
 
-class _MaterialPage extends StatelessWidget {
-  const _MaterialPage({required this.api, required this.id});
+class EducationDetailPage extends StatelessWidget {
+  const EducationDetailPage({super.key, required this.api, required this.id});
 
   final GeosigaApi api;
   final int id;

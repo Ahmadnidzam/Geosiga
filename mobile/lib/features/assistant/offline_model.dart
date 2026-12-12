@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:llama_flutter_android/llama_flutter_android.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'assistant.dart';
 
@@ -40,8 +41,8 @@ class OfflineModel {
     defaultValue: kReleaseMode,
   );
 
-  /// Download progress 0..1 while a download runs, shared by the intro,
-  /// the offline-package page and the assistant; null when idle.
+  /// Download progress 0..1 while a download runs, shown only in
+  /// Pengaturan → AI offline (UI-06); null when idle.
   final progress = ValueNotifier<double?>(null);
   Future<void>? _job;
 
@@ -79,6 +80,22 @@ class OfflineModel {
     }
   }
 
+  static const _removedKey = 'offline_ai_removed';
+
+  /// Quiet start after the intro. Wi-Fi only: 1,2 GB of mobile data needs the
+  /// user's tap on the settings page. Skipped once the user deleted the model.
+  Future<void> autoDownload() async {
+    if (!await supported || await downloaded || !await unmetered) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_removedKey) == true) return;
+    try {
+      await download();
+    } on Exception catch (e) {
+      // The settings page offers the download again.
+      debugPrint('offline model download failed: $e');
+    }
+  }
+
   /// Starts the download, or joins the one already running.
   Future<void> download() => _job ??= _download().whenComplete(() {
     _job = null;
@@ -112,6 +129,7 @@ class OfflineModel {
   }
 
   Future<void> delete() async {
+    await (await SharedPreferences.getInstance()).setBool(_removedKey, true);
     await _llama?.dispose();
     _llama = null;
     final f = await _file();

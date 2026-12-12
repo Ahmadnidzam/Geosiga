@@ -14,14 +14,9 @@ class NewsPage extends StatefulWidget {
   final GeosigaApi api;
 
   /// Top-right menu from the shell (UI-04); none when opened from home.
-  final Widget? menu;
+  final Widget Function(Future<String> Function() readText)? menu;
 
-  @override
-  State<NewsPage> createState() => _NewsPageState();
-}
-
-class _NewsPageState extends State<NewsPage> {
-  late Future<Payload> _news = widget.api.load('news');
+  static String kindLabel(Object? kind) => _kinds[kind] ?? '$kind';
 
   static const _kinds = {
     'laporan_khusus': 'Siaran pers',
@@ -30,6 +25,13 @@ class _NewsPageState extends State<NewsPage> {
     'tanggapan_gerakan_tanah': 'Tanggapan gerakan tanah',
     'kajian_gempa': 'Kajian gempa bumi',
   };
+
+  @override
+  State<NewsPage> createState() => _NewsPageState();
+}
+
+class _NewsPageState extends State<NewsPage> {
+  late Future<Payload> _news = widget.api.load('news');
 
   Future<void> _refresh() async {
     final next = widget.api.load('news');
@@ -65,8 +67,7 @@ class _NewsPageState extends State<NewsPage> {
       appBar: AppBar(
         title: const Text('Berita resmi'),
         actions: [
-          ReadPageButton(text: _readText),
-          ?widget.menu,
+          widget.menu?.call(_readText) ?? ReadPageButton(text: _readText),
         ],
       ),
       body: RefreshIndicator(
@@ -118,8 +119,7 @@ class _NewsPageState extends State<NewsPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              (_kinds[n['kind']] ?? '${n['kind']}')
-                                  .toUpperCase(),
+                              NewsPage.kindLabel(n['kind']).toUpperCase(),
                               style: t.bodySmall?.copyWith(
                                 letterSpacing: 1.2,
                                 fontWeight: FontWeight.w700,

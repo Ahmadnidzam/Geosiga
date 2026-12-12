@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:geosiga_map/geosiga_map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'area_pack.dart';
 import 'device_session.dart';
 import 'evac_route.dart';
 import 'geosiga_api.dart';
@@ -20,12 +23,45 @@ class EvacPackage {
 
   static const _key = 'evac_package';
 
+  /// Counts up when new package data or roads were stored, so open pages reload.
+  static final changed = ValueNotifier(0);
+
+  /// Region whose real zones, roads and guides the drill uses (MB-08).
+  static const drillRegion = 'kabupaten-magelang';
+
+  /// Practice position on the slope of Merapi, inside KRB III on the PVMBG map.
+  static const drillPoint = LatLng(-7.57, 110.385);
+
+  /// Storage for the drill's zones, apart from the user's own.
+  static const drillScope = '_drill';
+
   List<Map<String, dynamic>> get assemblyPoints =>
       ((region?['assembly_points'] as List?) ?? [])
           .cast<Map<String, dynamic>>();
 
   List<Map<String, dynamic>> get localGuides =>
       ((region?['local_guides'] as List?) ?? []).cast<Map<String, dynamic>>();
+
+  /// What to prepare: the lowest-tier template of the hazard, unless that is
+  /// already the main list.
+  Map<String, dynamic>? prepareFor(Map<String, dynamic> alert) =>
+      ((alert['tier'] as num?) ?? 1) < 2
+      ? null
+      : templates
+            .where((t) => t['kind'] == alert['kind'] && t['tier'] == 1)
+            .firstOrNull;
+
+  /// Hazard whose steps apply, as on the server: a quake reaches tier 3 only
+  /// for tsunami potential.
+  static Object? _stepsKind(Map<String, dynamic> alert) =>
+      alert['kind'] == 'earthquake' && ((alert['tier'] as num?) ?? 1) >= 3
+      ? 'tsunami'
+      : alert['kind'];
+
+  /// Pemda guides written for this kind of hazard; they replace the system's
+  /// steps (keputusan 13 Des 2026).
+  List<Map<String, dynamic>> pemdaStepsFor(Map<String, dynamic> alert) =>
+      localGuides.where((g) => g['kind'] == _stepsKind(alert)).toList();
 
   /// Steps for an alert: AI/region-adapted guidance if stored, else the template.
   Map<String, dynamic>? guidanceFor(Map<String, dynamic> alert) {
@@ -35,7 +71,8 @@ class EvacPackage {
     final matches =
         templates
             .where(
-              (t) => t['kind'] == alert['kind'] && (t['tier'] as num) <= tier,
+              (t) =>
+                  t['kind'] == _stepsKind(alert) && (t['tier'] as num) <= tier,
             )
             .toList()
           ..sort((a, b) => (b['tier'] as num).compareTo(a['tier'] as num));
@@ -75,8 +112,10 @@ class EvacPackage {
     final current = await load();
     try {
       final slug = await _regionAt(api, session);
+      // Outside every registered region there are no pemda points or guides;
+      // without a known position the last region stays.
       final region = slug == null
-          ? current.region
+          ? (session.alertsQuery == null ? current.region : null)
           : await api.send('GET', 'regions/$slug');
       final templates =
           ((await api.send('GET', 'guidance'))['templates'] as List)
@@ -90,10 +129,6 @@ class EvacPackage {
         );
         guidance['${a['id']}'] = g['guidance'];
       }
-      if (slug != null) {
-        await HazardMapStore.refresh(api, slug);
-        EvacRoutes.forgetRasters();
-      }
       final next = EvacPackage(region, templates, guidance, DateTime.now());
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
@@ -105,11 +140,54 @@ class EvacPackage {
           'saved_at': next.savedAt!.toIso8601String(),
         }),
       );
+      // Steps are usable now; zones and roads take longer.
+      changed.value++;
+      if (slug != null) {
+        await HazardMapStore.refresh(api, slug);
+      } else if (session.alertsQuery != null && alerts.any(AreaPack.routed)) {
+        await AreaPack.prepare(api, session.alertsQuery!);
+      }
+      EvacRoutes.forgetRasters();
+      changed.value++;
       return next;
     } on Object {
       // Unreachable server or unexpected payload: keep the last good package.
       return current;
     }
+  }
+
+  /// Real Magelang data for a drill, downloaded each time so it is in sync;
+  /// throws without internet. [alert] is the made-up scenario.
+  static Future<EvacPackage> forDrill(
+    GeosigaApi api,
+    Map<String, dynamic> alert,
+  ) async {
+    final region = await api.send('GET', 'regions/$drillRegion');
+    final templates = ((await api.send('GET', 'guidance'))['templates'] as List)
+        .cast<Map<String, dynamic>>();
+    if (!await HazardMapStore.refresh(api, drillRegion, scope: drillScope)) {
+      throw const ApiError('Peta zona latihan belum bisa diunduh.');
+    }
+    EvacRoutes.forgetRasters(drillScope);
+    final guidance = <String, dynamic>{};
+    final live = await api.send('GET', 'alerts?region=$drillRegion');
+    final real = ((live['alerts'] as List?) ?? [])
+        .cast<Map<String, dynamic>>()
+        .where(
+          (a) =>
+              a['for_you'] == true &&
+              a['kind'] == alert['kind'] &&
+              a['tier'] == alert['tier'],
+        )
+        .firstOrNull;
+    if (real != null) {
+      final g = await api.send(
+        'GET',
+        'alerts/${real['id']}/guidance?region=$drillRegion',
+      );
+      guidance['${alert['id']}'] = g['guidance'];
+    }
+    return EvacPackage(region, templates, guidance, DateTime.now());
   }
 
   static Future<String?> _regionAt(

@@ -45,8 +45,8 @@ void main() {
       find.textContaining('Status gunung api: tidak tersedia'),
       findsOneWidget,
     );
-    // Debug test build: the 1,2 GB model is never offered.
-    expect(find.textContaining('AI luring: tidak dipasang'), findsOneWidget);
+    // Offline AI status lives only in settings (UI-06).
+    expect(find.textContaining('AI luring'), findsNothing);
 
     // The offline map may still be loading; skipping must always work.
     if (done == 0) {

@@ -88,17 +88,32 @@ class HazardRaster {
   final int zoom;
   final Map<int, Uint8List> rgba;
 
-  /// Cost multiplier for travelling at [p]; 1 outside every zone.
-  /// Colours are PVMBG's own legend (GetLegendGraphic), not our redrawing.
-  double weightAt(LatLng p) {
+  /// Whether the stored tiles include [p]; outside them nothing is known.
+  bool covers(LatLng p) {
+    final (x, y, _, _) = _pixel(p);
+    return rgba.containsKey(HazardLayer.tileKey(x, y));
+  }
+
+  /// Tile x, y and pixel x, y of [p].
+  (int, int, int, int) _pixel(LatLng p) {
     final n = 1 << zoom;
     final fx = (p.longitude + 180) / 360 * n;
     final r = p.latitude * math.pi / 180;
     final fy = (1 - math.log(math.tan(r) + 1 / math.cos(r)) / math.pi) / 2 * n;
-    final tile = rgba[HazardLayer.tileKey(fx.floor(), fy.floor())];
+    return (
+      fx.floor(),
+      fy.floor(),
+      ((fx - fx.floor()) * 256).floor().clamp(0, 255),
+      ((fy - fy.floor()) * 256).floor().clamp(0, 255),
+    );
+  }
+
+  /// Cost multiplier for travelling at [p]; 1 outside every zone.
+  /// Colours are PVMBG's own legend (GetLegendGraphic), not our redrawing.
+  double weightAt(LatLng p) {
+    final (x, y, px, py) = _pixel(p);
+    final tile = rgba[HazardLayer.tileKey(x, y)];
     if (tile == null) return 1;
-    final px = ((fx - fx.floor()) * 256).floor().clamp(0, 255);
-    final py = ((fy - fy.floor()) * 256).floor().clamp(0, 255);
     final o = (py * 256 + px) * 4;
     final red = tile[o], green = tile[o + 1], blue = tile[o + 2];
     if (tile[o + 3] < 96) return 1; // translucent 060x fills are ~128

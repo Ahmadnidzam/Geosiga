@@ -3,30 +3,41 @@ import 'package:flutter/material.dart';
 import '../../core/device_session.dart';
 import '../../core/geosiga_api.dart';
 import '../../core/location.dart';
+import '../../core/speech.dart';
 import '../../core/theme.dart';
 import 'settings_page.dart';
 
-/// Top-right menu on the main tabs (UI-04): settings and the SOS help request.
+/// Top-right menu on the main tabs (UI-04): settings, read the page
+/// aloud (UI-06) and the SOS help request.
 class MainMenuButton extends StatelessWidget {
   const MainMenuButton({
     super.key,
     required this.api,
     required this.session,
     required this.onConsentChanged,
+    required this.readText,
   });
 
   final GeosigaApi api;
   final DeviceSession session;
   final VoidCallback onConsentChanged;
 
+  /// Main content of the current page, for "Bacakan halaman".
+  final Future<String> Function() readText;
+
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: 'Menu',
       icon: const Icon(Icons.menu, size: 30),
-      onSelected: (v) => v == 'sos'
-          ? _askHelp(context)
-          : Navigator.of(context).push(
+      onSelected: (v) async {
+        switch (v) {
+          case 'sos':
+            await _askHelp(context);
+          case 'read':
+            await Speech.say(await readText());
+          default:
+            await Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => SettingsPage(
                   api: api,
@@ -34,13 +45,22 @@ class MainMenuButton extends StatelessWidget {
                   onConsentChanged: onConsentChanged,
                 ),
               ),
-            ),
+            );
+        }
+      },
       itemBuilder: (_) => [
         const PopupMenuItem(
           value: 'settings',
           child: ListTile(
             leading: Icon(Icons.settings_outlined),
             title: Text('Pengaturan'),
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'read',
+          child: ListTile(
+            leading: Icon(Icons.record_voice_over_outlined),
+            title: Text('Bacakan halaman'),
           ),
         ),
         const PopupMenuItem(

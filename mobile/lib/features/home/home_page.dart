@@ -1,146 +1,55 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
-import '../../core/alert_notifier.dart';
-import '../../core/device_session.dart';
-import '../../core/evac_package.dart';
-import '../../core/format.dart';
-import '../../core/geosiga_api.dart';
-import '../../core/speech.dart';
+import '../../core/live_data.dart';
+import '../../core/motion.dart';
 import '../../core/theme.dart';
-import '../action/action_page.dart';
-import '../../core/open_link.dart';
-import '../assistant/assistant.dart';
 import '../drill/drill_page.dart';
 import '../education/education_page.dart';
-import '../news/news_page.dart';
-import '../offline/package_page.dart';
-import '../route/evac_map_page.dart';
+import '../volcano/volcano_page.dart';
+import 'highlights.dart';
+import 'nearby_card.dart';
 
-/// Home (MB-02): official statuses and active alerts, each with source, time,
-/// and the not-an-official-channel notice. Values are shown exactly as published.
+/// The tabs of the shell, in order; home shortcuts jump to them.
+enum AppTab { home, map, evacuation, news, alerts }
+
+/// Home (MB-02, UI-07): what official alerts say about the user's
+/// surroundings, what to do when affected, shortcuts, news and education.
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
-    required this.api,
-    required this.session,
-    required this.onConsentChanged,
+    required this.live,
+    required this.onTab,
+    required this.onAlert,
     this.menu,
-    this.onOpenNews,
   });
 
-  final GeosigaApi api;
-  final DeviceSession session;
-  final VoidCallback onConsentChanged;
+  final LiveData live;
+  final ValueChanged<AppTab> onTab;
+  final ValueChanged<Map<String, dynamic>> onAlert;
 
   /// Top-right menu (settings, SOS) from the shell (UI-04).
-  final Widget? menu;
-
-  /// Switches to the Berita tab; without it the news page is pushed.
-  final VoidCallback? onOpenNews;
-
-  /// Mountain picture under the status card; optional asset.
-  static const heroAsset = 'assets/brand/home-hero.jpg';
+  final Widget Function(Future<String> Function() readText)? menu;
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  Payload? _status;
-  Payload? _alerts;
-  String? _error;
-  Timer? _timer;
-  bool _staleNoticeShown = false;
+  final _highlights = GlobalKey<HomeHighlightsState>();
 
-  @override
-  void initState() {
-    super.initState();
-    _refresh();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
-  }
+  LiveData get live => widget.live;
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
+  Future<void> _refresh() => Future.wait([
+    live.refresh(),
+    live.locate(),
+    ?_highlights.currentState?.reload(),
+  ]);
 
-  String get _alertsPath {
-    final q = widget.session.alertsQuery;
-    return q == null ? 'alerts' : 'alerts?$q';
-  }
-
-  /// In-app fallback (MB-04): notify fresh alerts that concern this device
-  /// when push did not arrive. Stored copies never trigger notifications.
-  Future<void> _notifyNew(Payload alerts) async {
-    if (alerts.notCurrent) return;
-    final mine = ((alerts.body['alerts'] as List?) ?? [])
-        .cast<Map<String, dynamic>>()
-        .where((a) => a['for_you'] == true && a['tier'] != null)
-        .toList();
-    // Prepare before the network may go (MB-05): on a concerning alert, or daily.
-    final saved = (await EvacPackage.load()).savedAt;
-    if (mine.isNotEmpty ||
-        saved == null ||
-        DateTime.now().difference(saved) > const Duration(hours: 24)) {
-      EvacPackage.refresh(widget.api, widget.session, mine);
-    }
-    for (final a
-        in ((alerts.body['alerts'] as List?) ?? [])
-            .cast<Map<String, dynamic>>()) {
-      if (a['for_you'] == true) await AlertNotifier.instance.show(a);
-    }
-  }
-
-  Future<void> _refresh() async {
-    try {
-      final results = await Future.wait([
-        widget.api.load('status'),
-        widget.api.load(_alertsPath),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _status = results[0];
-        _alerts = results[1];
-        _error = null;
-      });
-      _noticeStale(results[0].notCurrent || results[1].notCurrent);
-      await _notifyNew(results[1]);
-    } on Exception {
-      if (!mounted) return;
-      // Nothing stored yet and the server is unreachable: say so honestly.
-      setState(
-        () => _error =
-            'Data tidak tersedia. Periksa koneksi lalu tarik ke bawah untuk mencoba lagi.',
-      );
-    }
-  }
-
-  /// Stale data is announced once per episode by snackbar; the footer keeps
-  /// marking it as not current while it lasts (Technical Provisions 8.4).
-  void _noticeStale(bool notCurrent) {
-    if (!notCurrent) {
-      _staleNoticeShown = false;
-      return;
-    }
-    if (_staleNoticeShown) return;
-    _staleNoticeShown = true;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Data tidak terkini. Terakhir diperbarui ${_lastUpdate(_status!)}.',
-        ),
-        duration: const Duration(seconds: 6),
-      ),
-    );
-  }
+  void _open(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   @override
   Widget build(BuildContext context) {
-    final status = _status;
-    final alerts = _alerts;
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
@@ -154,189 +63,62 @@ class _HomePageState extends State<HomePage> {
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 10),
-            const Text('GeoSiga'),
+            const Flexible(child: Text('GeoSiga', softWrap: false)),
           ],
         ),
-        actions: [
-          ReadPageButton(text: () async => _readText()),
-          ?widget.menu,
-        ],
+        actions: [?widget.menu?.call(() async => _readText())],
       ),
       body: RefreshIndicator(
         onRefresh: _refresh,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_error != null) _Banner(_error!),
-            if (status == null && _error == null)
-              const Center(child: CircularProgressIndicator()),
-            if (status != null) ...[
-              _StatusHero(
-                volcano: _topVolcano(status),
-                updated: _lastUpdate(status),
-                notCurrent: status.notCurrent,
+        child: ListenableBuilder(
+          listenable: live,
+          builder: (context, _) => ListView(
+            // Room for the floating assistant under the last card.
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+            children: [
+              Appear(
+                child: NearbyCard(live: live, onOpen: widget.onAlert),
               ),
-              const SizedBox(height: 12),
-              _todoCard(alerts),
-              const SizedBox(height: 12),
-              _shortcuts(alerts),
-              _Section('Peringatan aktif'),
-              ..._alertCards(alerts),
-              _Section('Tingkat aktivitas gunung api'),
-              ..._volcanoTiles(status),
+              // Only while a disaster affects the user (UI-07).
+              if (live.threat != null) _todo(live.threat!),
               const SizedBox(height: 16),
-              _Footer(
-                status,
-                updated: _lastUpdate(status),
-                notCurrent: status.notCurrent || (alerts?.notCurrent ?? false),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _alertCards(Payload? alerts) {
-    final items = ((alerts?.body['alerts'] as List?) ?? [])
-        .cast<Map<String, dynamic>>()
-        .where((a) => a['tier'] != null)
-        .toList();
-    if (items.isEmpty) return [const Text('Tidak ada peringatan aktif.')];
-    return [
-      for (final a in items.take(20))
-        Card(
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: _tierColor(a['tier'] as int),
-              foregroundColor: Palette.onLevel((a['tier'] as int) + 1),
-              child: Text('${a['tier']}'),
-            ),
-            title: Text(
-              a['for_you'] == true
-                  ? 'UNTUK WILAYAH ANDA · ${a['title']}'
-                  : a['title'] as String,
-            ),
-            subtitle: Text(
-              [
-                if (a['official_level'] != null)
-                  'Status resmi: ${a['official_level']}',
-                if (a['area'] != null) 'Wilayah: ${a['area']}',
-                'Sumber: ${a['source']} · ${fmtTime(a['published_at'])}',
-              ].join('\n'),
-            ),
-            isThreeLine: true,
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ActionPage(
-                  alert: a,
-                  notCurrent: alerts?.notCurrent ?? false,
+              Appear(key: const ValueKey('grid'), order: 2, child: _grid()),
+              Appear(
+                key: const ValueKey('highlights'),
+                order: 3,
+                child: HomeHighlights(
+                  key: _highlights,
+                  api: live.api,
+                  onAllNews: () => widget.onTab(AppTab.news),
+                  onAllEducation: () => _open(EducationPage(api: live.api)),
                 ),
               ),
-            ),
+            ],
           ),
         ),
-    ];
-  }
-
-  List<Widget> _volcanoTiles(Payload status) {
-    final all = ((status.body['volcanoes'] as List?) ?? [])
-        .cast<Map<String, dynamic>>();
-    final raised = all.where((v) => (v['level'] as int) >= 2).toList();
-    return [
-      for (final v in raised)
-        ListTile(
-          leading: CircleAvatar(
-            backgroundColor: _levelColor(v['level'] as int),
-            foregroundColor: Palette.onLevel(v['level'] as int),
-            child: Text('${v['level']}'),
-          ),
-          title: Text(v['name'] as String),
-          // Status text verbatim from MAGMA (Technical Provisions 8.2-8.3).
-          subtitle: Text(
-            '${v['status']} · berlaku sejak ${fmtDate(v['valid_from'])}',
-          ),
-        ),
-      Text(
-        '${all.length - raised.length} gunung api lain pada Level I (Normal).',
       ),
-    ];
-  }
-
-  /// Highest official level, shown first; values stay exactly as published.
-  Map<String, dynamic>? _topVolcano(Payload status) {
-    final all = ((status.body['volcanoes'] as List?) ?? [])
-        .cast<Map<String, dynamic>>();
-    if (all.isEmpty) return null;
-    return all.reduce(
-      (a, b) => (b['level'] as int) > (a['level'] as int) ? b : a,
     );
   }
 
-  /// The alert the user most likely needs: theirs first, else any active one.
-  Map<String, dynamic>? _topAlert(Payload? alerts) {
-    final items = ((alerts?.body['alerts'] as List?) ?? [])
-        .cast<Map<String, dynamic>>()
-        .where((a) => a['tier'] != null)
-        .toList();
-    return items.where((a) => a['for_you'] == true).firstOrNull ??
-        items.firstOrNull;
-  }
-
-  void _open(Widget page) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-
-  Widget _todoCard(Payload? alerts) {
+  Widget _todo(Map<String, dynamic> alert) {
     final t = Theme.of(context).textTheme;
-    final top = _topAlert(alerts);
     return Card(
+      margin: const EdgeInsets.only(top: 12),
+      color: Palette.dangerWash,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const CircleAvatar(
-                  backgroundColor: Palette.brandWash,
-                  foregroundColor: Palette.brandDark,
-                  child: Icon(Icons.fact_check_outlined),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Apa yang harus saya lakukan?',
-                        style: t.titleMedium,
-                      ),
-                      Text(
-                        top == null
-                            ? 'Tidak ada peringatan aktif. Siapkan diri sebelum terjadi.'
-                            : 'Ikuti langkah untuk: ${top['title']}',
-                        style: t.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            Text('Apa yang harus saya lakukan?', style: t.titleLarge),
+            const SizedBox(height: 4),
+            Text('Ikuti langkah untuk ${alert['title']}', style: t.bodyMedium),
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: top == null
-                  ? () => _showAnswer('Langkah bersiap', AskIntent.prepare)
-                  : () => _open(
-                      ActionPage(
-                        alert: top,
-                        notCurrent: alerts?.notCurrent ?? false,
-                      ),
-                    ),
-              icon: const Icon(Icons.check_circle_outline),
-              label: Text(
-                top == null ? 'Lihat Langkah Bersiap' : 'Lihat Checklist Aksi',
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Palette.danger),
+              onPressed: () => widget.onTab(AppTab.evacuation),
+              icon: const Icon(Icons.directions_run),
+              label: const Text('Buka langkah dan rute'),
             ),
           ],
         ),
@@ -344,307 +126,115 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _shortcuts(Payload? alerts) {
-    final top = _topAlert(alerts);
+  Widget _grid() {
     final tiles = [
       _Shortcut(
-        Icons.place_outlined,
+        Icons.map_outlined,
         'Peta Risiko',
-        () => _open(const EvacMapPage()),
+        () => widget.onTab(AppTab.map),
       ),
       _Shortcut(
         Icons.directions_run,
         'Jalur Evakuasi',
-        () => _open(
-          top == null
-              ? const EvacMapPage()
-              : ActionPage(alert: top, notCurrent: alerts?.notCurrent ?? false),
-        ),
+        () => widget.onTab(AppTab.evacuation),
       ),
       _Shortcut(
-        Icons.download_for_offline_outlined,
-        'Paket Offline',
-        () => _open(PackagePage(api: widget.api, session: widget.session)),
+        Icons.volcano_outlined,
+        'Gunung Api',
+        () => _open(VolcanoPage(live: live)),
+      ),
+      _Shortcut(
+        Icons.notifications_active_outlined,
+        'Waspada',
+        () => widget.onTab(AppTab.alerts),
+        badge: live.active.length,
       ),
       _Shortcut(
         Icons.menu_book_outlined,
         'Edukasi',
-        () => _open(EducationPage(api: widget.api)),
+        () => _open(EducationPage(api: live.api)),
       ),
       _Shortcut(
         Icons.school_outlined,
         'Simulasi',
-        () => _open(const DrillPage()),
+        () => _open(DrillPage(api: live.api)),
       ),
       _Shortcut(
         Icons.campaign_outlined,
         'Berita',
-        widget.onOpenNews ?? () => _open(NewsPage(api: widget.api)),
+        () => widget.onTab(AppTab.news),
       ),
     ];
-    Widget row(List<Widget> items) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, w) in items.indexed) ...[
-            if (i > 0) const SizedBox(width: 10),
-            Expanded(child: w),
-          ],
-        ],
-      ),
-    );
-    return Column(
-      children: [
-        row(tiles.sublist(0, 3)),
-        const SizedBox(height: 10),
-        row(tiles.sublist(3)),
-      ],
+    // Four per row; three when large text would not fit.
+    final per = MediaQuery.textScalerOf(context).scale(1) > 1.2 ? 3 : 4;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Floored so rounding never pushes the last tile to the next row.
+        final width = ((box.maxWidth - 10 * (per - 1)) / per).floorToDouble();
+        return Wrap(
+          spacing: 10,
+          runSpacing: 14,
+          alignment: WrapAlignment.center,
+          children: [for (final s in tiles) SizedBox(width: width, child: s)],
+        );
+      },
     );
   }
 
-  /// Preparation steps or contacts from the stored package (works offline).
-  Future<void> _showAnswer(String title, AskIntent intent) async {
-    final package = await EvacPackage.load();
-    final alerts = _alerts;
-    final mine = ((alerts?.body['alerts'] as List?) ?? [])
-        .cast<Map<String, dynamic>>()
-        .where((a) => a['for_you'] == true)
-        .toList();
-    final a = RuleAssistant(
-      package,
-      mine,
-      alertsCurrent: alerts != null && !alerts.notCurrent,
-      alertsSavedAt: alerts?.savedAt,
-    ).answer(intent);
-    if (!mounted) return;
-    final t = Theme.of(context).textTheme;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (c) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: t.titleLarge),
-              const SizedBox(height: 8),
-              Text(a.text, style: t.bodyLarge),
-              const SizedBox(height: 8),
-              Text(a.source, style: t.bodySmall),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: Palette.danger),
-                onPressed: () => openLink(c, 'tel:112'),
-                icon: const Icon(Icons.call),
-                label: const Text('Telepon 112'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Main content for "Bacakan halaman" (UI-05): official status verbatim,
-  /// active alerts, update time, source and disclaimer (8.1-8.4).
-  String _readText() {
-    final status = _status;
-    if (status == null) return _error ?? 'Data sedang dimuat.';
-    final v = _topVolcano(status);
-    final alerts = ((_alerts?.body['alerts'] as List?) ?? [])
-        .cast<Map<String, dynamic>>()
-        .where((a) => a['tier'] != null)
-        .take(3);
-    return [
-      if (v != null) 'Status Gunung ${v['name']}: ${v['status']}.',
-      'Diperbarui ${_lastUpdate(status)}.',
-      if (status.notCurrent) 'Data tidak terkini.',
-      if (alerts.isEmpty) 'Tidak ada peringatan aktif.',
-      for (final a in alerts)
-        '${a['for_you'] == true ? 'Untuk wilayah Anda: ' : ''}${a['title']}.',
-      'Sumber: MAGMA Indonesia, PVMBG. GEOSIGA bukan kanal peringatan resmi.',
-    ].join(' ');
-  }
-
-  String _lastUpdate(Payload p) {
-    final feed =
-        (p.meta['feeds'] as Map<String, dynamic>?)?['magma.volcano-status']
-            as Map<String, dynamic>?;
-    return fmtTime(feed?['fetched_at'] ?? p.savedAt.toIso8601String());
-  }
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    color: Palette.dangerWash,
-    child: ListTile(
-      leading: const Icon(Icons.warning_amber, color: Palette.danger),
-      title: Text(text),
-    ),
-  );
-}
-
-class _Section extends StatelessWidget {
-  const _Section(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 16, bottom: 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
-
-class _Footer extends StatelessWidget {
-  const _Footer(
-    this.payload, {
-    required this.updated,
-    required this.notCurrent,
-  });
-
-  final Payload payload;
-  final String updated;
-  final bool notCurrent;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    'Diperbarui $updated${notCurrent ? ' · TIDAK TERKINI' : ''}\n'
-    '${payload.meta['source'] ?? 'Sumber: MAGMA Indonesia, PVMBG'}\n'
-    '${payload.meta['disclaimer'] ?? 'GEOSIGA bukan kanal peringatan resmi PVMBG.'}',
-    style: Theme.of(context).textTheme.bodySmall,
-  );
-}
-
-Color _tierColor(int tier) => Palette.level[tier + 1]!;
-
-// Conventional MAGMA level colours: I green, II yellow, III orange, IV red.
-Color _levelColor(int level) => Palette.level[level.clamp(1, 4)]!;
-
-/// Top status card (UI-02): the highest official volcano level, verbatim,
-/// with its validity, update time and a not-current mark when stale (8.4).
-class _StatusHero extends StatelessWidget {
-  const _StatusHero({
-    required this.volcano,
-    required this.updated,
-    required this.notCurrent,
-  });
-
-  final Map<String, dynamic>? volcano;
-  final String updated;
-  final bool notCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final v = volcano;
-    final level = (v?['level'] as int?) ?? 1;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: _levelColor(level),
-                  foregroundColor: Palette.onLevel(level),
-                  child: const Icon(Icons.warning_rounded, size: 30),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          v == null
-                              ? 'Status gunung api'
-                              : 'Status Gunung ${v['name']}',
-                          style: t.titleMedium,
-                        ),
-                        Text(
-                          v == null ? 'Belum ada data' : '${v['status']}',
-                          style: t.headlineMedium?.copyWith(
-                            color: level >= 3
-                                ? Palette.danger
-                                : Palette.brandDark,
-                          ),
-                        ),
-                        Text(
-                          [
-                            if (v?['valid_from'] != null)
-                              'Berlaku sejak ${fmtDate(v!['valid_from'])}',
-                            'Diperbarui $updated',
-                            if (notCurrent) 'TIDAK TERKINI',
-                          ].join(' · '),
-                          style: t.bodySmall,
-                        ),
-                        Text(
-                          'Sumber: MAGMA Indonesia, PVMBG · bukan kanal peringatan resmi',
-                          style: t.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Image.asset(
-            HomePage.heroAsset,
-            height: 150,
-            fit: BoxFit.cover,
-            excludeFromSemantics: true,
-            // Until the art is added the card simply has no picture.
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-          ),
-        ],
-      ),
-    );
-  }
+  /// Main content for "Bacakan halaman" (UI-05).
+  String _readText() => [
+    switch (live.nearby) {
+      NearbyState.safe => 'Aman. Tidak ada peringatan bencana di sekitar Anda.',
+      NearbyState.threat || NearbyState.notice =>
+        'Peringatan di sekitar Anda: ${live.mine.take(3).map((a) => a['title']).join('. ')}.',
+      _ => 'Keadaan di sekitar Anda belum bisa dipastikan.',
+    },
+    if (live.alerts != null)
+      'Ada ${live.active.length} peringatan aktif di Indonesia.',
+    'Diperbarui ${live.updated}.',
+    if (live.notCurrent) 'Data tidak terkini.',
+    'Sumber: MAGMA Indonesia, PVMBG, dan BMKG. GEOSIGA bukan kanal peringatan resmi.',
+  ].join(' ');
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.icon, this.label, this.onTap);
+  const _Shortcut(this.icon, this.label, this.onTap, {this.badge = 0});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final int badge;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 32, color: Palette.brand),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleSmall,
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(16),
+    onTap: onTap,
+    child: Column(
+      children: [
+        Badge.count(
+          count: badge,
+          isLabelVisible: badge > 0,
+          backgroundColor: Palette.danger,
+          child: Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: Palette.sheet,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Palette.rule),
             ),
-          ],
+            child: Icon(icon, size: 30, color: Palette.brand),
+          ),
         ),
-      ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: Palette.ink, height: 1.2),
+        ),
+      ],
     ),
   );
 }

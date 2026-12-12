@@ -15,7 +15,7 @@ import '../../core/map_assets.dart';
 import '../../core/theme.dart';
 
 /// Evacuation route (MB-14), laid out like a common map app: full-screen map,
-/// origin/destination card, travel mode, a bottom sheet with time, distance
+/// origin/destination card, a bottom sheet with time, distance
 /// and turn-by-turn steps, my-location and layer buttons, and a "Mulai" mode
 /// that follows the user and speaks each turn. Works offline: road graph and
 /// PVMBG zone tiles are on the phone; zones are shown exactly as published.
@@ -25,12 +25,18 @@ class RoutePage extends StatefulWidget {
     required this.package,
     required this.map,
     required this.me,
+    this.kind = 'volcano',
     this.simulation = false,
   });
 
   final EvacPackage package;
   final MapAssets map;
   final LatLng me;
+
+  /// Kind of the alert the route is for.
+  final String kind;
+
+  /// Drill: zones of the practice area, and "Mulai" walks the route by itself.
   final bool simulation;
 
   @override
@@ -41,16 +47,19 @@ class _RoutePageState extends State<RoutePage> {
   final _camera = MapController();
   final _tts = FlutterTts();
   late LatLng _me = widget.me;
-  TravelMode _mode = TravelMode.walk;
   List<HazardLayer> _layers = const [];
   final _shown = <String>{'krb', 'rekomendasi'};
   List<RouteOption> _candidates = const [];
   int _pick = 0;
   bool _routing = true;
   bool _inZone = false;
+  bool _zonesKnown = false;
+
+  String get _scope => widget.simulation ? EvacPackage.drillScope : '';
   bool _navigating = false;
   int _stepIdx = 0;
   StreamSubscription<Position>? _follow;
+  Timer? _walk;
   DateTime _lastReroute = DateTime(2000);
 
   RouteOption? get _sel => _candidates.isEmpty ? null : _candidates[_pick];
@@ -67,35 +76,53 @@ class _RoutePageState extends State<RoutePage> {
   @override
   void dispose() {
     _follow?.cancel();
+    _walk?.cancel();
     _tts.stop();
     super.dispose();
   }
 
   Future<void> _init() async {
-    final layers = await HazardMapStore.load();
+    final layers = await HazardMapStore.load(scope: _scope);
     if (!mounted) return;
     setState(() => _layers = layers);
     await _compute();
   }
 
-  /// Best of the three nearest assembly points; the others stay as alternatives.
+  /// Pemda points first, then the computed safe point; others stay as alternatives.
   Future<void> _compute() async {
     setState(() => _routing = true);
-    final c = await EvacRoutes.plan(widget.package, widget.map, _me, _mode);
-    final inZone = await EvacRoutes.insideZone(_me);
+    final c = await EvacRoutes.plan(
+      widget.package,
+      widget.map,
+      _me,
+      kind: widget.kind,
+      scope: _scope,
+    );
+    final inZone = await EvacRoutes.insideZone(_me, scope: _scope);
+    final known = await EvacRoutes.zonesKnown(_me, scope: _scope);
     if (!mounted) return;
+    // A recalculation on the way keeps the destination the user chose.
+    final was = _navigating ? _sel : null;
+    final same = was == null
+        ? -1
+        : c.indexWhere(
+            (o) =>
+                o.computed == was.computed &&
+                (o.computed || o.point == was.point),
+          );
     setState(() {
       _inZone = inZone;
+      _zonesKnown = known;
       _candidates = c;
-      _pick = 0;
+      _pick = same < 0 ? 0 : same;
       _routing = false;
       _stepIdx = 0;
     });
-    _fit();
+    if (!_navigating) _fit();
   }
 
   void _fit() {
-    final pts = _route?.points ?? [_me, if (_sel != null) _sel!.point];
+    final pts = [_me, ...?_route?.points, if (_sel != null) _sel!.point];
     if (pts.length < 2) return;
     _camera.fitCamera(
       CameraFit.bounds(
@@ -122,6 +149,7 @@ class _RoutePageState extends State<RoutePage> {
     _say(
       '${widget.simulation ? 'Simulasi. ' : ''}${steps.first.text}, ${fmtMetres(steps.first.metres)}.',
     );
+    if (widget.simulation) return _practise();
     if (devLocationActive) return; // pinned test location: do not follow GPS
     _follow = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(
@@ -134,8 +162,53 @@ class _RoutePageState extends State<RoutePage> {
   void _stop() {
     _follow?.cancel();
     _follow = null;
-    setState(() => _navigating = false);
+    _walk?.cancel();
+    setState(() {
+      _navigating = false;
+      if (widget.simulation) _me = widget.me;
+    });
     _fit();
+  }
+
+  /// Drill only: moves the marker along the route in about a minute instead
+  /// of following the phone.
+  void _practise() {
+    final points = _route!.points;
+    const ticks = 200;
+    const d = Distance();
+    final perTick = _route!.metres / ticks;
+    var at = 0;
+    _walk = Timer.periodic(const Duration(milliseconds: 300), (_) {
+      var left = perTick;
+      while (at < points.length - 1 && left > 0) {
+        left -= d.distance(points[at], points[at + 1]);
+        at++;
+        if (_reach(points[at])) break;
+      }
+      if (!_navigating) return; // arrived: _stop already reset the marker
+      setState(() => _me = points[at]);
+      _camera.move(_me, _camera.camera.zoom);
+      if (at == points.length - 1) _stop();
+    });
+  }
+
+  /// Announces the next instruction once [here] is at its place.
+  bool _reach(LatLng here) {
+    final steps = _steps;
+    if (_stepIdx + 1 >= steps.length ||
+        const Distance().as(LengthUnit.Meter, here, steps[_stepIdx + 1].at) >=
+            20) {
+      return false;
+    }
+    setState(() => _stepIdx++);
+    final s = steps[_stepIdx];
+    _say(
+      s.turn == Turn.arrive
+          ? s.text
+          : '${s.text}, lalu ${fmtMetres(s.metres)}.',
+    );
+    if (s.turn == Turn.arrive) _stop();
+    return true;
   }
 
   void _onMove(Position p) {
@@ -143,26 +216,11 @@ class _RoutePageState extends State<RoutePage> {
     final here = LatLng(p.latitude, p.longitude);
     setState(() => _me = here);
     _camera.move(here, _camera.camera.zoom);
-    final steps = _steps;
-    const d = Distance();
-    if (_stepIdx + 1 < steps.length &&
-        d.as(LengthUnit.Meter, here, steps[_stepIdx + 1].at) < 20) {
-      setState(() => _stepIdx++);
-      final s = steps[_stepIdx];
-      _say(
-        s.turn == Turn.arrive
-            ? s.text
-            : '${s.text}, lalu ${fmtMetres(s.metres)}.',
-      );
-      if (s.turn == Turn.arrive) _stop();
-      return;
-    }
+    if (_reach(here)) return;
     // Off the route by more than 60 m: compute again, at most every 20 s.
     final route = _route;
     if (route == null) return;
-    final off = route.points
-        .map((q) => d.as(LengthUnit.Meter, here, q))
-        .reduce((a, b) => a < b ? a : b);
+    final off = distanceToPath(here, route.points);
     if (off > 60 && DateTime.now().difference(_lastReroute).inSeconds > 20) {
       _lastReroute = DateTime.now();
       _say('Rute dihitung ulang.');
@@ -211,19 +269,11 @@ class _RoutePageState extends State<RoutePage> {
                       )
                     : _TopCard(
                         destination: _sel?.name,
-                        mode: _mode,
                         simulation: widget.simulation,
-                        // No back button when shown as the Peta tab.
-                        onBack: Navigator.of(context).canPop()
-                            ? () => Navigator.of(context).pop()
-                            : null,
+                        onBack: () => Navigator.of(context).pop(),
                         onPickDestination: _candidates.length > 1
                             ? _chooseDestination
                             : null,
-                        onMode: (m) {
-                          setState(() => _mode = m);
-                          _compute();
-                        },
                       ),
               ),
             ),
@@ -271,6 +321,9 @@ class _RoutePageState extends State<RoutePage> {
               ),
               sources: _sourceText(),
               inZone: _inZone,
+              zonesKnown: _zonesKnown,
+              kind: widget.kind,
+              me: _me,
             ),
           ),
         ],
@@ -405,19 +458,15 @@ class _RoutePageState extends State<RoutePage> {
 class _TopCard extends StatelessWidget {
   const _TopCard({
     required this.destination,
-    required this.mode,
     required this.simulation,
     required this.onBack,
     required this.onPickDestination,
-    required this.onMode,
   });
 
   final String? destination;
-  final TravelMode mode;
   final bool simulation;
-  final VoidCallback? onBack;
+  final VoidCallback onBack;
   final VoidCallback? onPickDestination;
-  final ValueChanged<TravelMode> onMode;
 
   @override
   Widget build(BuildContext context) {
@@ -433,14 +482,11 @@ class _TopCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (onBack == null)
-                  const SizedBox(width: 12)
-                else
-                  IconButton(
-                    tooltip: 'Kembali',
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: onBack,
-                  ),
+                IconButton(
+                  tooltip: 'Kembali',
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: onBack,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,22 +528,6 @@ class _TopCard extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-            SegmentedButton<TravelMode>(
-              segments: const [
-                ButtonSegment(
-                  value: TravelMode.walk,
-                  label: Text('Jalan kaki'),
-                  icon: Icon(Icons.directions_walk),
-                ),
-                ButtonSegment(
-                  value: TravelMode.motor,
-                  label: Text('Motor'),
-                  icon: Icon(Icons.two_wheeler),
-                ),
-              ],
-              selected: {mode},
-              onSelectionChanged: (s) => onMode(s.first),
             ),
           ],
         ),
@@ -571,8 +601,12 @@ class _Sheet extends StatelessWidget {
     required this.onRead,
     required this.sources,
     required this.inZone,
+    required this.zonesKnown,
+    required this.kind,
+    required this.me,
   });
 
+  final LatLng me;
   final ScrollController scroll;
   final bool routing;
   final RouteResult? route;
@@ -583,7 +617,8 @@ class _Sheet extends StatelessWidget {
   final bool navigating;
   final VoidCallback onStart, onStop, onRead;
   final String sources;
-  final bool inZone;
+  final bool inZone, zonesKnown;
+  final String kind;
 
   @override
   Widget build(BuildContext context) {
@@ -621,7 +656,7 @@ class _Sheet extends StatelessWidget {
             )
           else if (noPlaces)
             Text(
-              'Tidak ada tujuan evakuasi: posisi Anda di luar zona PVMBG yang tersimpan (lebih dari 500 m), atau peta zona dan titik kumpul belum tersimpan. Ikuti arahan petugas.',
+              '${EvacRoutes.noDestination(kind: kind, known: zonesKnown, inside: inZone)} Ikuti arahan petugas atau telepon 112.',
               style: t.bodyLarge,
             )
           else if (r == null)
@@ -660,7 +695,11 @@ class _Sheet extends StatelessWidget {
                       : Palette.accent,
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(zoneNote(r, inside: inZone))),
+                Expanded(
+                  child: Text(
+                    '${offRoadNote(r, me)}${zoneNote(r, inside: inZone, known: zonesKnown)}',
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),

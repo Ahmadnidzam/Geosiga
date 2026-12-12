@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,8 +13,8 @@ import 'intro_info.dart';
 
 /// Opening flow (UI-02), in order: load data while there is signal (status,
 /// news, education, offline map); on first open, the privacy consent
-/// (MB-12) and a briefing that asks each phone permission; then the offline
-/// AI download, on Wi-Fi or mobile data. Failures never block: each step
+/// (MB-12) and a briefing that asks each phone permission. The offline AI then
+/// downloads in the background; its progress is in settings (UI-06). Failures never block: each step
 /// says honestly whether it used fresh data, a stored copy, or nothing.
 class IntroPage extends StatefulWidget {
   const IntroPage({
@@ -37,9 +39,7 @@ class IntroPage extends StatefulWidget {
   State<IntroPage> createState() => _IntroPageState();
 }
 
-enum _Stage { loading, consent, info, ai }
-
-enum _Ai { off, unsupported, ready, pending, downloading, failed }
+enum _Stage { loading, consent, info }
 
 class _IntroPageState extends State<IntroPage> {
   static const _infoKey = 'intro_info_seen';
@@ -51,8 +51,6 @@ class _IntroPageState extends State<IntroPage> {
     'Peta luring Magelang': null,
   };
   var _stage = _Stage.loading;
-  _Ai? _ai;
-  bool _metered = false;
 
   bool get _loaded => _steps.values.every((v) => v != null);
 
@@ -68,7 +66,6 @@ class _IntroPageState extends State<IntroPage> {
       _fetch('Berita resmi', 'news'),
       _fetch('Materi edukasi', 'education'),
       _map(),
-      _checkAi(),
     ]);
     if (_stage == _Stage.loading) _next();
   }
@@ -95,22 +92,6 @@ class _IntroPageState extends State<IntroPage> {
     if (mounted) setState(() => _steps['Peta luring Magelang'] = result);
   }
 
-  Future<void> _checkAi() async {
-    final m = OfflineModel.instance;
-    final _Ai state;
-    if (!OfflineModel.enabled) {
-      state = _Ai.off;
-    } else if (!await m.supported) {
-      state = _Ai.unsupported;
-    } else if (await m.downloaded) {
-      state = _Ai.ready;
-    } else {
-      state = m.progress.value != null ? _Ai.downloading : _Ai.pending;
-      _metered = !await OfflineModel.unmetered;
-    }
-    if (mounted) setState(() => _ai = state);
-  }
-
   /// Moves to the next stage; called when loading ends or is skipped.
   Future<void> _next() async {
     if (!mounted) return;
@@ -119,33 +100,15 @@ class _IntroPageState extends State<IntroPage> {
       _Stage.loading when widget.session.choice == null => _Stage.consent,
       _Stage.loading ||
       _Stage.consent when prefs.getBool(_infoKey) != true => _Stage.info,
-      _ => _Stage.ai,
+      _ => null,
     };
     if (_stage == _Stage.info) await prefs.setBool(_infoKey, true);
     if (!mounted) return;
-    if (next != _Stage.ai) {
+    if (next != null) {
       setState(() => _stage = next);
       return;
     }
-    // Offline AI is the last thing prepared: it starts by itself on Wi-Fi or
-    // mobile data (the size is shown); the user may continue meanwhile.
-    if (_ai == _Ai.pending || _ai == _Ai.failed) {
-      setState(() {
-        _stage = _Stage.ai;
-        _ai = _Ai.downloading;
-      });
-      try {
-        await OfflineModel.instance.download();
-        if (mounted) setState(() => _ai = _Ai.ready);
-      } on Exception {
-        if (mounted) setState(() => _ai = _Ai.failed);
-      }
-      return;
-    }
-    if (_ai == _Ai.downloading) {
-      setState(() => _stage = _Stage.ai);
-      return;
-    }
+    unawaited(OfflineModel.instance.autoDownload());
     widget.onDone();
   }
 
@@ -250,53 +213,13 @@ class _IntroPageState extends State<IntroPage> {
     ),
     const SizedBox(height: 8),
     for (final e in _steps.entries) _StepRow(label: e.key, result: e.value),
-    _StepRow(label: 'AI luring', result: _aiText),
     // Slow or no signal must never keep someone from the app.
     if (_stage == _Stage.loading && !_loaded)
       Align(
         alignment: Alignment.centerRight,
         child: TextButton(onPressed: _next, child: const Text('Lewati')),
       ),
-    if (_ai == _Ai.downloading) ...[
-      const SizedBox(height: 6),
-      ValueListenableBuilder(
-        valueListenable: OfflineModel.instance.progress,
-        builder: (_, p, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LinearProgressIndicator(value: p),
-            const SizedBox(height: 4),
-            Text(
-              '${((p ?? 0) * 100).toStringAsFixed(0)}% dari 1,2 GB'
-              '${_metered ? ' · memakai data seluler' : ''}',
-              style: t.bodySmall,
-            ),
-          ],
-        ),
-      ),
-    ],
-    if (_stage == _Stage.ai && _ai == _Ai.downloading)
-      Align(
-        alignment: Alignment.centerRight,
-        // The download keeps running; progress shows under Offline.
-        child: TextButton(
-          onPressed: widget.onDone,
-          child: const Text('Lanjut, unduh di latar'),
-        ),
-      ),
-    if (_stage == _Stage.ai && _ai != _Ai.downloading)
-      FilledButton(onPressed: widget.onDone, child: const Text('Masuk')),
   ];
-
-  String? get _aiText => switch (_ai) {
-    null => null,
-    _Ai.off => 'tidak dipasang di build pengembangan',
-    _Ai.unsupported => 'tidak dipakai di HP ini (memori < 6 GB)',
-    _Ai.ready => 'siap',
-    _Ai.pending => 'diunduh setelah langkah awal (1,2 GB)',
-    _Ai.downloading => 'mengunduh...',
-    _Ai.failed => 'unduhan gagal; coba lagi dari menu Offline',
-  };
 }
 
 class _Panel extends StatelessWidget {

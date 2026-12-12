@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geosiga/core/evac_package.dart';
 import 'package:geosiga/core/theme.dart';
 import 'package:geosiga/features/action/action_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,7 +61,9 @@ void main() {
         theme: geosigaTheme(),
         home: ActionPage(
           alert: alert,
-          simulation: simulation,
+          drill: simulation
+              ? EvacPackage(null, const [], const {}, null)
+              : null,
           notCurrent: notCurrent,
         ),
       ),
@@ -74,6 +77,13 @@ void main() {
     'shows stored template steps for the alert tier, labelled CONTOH',
     (tester) async {
       await open(tester);
+      // The location plugin is missing here; its answer needs real time.
+      for (var i = 0; i < 4; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
 
       expect(find.text('Siapkan tas siaga.'), findsOneWidget);
       expect(find.text('Langkah tier satu.'), findsNothing);
@@ -121,9 +131,53 @@ void main() {
     expect(find.text('Status resmi: Level IV (Awas)'), findsOneWidget);
   });
 
+  testWidgets('pemda guide for the hazard replaces the template steps', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final stored =
+        jsonDecode(prefs.getString('evac_package')!) as Map<String, dynamic>;
+    stored['region'] = {
+      'name': 'Kabupaten Contoh',
+      'assembly_points': [],
+      'local_guides': [
+        {'kind': 'volcano', 'title': 'Arahan BPBD', 'body': 'Ke balai desa.'},
+        {'kind': null, 'title': 'Kontak', 'body': 'Posko contoh.'},
+      ],
+    };
+    await prefs.setString('evac_package', jsonEncode(stored));
+    await open(tester);
+
+    expect(find.text('Arahan BPBD. Ke balai desa.'), findsOneWidget);
+    expect(find.text('Siapkan tas siaga.'), findsNothing);
+    expect(find.text('Arahan pemda/BPBD Kabupaten Contoh.'), findsOneWidget);
+    expect(find.text('Yang perlu disiapkan'), findsOneWidget);
+    expect(find.text('Kontak'), findsOneWidget);
+  });
+
   testWidgets('stored copy is marked not current', (tester) async {
     await open(tester, notCurrent: true);
 
     expect(find.textContaining('DATA TIDAK TERKINI'), findsOneWidget);
+  });
+
+  testWidgets('tsunami drill gives steps but never a route', (tester) async {
+    await open(
+      tester,
+      simulation: true,
+      alert: const {
+        'id': 'simulasi-earthquake-3',
+        'kind': 'earthquake',
+        'tier': 3,
+        'title': 'SIMULASI · Latihan',
+        'source': 'SIMULASI',
+      },
+    );
+    await tester.tap(find.text('Saya Mengerti'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.textContaining('Latihan ini tanpa rute'), findsOneWidget);
+    expect(find.text('Lihat rute dan petunjuk arah'), findsNothing);
   });
 }

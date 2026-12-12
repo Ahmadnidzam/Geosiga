@@ -3,9 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import 'offline_model.dart';
 
-/// Status and download control for the offline AI (MB-06), shared by the
-/// assistant and the offline-package page. The download keeps running when
-/// the card is closed.
+/// Status and download control for the offline AI (MB-06), shown only in
+/// Pengaturan → AI offline. The download keeps running when the page is closed.
 class OfflineModelCard extends StatefulWidget {
   const OfflineModelCard({super.key});
 
@@ -21,7 +20,8 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
   @override
   void initState() {
     super.initState();
-    _check();
+    // Joins a download already running, so the card updates when it ends.
+    _m.progress.value != null ? _joinRunning() : _check();
   }
 
   Future<void> _check() async {
@@ -33,6 +33,11 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
         _ready = ready;
       });
     }
+  }
+
+  Future<void> _joinRunning() async {
+    await _check();
+    await _download();
   }
 
   Future<void> _download() async {
@@ -58,18 +63,19 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
         Widget? action;
         if (!OfflineModel.enabled) {
           text =
-              'AI luring tidak dipasang di build pengembangan ini. Asisten tetap menjawab dari data tersimpan.';
+              'AI offline tidak dipasang di build pengembangan ini. Asisten tetap menjawab dari data tersimpan.';
         } else if (_supported == null) {
-          text = 'Memeriksa AI luring...';
+          text = 'Memeriksa AI offline...';
         } else if (_supported == false) {
           text =
-              'AI luring tidak dipakai di HP ini (memori kurang dari 6 GB). Asisten tetap menjawab dari data tersimpan.';
+              'AI offline tidak dipakai di HP ini (memori kurang dari 6 GB). Asisten tetap menjawab dari data tersimpan.';
         } else if (p != null) {
-          text = 'Mengunduh AI luring... ${(p * 100).toStringAsFixed(0)}%';
-          action = LinearProgressIndicator(value: p);
+          text =
+              'Mengunduh ${(p * 100).toStringAsFixed(0)}% dari 1,2 GB. Unduhan tetap berjalan saat Anda membuka halaman lain.';
+          action = LinearProgressIndicator(value: p, minHeight: 10);
         } else if (_ready) {
           text =
-              'AI luring siap (Qwen3.5-2B, Apache-2.0). AI hanya memahami pertanyaan; jawaban tetap dari data tersimpan.';
+              'AI offline siap (Qwen3.5-2B, Apache-2.0). AI hanya memahami pertanyaan; jawaban tetap dari data tersimpan.';
           action = TextButton(
             onPressed: () async {
               await _m.delete();
@@ -79,11 +85,11 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
           );
         } else {
           text =
-              'Opsional: unduh AI luring (1,2 GB) agar pertanyaan bebas lebih dipahami saat tanpa sinyal. Gunakan Wi-Fi.';
+              'Belum terunduh. AI offline (1,2 GB) membantu asisten memahami pertanyaan bebas saat tanpa sinyal. Sebaiknya pakai Wi-Fi; lewat data seluler kuota terpakai 1,2 GB.';
           action = OutlinedButton.icon(
             onPressed: _download,
             icon: const Icon(Icons.download),
-            label: const Text('Unduh lewat Wi-Fi'),
+            label: const Text('Unduh (1,2 GB)'),
           );
         }
         return Card(
@@ -96,7 +102,7 @@ class _OfflineModelCardState extends State<OfflineModelCard> {
                   children: [
                     const Icon(Icons.memory, color: Palette.brandDark),
                     const SizedBox(width: 8),
-                    Text('AI luring', style: t.titleMedium),
+                    Text('AI offline', style: t.titleMedium),
                   ],
                 ),
                 const SizedBox(height: 6),

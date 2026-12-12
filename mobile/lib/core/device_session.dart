@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class DeviceSession {
   DeviceSession(this._prefs);
 
-  static const policyVersion = '2026-12-12';
+  static const policyVersion = '2026-12-13';
 
   final SharedPreferences _prefs;
 
@@ -43,7 +43,11 @@ class DeviceSession {
   Future<void> rememberPoint(double lat, double lng) async {
     await _prefs.setDouble('point_lat', lat);
     await _prefs.setDouble('point_lng', lng);
+    await _prefs.setString('point_at', DateTime.now().toIso8601String());
   }
+
+  /// When the phone last reported its position.
+  String? get pointAt => _prefs.getString('point_at');
 
   Future<void> update({bool? consentPemda, bool? phoneVerified}) async {
     if (consentPemda != null) {
@@ -64,6 +68,7 @@ class DeviceSession {
       'phone_verified',
       'point_lat',
       'point_lng',
+      'point_at',
     ]) {
       await _prefs.remove(k);
     }

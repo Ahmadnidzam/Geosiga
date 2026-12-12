@@ -37,8 +37,11 @@ class GeosigaApi {
   String url(String path) => '$_base/api/$path';
 
   /// GET /api/[path]; on any failure fall back to the last stored copy.
+  /// Alerts matched to a position share one copy, so someone who moves while
+  /// offline keeps the last known alerts (marked not current).
   Future<Payload> load(String path) async {
     final prefs = await SharedPreferences.getInstance();
+    final key = path.startsWith('alerts?lat=') ? 'alerts?near' : path;
     try {
       final res = await _client
           .get(Uri.parse('$_base/api/$path'))
@@ -48,12 +51,12 @@ class GeosigaApi {
       }
       final body = jsonDecode(res.body) as Map<String, dynamic>;
       final now = DateTime.now();
-      await prefs.setString('cache:$path', res.body);
-      await prefs.setString('cache_at:$path', now.toIso8601String());
+      await prefs.setString('cache:$key', res.body);
+      await prefs.setString('cache_at:$key', now.toIso8601String());
       return Payload(body, offline: false, savedAt: now);
     } on Exception {
-      final raw = prefs.getString('cache:$path');
-      final at = DateTime.tryParse(prefs.getString('cache_at:$path') ?? '');
+      final raw = prefs.getString('cache:$key');
+      final at = DateTime.tryParse(prefs.getString('cache_at:$key') ?? '');
       if (raw == null || at == null) rethrow;
       return Payload(
         jsonDecode(raw) as Map<String, dynamic>,

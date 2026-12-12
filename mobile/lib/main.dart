@@ -6,16 +6,19 @@ import 'core/alert_inbox.dart';
 import 'core/alert_notifier.dart';
 import 'core/device_session.dart';
 import 'core/geosiga_api.dart';
+import 'core/live_data.dart';
 import 'core/push.dart';
 import 'core/theme.dart';
 import 'features/action/action_page.dart';
+import 'features/alerts/alerts_page.dart';
 import 'features/assistant/assistant_bubble.dart';
 import 'features/consent/consent_page.dart';
+import 'features/drill/drill_page.dart';
+import 'features/evacuation/evacuation_page.dart';
 import 'features/home/home_page.dart';
 import 'features/intro/intro_page.dart';
+import 'features/map/national_map_page.dart';
 import 'features/news/news_page.dart';
-import 'features/offline/package_page.dart';
-import 'features/route/evac_map_page.dart';
 import 'features/settings/main_menu.dart';
 
 Future<void> main() async {
@@ -160,8 +163,8 @@ class _GeosigaAppState extends State<GeosigaApp> with WidgetsBindingObserver {
   }
 }
 
-/// Four top-level screens (UI-02, UI-04); each keeps its state while switching
-/// tabs. The assistant bubble floats over all of them.
+/// Five top-level screens (UI-02, UI-07); each keeps its state while switching
+/// tabs and reads the same live data. The assistant bubble floats over them.
 class _Shell extends StatefulWidget {
   const _Shell({
     required this.api,
@@ -177,80 +180,124 @@ class _Shell extends StatefulWidget {
   State<_Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<_Shell> {
-  int _tab = 0;
+class _ShellState extends State<_Shell> with WidgetsBindingObserver {
+  late final _live = LiveData(widget.api, widget.session)..start();
+  AppTab _tab = AppTab.home;
 
-  /// The map asks for location and loads the road graph: build it on first visit.
-  bool _mapOpened = false;
+  /// Tabs are built on first visit: the map loads tiles, and the evacuation
+  /// page may start reading aloud.
+  final _opened = {AppTab.home};
 
   @override
-  Widget build(BuildContext context) {
-    final menu = MainMenuButton(
-      api: widget.api,
-      session: widget.session,
-      onConsentChanged: widget.onConsentChanged,
-    );
-    return Scaffold(
-      body: Stack(
-        children: [
-          IndexedStack(
-            index: _tab,
-            children: [
-              HomePage(
-                api: widget.api,
-                session: widget.session,
-                onConsentChanged: widget.onConsentChanged,
-                menu: menu,
-                onOpenNews: () => setState(() => _tab = 2),
-              ),
-              _mapOpened ? const EvacMapPage() : const SizedBox.shrink(),
-              NewsPage(api: widget.api, menu: menu),
-              PackagePage(api: widget.api, session: widget.session, menu: menu),
-            ],
-          ),
-          Positioned.fill(
-            child: AssistantBubble(
-              api: widget.api,
-              session: widget.session,
-              // The map tab keeps its own buttons and route sheet at the bottom.
-              lift: _tab == 1
-                  ? MediaQuery.of(context).size.height * 0.34 + 112
-                  : 0,
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() {
-          _tab = i;
-          _mapOpened |= i == 1;
-        }),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Beranda',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Peta',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.campaign_outlined),
-            selectedIcon: Icon(Icons.campaign),
-            label: 'Berita',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.download_for_offline_outlined),
-            selectedIcon: Icon(Icons.download_for_offline),
-            label: 'Offline',
-          ),
-        ],
-      ),
-    );
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _live.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // The user may have moved while the app was in the background.
+    _live.refresh();
+    _live.locate();
+  }
+
+  void _go(AppTab tab) => setState(() {
+    _tab = tab;
+    _opened.add(tab);
+  });
+
+  void _openAlert(Map<String, dynamic> alert) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ActionPage(alert: alert, notCurrent: _live.notCurrent),
+    ),
+  );
+
+  Widget _menu(Future<String> Function() readText) => MainMenuButton(
+    api: widget.api,
+    session: widget.session,
+    onConsentChanged: widget.onConsentChanged,
+    readText: readText,
+  );
+
+  Widget _page(AppTab tab) => switch (tab) {
+    AppTab.home => HomePage(
+      live: _live,
+      onTab: _go,
+      onAlert: _openAlert,
+      menu: _menu,
+    ),
+    AppTab.map => NationalMapPage(
+      live: _live,
+      onAlert: _openAlert,
+      menu: _menu,
+    ),
+    AppTab.evacuation => EvacuationPage(
+      live: _live,
+      onAlert: _openAlert,
+      onDrill: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => DrillPage(api: widget.api)),
+      ),
+      menu: _menu,
+    ),
+    AppTab.news => NewsPage(api: widget.api, menu: _menu),
+    AppTab.alerts => AlertsPage(live: _live, onAlert: _openAlert, menu: _menu),
+  };
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Stack(
+      children: [
+        IndexedStack(
+          index: _tab.index,
+          children: [
+            for (final tab in AppTab.values)
+              _opened.contains(tab) ? _page(tab) : const SizedBox.shrink(),
+          ],
+        ),
+        Positioned.fill(
+          child: AssistantBubble(api: widget.api, session: widget.session),
+        ),
+      ],
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _tab.index,
+      onDestinationSelected: (i) => _go(AppTab.values[i]),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Beranda',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.map_outlined),
+          selectedIcon: Icon(Icons.map),
+          label: 'Peta',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.directions_run),
+          label: 'Evakuasi',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.campaign_outlined),
+          selectedIcon: Icon(Icons.campaign),
+          label: 'Berita',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.notifications_active_outlined),
+          selectedIcon: Icon(Icons.notifications_active),
+          label: 'Waspada',
+        ),
+      ],
+    ),
+  );
 }
 
 /// Short vibration on each tap when the user turns it on (UI-05).
