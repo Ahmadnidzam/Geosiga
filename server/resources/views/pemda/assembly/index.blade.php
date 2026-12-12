@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="eyebrow">{{ $region->name }}</p>
-            <h1 class="text-4xl mt-1">Titik kumpul</h1>
+            <h1 class="display text-4xl lg:text-6xl mt-1">Titik kumpul</h1>
             <p class="mt-2 max-w-xl text-ink-soft">Tujuan evakuasi yang dipakai aplikasi warga untuk menghitung rute. Ikut terunduh di paket evakuasi offline.</p>
         </div>
         <a href="{{ route('pemda.assembly.create') }}" class="btn-primary">Tambah titik kumpul</a>

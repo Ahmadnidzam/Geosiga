@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="eyebrow">Arahan pemda</p>
-            <h1 class="text-4xl mt-1">Panduan lokal</h1>
+            <h1 class="display text-4xl lg:text-6xl mt-1">Panduan lokal</h1>
             <p class="mt-2 max-w-xl text-ink-soft">Langkah khusus wilayah (jalur, kontak, kebiasaan setempat) yang ditampilkan di samping arahan umum saat ada peringatan.</p>
         </div>
         <a href="{{ route('pemda.guides.create') }}" class="btn-primary">Tulis panduan</a>

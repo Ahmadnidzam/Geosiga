@@ -1,24 +1,28 @@
 <x-layouts.public title="Unduh APK · GEOSIGA" description="Unduh aplikasi GEOSIGA untuk Android 13 ke atas.">
-    <section class="px-2 sm:px-4">
-        <div class="relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-forest text-white">
-            <img src="/img/merapi.webp" alt="" width="1493" height="640" class="absolute inset-0 -z-20 size-full object-cover">
-            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-basalt/95 via-basalt/75 to-basalt/20 max-lg:to-basalt/75"></div>
-            <div class="on-dark max-w-6xl mx-auto px-6 py-14 lg:py-16 grid lg:grid-cols-[1fr_auto] gap-14 items-center">
+    <section class="relative pb-10">
+        <svg aria-hidden="true" class="trail absolute inset-0 size-full max-lg:hidden" viewBox="0 0 1440 760" preserveAspectRatio="none" fill="none">
+            <path pathLength="1" vector-effect="non-scaling-stroke" d="M-10 470C110 360 260 370 330 450c10-150 260-200 400-70 60 60 70 130 30 130-60 0-30-290 200-350 190-50 340 80 490 240"/>
+        </svg>
+        <div class="wrap relative pt-10 lg:pt-14 grid lg:grid-cols-[1fr_auto] gap-14 items-center">
+            <div class="lg:self-stretch flex flex-col justify-between gap-12">
                 <div>
-                    <h1 class="!text-white text-5xl lg:text-7xl">Unduh GEOSIGA</h1>
-                    <p class="mt-4 text-lg">Android 13 ke atas{{ $apkMb ? " · {$apkMb} MB" : '' }}</p>
+                    <h1 class="display text-[clamp(3rem,9vw,8.5rem)]">Unduh<span class="block text-accent">Geosiga</span></h1>
+                    <p class="mt-5 text-lg">Android 13 ke atas{{ $apkMb ? " · {$apkMb} MB" : '' }}</p>
                     @if ($apkMb)
-                        <a href="/geosiga.apk" download class="btn-primary mt-8"><x-icon d="M12 3v12M7 10l5 5 5-5M4 20h16" />Unduh APK</a>
+                        <a href="/geosiga.apk" download class="btn-primary mt-7 !min-h-16 !px-12 text-lg">Unduh APK</a>
                     @else
-                        <p role="status" class="mt-8 inline-flex items-center min-h-12 px-6 rounded-full bg-white/15 font-bold">APK belum tersedia</p>
+                        <p role="status" class="mt-7 inline-flex items-center min-h-16 px-10 rounded-full border border-rule bg-white text-lg font-semibold text-ink-soft">APK belum tersedia</p>
                     @endif
-                    <ol class="mt-12 grid sm:grid-cols-3 gap-6 max-w-2xl">
-                        @foreach (['Unduh berkasnya', 'Buka, izinkan pemasangan', 'Pasang dan jalankan'] as $step)
-                            <li class="border-t border-white/30 pt-4"><span class="font-display font-bold text-3xl">{{ $loop->iteration }}</span><p class="mt-1">{{ $step }}</p></li>
-                        @endforeach
-                    </ol>
                 </div>
-                <x-phone class="mx-auto" />
+                <ol class="grid sm:grid-cols-3 max-sm:divide-y sm:divide-x divide-rule bg-white">
+                    @foreach (['Unduh berkasnya', 'Izinkan pemasangan', 'Pasang dan buka'] as $step)
+                        <li class="max-sm:py-3 max-sm:flex items-center gap-5 sm:px-6 sm:first:pl-0"><span class="block text-5xl font-medium">{{ $loop->iteration }}</span><span class="block sm:mt-2">{{ $step }}</span></li>
+                    @endforeach
+                </ol>
+            </div>
+            <div class="flex justify-center">
+                <x-phone class="relative z-10 mt-16" />
+                <x-phone screen="route" class="-ml-32 mb-16 max-sm:hidden" />
             </div>
         </div>
     </section>

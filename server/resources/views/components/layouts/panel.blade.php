@@ -12,14 +12,14 @@
 <body class="min-h-dvh lg:grid lg:grid-cols-[18rem_1fr]">
     <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn-primary">Lompat ke isi</a>
 
-    <header class="contours on-dark text-white m-2 lg:m-4 lg:mr-0 rounded-[2rem] lg:h-[calc(100dvh-2rem)] lg:sticky lg:top-4 flex flex-col overflow-hidden no-print">
+    <header class="border-b lg:border-b-0 lg:border-r border-rule lg:h-dvh lg:sticky lg:top-0 flex flex-col no-print">
         <div class="px-5 pt-4 lg:pt-6 pb-3 lg:pb-5 flex items-center gap-3 lg:block">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2.5 min-h-11 font-display font-bold text-2xl tracking-tight">
+            <a href="{{ route('landing') }}" class="flex items-center gap-2.5 min-h-11 font-bold text-xl">
                 <img src="/logo-geosiga.png" alt="" class="size-10 rounded-xl" width="40" height="40"><span class="max-lg:sr-only">GEOSIGA</span>
             </a>
             <div class="min-w-0 flex-1 lg:mt-5">
                 <p class="font-bold leading-snug">{{ auth()->user()->region->name }}</p>
-                <p class="text-sm text-white/75">Panel Pemda/BPBD · {{ auth()->user()->name }}</p>
+                <p class="text-sm text-ink-soft">Panel Pemda/BPBD · {{ auth()->user()->name }}</p>
             </div>
             <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
                 @csrf
@@ -43,13 +43,13 @@
                 </a>
             @endforeach
         </nav>
-        <form method="POST" action="{{ route('logout') }}" class="px-3 py-5 mt-auto hidden lg:block border-t border-white/10">
+        <form method="POST" action="{{ route('logout') }}" class="px-3 py-5 mt-auto hidden lg:block border-t border-rule">
             @csrf
             <button class="nav-link w-full"><x-icon :d="$exit" />Keluar</button>
         </form>
     </header>
 
-    <main id="isi" tabindex="-1" class="px-4 py-6 lg:px-8 lg:py-4 max-w-7xl min-w-0 w-full">
+    <main id="isi" tabindex="-1" class="px-4 py-6 lg:px-10 lg:py-9 max-w-7xl min-w-0 w-full">
         @if (session('status'))
             <p role="status" class="mb-6 sheet border-l-4 !border-l-accent px-4 py-3 font-bold">{{ session('status') }}</p>
         @endif

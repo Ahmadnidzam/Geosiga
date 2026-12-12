@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <p class="eyebrow">Pra-bencana</p>
-            <h1 class="text-4xl mt-1">Materi edukasi</h1>
+            <h1 class="display text-4xl lg:text-6xl mt-1">Materi edukasi</h1>
             <p class="mt-2 max-w-xl text-ink-soft">Tampil di menu Edukasi aplikasi warga dan bisa dibaca tanpa internet setelah terunduh.</p>
         </div>
         <a href="{{ route('pemda.education.create') }}" class="btn-primary">Tambah materi</a>

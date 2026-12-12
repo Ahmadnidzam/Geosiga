@@ -1,6 +1,6 @@
 <x-layouts.panel :title="$item->exists ? 'Ubah materi' : 'Tambah materi'">
     <a href="{{ route('pemda.education.index') }}" class="text-accent font-bold underline underline-offset-4">← Materi edukasi</a>
-    <h1 class="text-4xl mt-3">{{ $item->exists ? 'Ubah materi' : 'Tambah materi' }}</h1>
+    <h1 class="display text-4xl lg:text-6xl mt-3">{{ $item->exists ? 'Ubah materi' : 'Tambah materi' }}</h1>
     <form method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route('pemda.education.update', $item) : route('pemda.education.store') }}" class="mt-6 sheet p-5 lg:p-8 max-w-3xl space-y-5">
         @csrf
         @if ($item->exists) @method('PUT') @endif

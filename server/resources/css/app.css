@@ -1,7 +1,5 @@
 /* Self-hosted open-source fonts (OFL): no third-party font CDN at runtime. */
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource/atkinson-hyperlegible/400.css';
-@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource-variable/kumbh-sans';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 @import 'tailwindcss';
 
@@ -9,23 +7,22 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Travel-poster look (UI-09): the Merapi painting, forest ink, one brand-orange accent.
+ * UI-09, after the team's reference (Ronas IT, "Adventure Travel Booking Website"): white page,
+ * geometric capitals, outlined cards, one brand-orange accent and a hand-drawn trail.
  * Level colors (I-IV) are reserved for official status badges and always carry text.
  */
 @theme {
-    --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Kumbh Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-paper: #f1f5f4;
+    --color-paper: #ffffff;
     --color-sheet: #ffffff;
-    --color-rule: #d5dfdc;
-    --color-ink: #14251f;
-    --color-ink-soft: #4b5e57;
-    --color-basalt: #0f2c24;
-    --color-forest: #14382e;
-    --color-accent: #bb4a00;
-    --color-accent-strong: #943a00;
-    --color-accent-wash: #fbe9dd;
+    --color-rule: #e2e0df;
+    --color-ink: #1c1817;
+    --color-ink-soft: #5c5654;
+    --color-slate: #354450;
+    --color-accent: #c75000;
+    --color-accent-strong: #a03f00;
+    --color-accent-wash: #fdf1e9;
     --color-danger: #9b2c1f;
     --color-danger-wash: #f7e4df;
 
@@ -44,10 +41,9 @@
         line-height: 1.6;
     }
     h1, h2, h3 {
-        @apply font-display text-basalt;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        line-height: 1.08;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
         text-wrap: balance;
     }
     :focus-visible {
@@ -57,20 +53,36 @@
 }
 
 @layer components {
-    /* Contour lines: the region read as a survey sheet. */
-    .contours {
-        background-color: var(--color-forest);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32'%3E%3Cpath d='M0 16c53-18 107-18 160 0s107 18 160 0' fill='none' stroke='%23fff' stroke-opacity='.08' stroke-width='1.2'/%3E%3C/svg%3E");
+    .wrap {
+        @apply w-full max-w-[90rem] mx-auto px-5 lg:px-10;
+    }
+    .display {
+        @apply uppercase font-semibold;
+        letter-spacing: -0.035em;
+        word-spacing: 0.06em;
+        line-height: 0.98;
+        text-wrap: wrap;
     }
     .sheet {
-        @apply relative bg-sheet rounded-3xl;
-        box-shadow: 0 1px 2px rgb(15 44 36 / 0.06), 0 18px 40px -28px rgb(15 44 36 / 0.35);
+        @apply relative bg-sheet border border-rule rounded-2xl;
+    }
+    .trail path {
+        stroke: var(--color-accent);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+    }
+    .tilt {
+        @apply absolute w-40 h-44 rounded-2xl p-4 flex flex-col justify-between font-semibold leading-tight;
+    }
+    .glass {
+        @apply absolute rounded-2xl px-6 py-4 font-semibold bg-white/75 backdrop-blur-md;
     }
     .eyebrow {
         @apply text-sm font-bold text-ink-soft;
     }
-    .btn, .btn-primary, .btn-quiet, .btn-danger {
-        @apply inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full font-bold cursor-pointer transition-colors duration-150;
+    .btn, .btn-primary, .btn-outline, .btn-quiet, .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 min-h-12 px-7 rounded-full font-semibold cursor-pointer transition-colors duration-150;
         touch-action: manipulation;
     }
     /* Dark surfaces: the orange focus ring would not be visible there. */
@@ -79,6 +91,9 @@
     }
     .btn-primary {
         @apply bg-accent text-white hover:bg-accent-strong;
+    }
+    .btn-outline {
+        @apply border border-ink text-ink hover:bg-ink hover:text-white;
     }
     .btn-quiet {
         @apply border border-rule bg-sheet text-ink hover:border-ink-soft;
@@ -112,10 +127,10 @@
         @apply tabular-nums;
     }
     .nav-link {
-        @apply flex items-center gap-3 min-h-12 px-4 rounded-2xl text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150;
+        @apply flex items-center gap-3 min-h-12 px-4 rounded-full text-ink-soft hover:text-ink hover:bg-accent-wash transition-colors duration-150;
     }
     .nav-link[aria-current='page'] {
-        @apply text-forest bg-white font-bold;
+        @apply text-white bg-accent font-semibold;
     }
     .table-ledger {
         @apply w-full text-left border-collapse;
@@ -137,15 +152,22 @@
         .table-ledger caption { @apply block; }
     }
     .map {
-        @apply w-full rounded-2xl overflow-hidden border border-rule bg-[#e2eae7];
+        @apply w-full rounded-2xl overflow-hidden border border-rule bg-[#f0efee];
         min-height: 22rem;
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
-    /* Hero: the name rises from behind the mountain, once. */
-    .rise { animation: rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    /* The trail draws itself as its section scrolls in; browsers without view timelines show it whole. */
+    @supports (animation-timeline: view()) {
+        .trail path {
+            stroke-dasharray: 1;
+            animation: draw linear both;
+            animation-timeline: view();
+            animation-range: entry 20% cover 55%;
+        }
+    }
     .reveal {
         animation: reveal 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
@@ -153,8 +175,9 @@
     .reveal:nth-child(3) { animation-delay: 120ms; }
     .reveal:nth-child(4) { animation-delay: 180ms; }
 }
-@keyframes rise {
-    from { transform: translateY(150px); }
+@keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
 }
 @keyframes reveal {
     from { opacity: 0; transform: translateY(8px); }

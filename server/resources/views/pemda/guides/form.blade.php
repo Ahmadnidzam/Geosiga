@@ -1,6 +1,6 @@
 <x-layouts.panel :title="$item->exists ? 'Ubah panduan' : 'Tulis panduan'">
     <a href="{{ route('pemda.guides.index') }}" class="text-accent font-bold underline underline-offset-4">← Panduan lokal</a>
-    <h1 class="text-4xl mt-3">{{ $item->exists ? 'Ubah panduan' : 'Tulis panduan' }}</h1>
+    <h1 class="display text-4xl lg:text-6xl mt-3">{{ $item->exists ? 'Ubah panduan' : 'Tulis panduan' }}</h1>
     <form method="POST" action="{{ $item->exists ? route('pemda.guides.update', $item) : route('pemda.guides.store') }}" class="mt-6 sheet p-5 lg:p-8 max-w-3xl space-y-5">
         @csrf
         @if ($item->exists) @method('PUT') @endif

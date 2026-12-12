@@ -1,117 +1,109 @@
 @php
     $phases = [
-        ['Sebelum', 'Belajar dan berlatih.', 'sebelum', 'from-[#14382e]'],
-        ['Saat', 'Peringatan, langkah, rute.', 'saat', 'from-[#7a2b00]'],
-        ['Sesudah', 'Berita resmi terbaru.', 'sesudah', 'from-[#1d4a63]'],
-    ];
-    $features = [
-        ['Peringatan bertingkat', 'Suara, getar, layar penuh.', 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 8a9 9 0 0 1 3-5M21 8a9 9 0 0 0-3-5'],
-        ['Rute evakuasi', 'Menghindari zona bahaya PVMBG.', 'M6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4M8 19h7a4 4 0 0 0 0-8H9a3 3 0 0 1 0-6h7'],
-        ['Paket offline', 'Peta, rute, dan langkah tersimpan.', 'M12 3v12M7 10l5 5 5-5M4 20h16'],
-        ['Asisten AI', 'Menjawab dari data resmi.', 'M4 5h16v11H10l-5 4v-4H4zM9 10.5v.01M12 10.5v.01M15 10.5v.01'],
-        ['Untuk semua', 'Suara, teks besar, kontras tinggi.', 'M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4M4 8l8 2 8-2M12 10v5M12 15l-4 7M12 15l4 7'],
+        ['sebelum', 'Sebelum', 'Belajar dan berlatih.'],
+        ['saat', 'Saat', 'Peringatan, langkah, dan rute.'],
+        ['sesudah', 'Sesudah', 'Berita resmi terbaru.'],
     ];
     // Names only: PVMBG, Badan Geologi and ESDM logos are not allowed (Technical Provisions 8.5).
     $sources = [
-        'Data' => [
-            ['MAGMA Indonesia, PVMBG', 'https://magma.esdm.go.id'], ['BMKG', 'https://data.bmkg.go.id'],
-            ['BNPB', 'https://bnpb.go.id'], ['OpenStreetMap', 'https://www.openstreetmap.org/copyright'],
-        ],
-        'Teknologi' => [
-            ['Flutter', 'https://flutter.dev'], ['Laravel', 'https://laravel.com'], ['MapLibre', 'https://maplibre.org'],
-            ['llama.cpp', 'https://github.com/ggml-org/llama.cpp'], ['z.ai', 'https://z.ai'], ['Firebase', 'https://firebase.google.com'],
-        ],
+        ['MAGMA Indonesia', 'PVMBG', 'https://magma.esdm.go.id'], ['BMKG', 'Data Terbuka', 'https://data.bmkg.go.id'],
+        ['BNPB', 'Panduan', 'https://bnpb.go.id'], ['OpenStreetMap', 'Peta dan jalan', 'https://www.openstreetmap.org/copyright'],
     ];
-    $arrow = 'M12 3v12M7 10l5 5 5-5M4 20h16';
 @endphp
 <x-layouts.public title="GEOSIGA · Siap, pahami, selamat" description="Aplikasi pendamping warga saat bencana geologi. Data MAGMA Indonesia dan BMKG.">
-    <section class="px-2 sm:px-4">
-        <div class="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-forest h-[calc(100dvh-6rem)] min-h-[35rem] max-h-[50rem]">
-            <h1 class="sr-only">GEOSIGA</h1>
-            {{-- Sky, then the name, then the mountain cut-out: the name stands behind Merapi. --}}
-            @foreach ([
-                ['hidden [@media(min-aspect-ratio:3/2)]:block', 1493, 640, 'merapi', 226, 207, 930, '#fff'],
-                ['[@media(min-aspect-ratio:3/2)]:hidden', 756, 965, 'merapi-tegak', 530, 95, 425, 'var(--color-accent)'],
-            ] as [$show, $w, $h, $img, $y, $size, $len, $fill])
-                <svg aria-hidden="true" class="absolute inset-0 size-full {{ $show }}" viewBox="0 0 {{ $w }} {{ $h }}" preserveAspectRatio="xMidYMid slice">
-                    <image href="/img/{{ $img }}.webp" width="{{ $w }}" height="{{ $h }}"/>
-                    <text x="{{ $w / 2 }}" y="{{ $y }}" text-anchor="middle" textLength="{{ $len }}" font-size="{{ $size }}" font-weight="800" fill="{{ $fill }}" class="rise font-display">GEOSIGA</text>
-                    <image href="/img/{{ $img }}-depan.webp" width="{{ $w }}" height="{{ $h }}"/>
-                </svg>
-            @endforeach
-            <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-basalt/90 to-transparent"></div>
-
-            <div class="on-dark absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-10 flex flex-wrap items-end justify-between gap-6">
-                <div class="text-white">
-                    <p class="font-display font-bold text-4xl lg:text-5xl leading-none tracking-tight">Siap. Pahami. Selamat.</p>
-                    <p class="mt-3 text-lg text-white/90">Pendamping warga saat bencana geologi.</p>
-                    <a href="{{ route('download') }}" class="btn-primary mt-6"><x-icon :d="$arrow" />Unduh APK</a>
-                </div>
-                <div class="rounded-3xl bg-white p-5 w-full sm:w-[23rem] max-sm:hidden">@include('landing-status')</div>
+    <section class="wrap pt-8 lg:pt-10">
+        <div class="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+            <h1 class="display text-[clamp(2.9rem,10vw,10rem)]">Siap, pahami<span class="block text-accent">Selamat</span></h1>
+            <div class="w-full sm:w-[17rem] lg:pt-4">
+                <p class="text-lg leading-snug">Pendamping warga saat bencana geologi.</p>
+                <a href="{{ route('download') }}" class="btn-primary w-full mt-5 !min-h-16 text-lg">Unduh APK</a>
             </div>
         </div>
-        <div class="sheet mt-3 p-5 sm:hidden">@include('landing-status')</div>
+        <img src="/img/merapi.webp" alt="Lukisan Gunung Merapi dan sawah terasering" width="1493" height="640" fetchpriority="high"
+             class="mt-8 w-full h-[clamp(16rem,35vw,32rem)] object-cover object-[50%_40%] rounded-2xl lg:rounded-3xl">
     </section>
 
-    <section id="fitur" class="scroll-mt-4 max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
-        <h2 class="text-4xl lg:text-6xl max-w-xl">Menemani di setiap saat.</h2>
+    <section id="aplikasi" class="relative scroll-mt-4 mt-20 lg:mt-28">
+        {{-- One hand-drawn trail, passing behind the phones. --}}
+        <svg aria-hidden="true" class="trail absolute inset-0 size-full max-lg:hidden" viewBox="0 0 1440 760" preserveAspectRatio="none" fill="none">
+            <path pathLength="1" d="M-10 500C90 380 250 380 316 460c-10-170 260-250 420-100 70 70 90 130 50 130-70 0-40-290 190-360 190-50 330 80 480 250"/>
+        </svg>
+        <div class="wrap relative grid lg:grid-cols-[1fr_auto] gap-14 items-end">
+            <div class="lg:self-stretch flex flex-col justify-between gap-14 lg:gap-40">
+                <div>
+                    <h2 class="display text-[clamp(2.5rem,5.6vw,5.5rem)]">Tetap jalan<br>tanpa sinyal</h2>
+                    <p class="mt-5 text-lg">Peta, rute, dan langkah tersimpan di HP.</p>
+                    <a href="#fitur" class="btn-primary mt-7">Lihat fitur</a>
+                </div>
+                @include('landing-status')
+            </div>
+            <div class="flex justify-center">
+                <x-phone screen="route" class="relative z-10 sm:mt-24" />
+                <x-phone class="-ml-32 mb-24 max-sm:hidden" />
+            </div>
+        </div>
+    </section>
+
+    <section id="fitur" class="wrap scroll-mt-8 pt-24 lg:pt-36">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+            <h2 class="display text-[clamp(2.5rem,5.6vw,5.5rem)]">Menemani<br>setiap saat</h2>
+            <p class="text-lg max-w-56 lg:pb-2">Sebelum, saat, dan sesudah bencana.</p>
+        </div>
         <ul class="mt-10 grid md:grid-cols-3 gap-4">
-            @foreach ($phases as [$name, $text, $img, $tint])
-                <li class="relative isolate overflow-hidden rounded-[2rem] aspect-[4/5] flex items-end p-7 text-white bg-forest">
-                    <img src="/img/fase-{{ $img }}.webp" alt="" loading="lazy" width="960" height="1200" class="absolute inset-0 -z-20 size-full object-cover">
-                    <div class="absolute inset-0 -z-10 bg-gradient-to-t {{ $tint }} via-transparent to-transparent"></div>
-                    <div>
-                        <h3 class="!text-white text-4xl">{{ $name }}</h3>
-                        <p class="mt-2 text-lg">{{ $text }}</p>
-                    </div>
+            @foreach ($phases as [$img, $name, $text])
+                <li class="sheet p-3.5 pb-7">
+                    <img src="/img/fase-{{ $img }}.webp" alt="" loading="lazy" width="960" height="1200" class="w-full aspect-[1.08] object-cover object-[50%_65%] rounded-xl">
+                    <h3 class="mt-6 px-1 text-3xl font-medium">{{ $name }}</h3>
+                    <p class="mt-2 px-1 text-ink-soft">{{ $text }}</p>
                 </li>
             @endforeach
         </ul>
     </section>
 
-    <section id="aplikasi" class="scroll-mt-4 px-2 sm:px-4">
-        <div class="contours rounded-[2rem] sm:rounded-[2.5rem] text-white px-6 py-16 lg:p-20">
-            <div class="max-w-6xl mx-auto grid lg:grid-cols-[auto_1fr] gap-14 lg:gap-24 items-center">
-                <x-phone class="mx-auto" />
-                <div>
-                    <h2 class="!text-white text-4xl lg:text-6xl">Tetap berguna tanpa sinyal.</h2>
-                    <ul class="mt-10">
-                        @foreach ($features as [$name, $text, $icon])
-                            <li class="flex items-center gap-5 py-4 border-t border-white/15">
-                                <x-icon :d="$icon" class="size-7 text-[#ffb27d]" />
-                                <div class="sm:flex flex-1 items-baseline justify-between gap-6">
-                                    <h3 class="!text-white text-xl lg:text-2xl">{{ $name }}</h3>
-                                    <p class="text-white/80 sm:text-right">{{ $text }}</p>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
+    <section class="relative mt-24 lg:mt-36">
+        <svg aria-hidden="true" class="trail absolute inset-0 size-full max-lg:hidden" viewBox="0 0 1440 640" preserveAspectRatio="none" fill="none">
+            <path pathLength="1" d="M-10 430C60 250 250 120 440 130c220 10 330 190 300 430-10 50-60 40-50 0 30-60 290-20 370 50 80-70 260-90 400-30"/>
+        </svg>
+        <div class="wrap relative grid lg:grid-cols-2 gap-16 items-center">
+            <div class="relative mx-auto w-[17rem]">
+                <div aria-hidden="true" class="max-sm:hidden">
+                    <div class="tilt -left-32 top-16 -rotate-6 bg-accent text-white"><x-icon class="size-8" d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M3 8a9 9 0 0 1 3-5M21 8a9 9 0 0 0-3-5" /><span>Suara<br>dan getar</span></div>
+                    <div class="tilt -left-28 bottom-14 rotate-[9deg] bg-[#354450] text-white"><span class="text-4xl font-medium leading-none">A<span class="text-xl">a</span></span><span>Teks<br>besar</span></div>
                 </div>
+                <x-phone class="relative" />
+                <div aria-hidden="true" class="tilt max-sm:hidden -right-28 top-52 rotate-6 bg-[#aacad4]"><x-icon class="size-8" d="M4 5h16v11H10l-5 4v-4H4zM9 10.5v.01M12 10.5v.01M15 10.5v.01" /><span>Asisten<br>AI</span></div>
+            </div>
+            <div class="relative">
+                <h2 class="display text-[clamp(2.5rem,5vw,5rem)]">Satu aplikasi<br>untuk semua</h2>
+                <ul class="mt-7 text-lg divide-y divide-rule border-y border-rule bg-white max-w-lg">
+                    @foreach (['Peringatan' => 'Sesuai lokasi', 'Rute' => 'Menghindari zona PVMBG', 'Asisten AI' => 'Dari data resmi', 'Akses' => 'Suara, getar, teks besar'] as $name => $text)
+                        <li class="py-3 flex justify-between gap-6"><span class="font-semibold">{{ $name }}</span><span class="text-ink-soft text-right">{{ $text }}</span></li>
+                    @endforeach
+                </ul>
+                <a href="{{ route('download') }}" class="btn-primary mt-8">Unduh APK</a>
             </div>
         </div>
     </section>
 
-    <section id="sumber" class="scroll-mt-4 max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
-        <h2 class="text-4xl lg:text-6xl">Sumber dan teknologi.</h2>
-        @foreach ($sources as $group => $items)
-            <div class="mt-10 grid md:grid-cols-[10rem_1fr] gap-4 items-start">
-                <h3 class="text-xl md:pt-3">{{ $group }}</h3>
-                <ul class="flex flex-wrap gap-3">
-                    @foreach ($items as [$name, $url])
-                        <li><a href="{{ $url }}" target="_blank" rel="noopener" @class([
-                            'inline-flex items-center rounded-full bg-white border border-rule font-display font-bold text-basalt hover:border-accent hover:text-accent transition-colors duration-150',
-                            'min-h-16 px-7 text-xl lg:text-2xl' => $group === 'Data', 'min-h-12 px-5' => $group !== 'Data',
-                        ])>{{ $name }}<span class="sr-only"> (tab baru)</span></a></li>
-                    @endforeach
-                </ul>
-            </div>
-        @endforeach
+    <section id="sumber" class="wrap scroll-mt-8 pt-24 lg:pt-36">
+        <h2 class="display text-[clamp(2.5rem,5.6vw,5.5rem)]">Sumber data</h2>
+        <ul class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @foreach ($sources as [$name, $role, $url])
+                <li><a href="{{ $url }}" target="_blank" rel="noopener" class="sheet h-full min-h-28 lg:min-h-40 p-6 flex flex-col justify-between hover:border-accent transition-colors duration-150">
+                    <span class="text-2xl font-medium leading-tight">{{ $name }}</span><span class="text-ink-soft">{{ $role }}<span class="sr-only"> (tab baru)</span></span>
+                </a></li>
+            @endforeach
+        </ul>
     </section>
 
-    <section class="px-2 sm:px-4">
-        <div class="on-dark rounded-[2rem] sm:rounded-[2.5rem] bg-accent text-white px-6 py-14 lg:px-20 lg:py-20 flex flex-wrap items-center justify-between gap-8">
-            <h2 class="!text-white text-4xl lg:text-6xl max-w-2xl">Siapkan sebelum sinyal hilang.</h2>
-            <a href="{{ route('download') }}" class="btn bg-white text-accent hover:bg-accent-wash"><x-icon :d="$arrow" />Unduh APK</a>
+    <section class="wrap pt-24 lg:pt-36">
+        <div class="relative isolate overflow-hidden rounded-2xl lg:rounded-3xl min-h-[26rem] p-7 lg:p-12">
+            <img src="/img/merapi.webp" alt="" loading="lazy" width="1493" height="640" class="absolute inset-0 -z-20 size-full object-cover">
+            <div class="absolute inset-0 -z-10 bg-gradient-to-br from-white/75 to-transparent to-55%"></div>
+            <h2 class="display text-[clamp(2.5rem,5vw,5rem)]">Siapkan<br>sekarang</h2>
+            <a href="{{ route('download') }}" class="btn-primary mt-7">Unduh APK</a>
+            <p class="glass right-7 bottom-28 lg:right-12">Android 13+</p>
+            <p class="glass right-16 bottom-8 lg:right-36">Bisa offline</p>
         </div>
     </section>
 </x-layouts.public>

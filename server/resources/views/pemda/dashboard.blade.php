@@ -1,13 +1,12 @@
 <x-layouts.panel title="Ringkasan">
-    <div class="relative isolate overflow-hidden rounded-[2rem] bg-forest text-white p-6 lg:p-8 min-h-64 flex flex-wrap items-end justify-between gap-6">
-        <img src="/img/merapi.webp" alt="" width="1493" height="640" class="absolute inset-0 -z-20 size-full object-cover object-[50%_35%]">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/95 via-basalt/55 to-transparent"></div>
+    <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <div>
-            <p class="font-bold">Ringkasan situasi</p>
-            <h1 class="!text-white text-4xl lg:text-5xl mt-1">{{ $region->name }}</h1>
+            <p class="eyebrow">Ringkasan situasi</p>
+            <h1 class="display text-4xl lg:text-6xl mt-2">{{ $region->name }}</h1>
         </div>
-        <x-source-note :at="$fetchedAt" class="max-w-md !text-white" />
+        <x-source-note :at="$fetchedAt" class="max-w-sm" />
     </div>
+    <img src="/img/merapi.webp" alt="" width="1493" height="640" class="mt-6 w-full h-36 lg:h-48 object-cover object-[50%_32%] rounded-2xl">
 
     @if ($stale)
         <p role="alert" class="mt-6 sheet border-l-4 !border-l-danger px-4 py-3">
@@ -19,8 +18,8 @@
 
     {{-- Only while the region is affected: the residents page is closed otherwise. --}}
     @if ($threats && $stats['open_help'])
-        <section aria-label="Permintaan bantuan" class="on-dark mt-4 rounded-3xl bg-danger text-white p-5 lg:px-8 flex flex-wrap items-center justify-between gap-4">
-            <p class="font-display font-bold text-2xl">{{ number_format($stats['open_help'], 0, ',', '.') }} permintaan bantuan belum ditangani</p>
+        <section aria-label="Permintaan bantuan" class="on-dark mt-4 rounded-2xl bg-danger text-white p-5 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+            <p class="font-semibold text-2xl">{{ number_format($stats['open_help'], 0, ',', '.') }} permintaan bantuan belum ditangani</p>
             <a href="{{ route('pemda.residents') }}" class="btn bg-white text-danger hover:bg-danger-wash">Lihat dan hubungi</a>
         </section>
     @endif
@@ -33,7 +32,7 @@
             ['assembly_points', 'Titik kumpul', 'pemda.assembly.index'],
         ] as [$key, $label, $to])
             <a href="{{ route($to) }}" class="sheet p-5 lg:p-6 reveal hover:bg-accent-wash transition-colors duration-150">
-                <p class="data font-display font-bold text-5xl tracking-tight text-basalt">{{ number_format($stats[$key], 0, ',', '.') }}</p>
+                <p class="data font-medium text-5xl tracking-tight">{{ number_format($stats[$key], 0, ',', '.') }}</p>
                 <p class="mt-1 text-sm text-ink-soft">{{ $label }}</p>
             </a>
         @endforeach

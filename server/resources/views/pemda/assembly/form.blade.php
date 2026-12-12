@@ -1,6 +1,6 @@
 <x-layouts.panel :title="$item->exists ? 'Ubah titik kumpul' : 'Tambah titik kumpul'">
     <a href="{{ route('pemda.assembly.index') }}" class="text-accent font-bold underline underline-offset-4">← Titik kumpul</a>
-    <h1 class="text-4xl mt-3">{{ $item->exists ? 'Ubah titik kumpul' : 'Tambah titik kumpul' }}</h1>
+    <h1 class="display text-4xl lg:text-6xl mt-3">{{ $item->exists ? 'Ubah titik kumpul' : 'Tambah titik kumpul' }}</h1>
 
     <form method="POST" action="{{ $item->exists ? route('pemda.assembly.update', $item) : route('pemda.assembly.store') }}" class="mt-6 sheet p-5 lg:p-8 grid lg:grid-cols-[1fr_1.2fr] gap-8">
         @csrf

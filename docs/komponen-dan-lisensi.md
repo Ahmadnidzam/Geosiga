@@ -13,7 +13,7 @@ Dokumen ini memenuhi butir DOC-01 (Peraturan 10.5–10.6). Daftar dibuat 11 Des 
 | MapLibre GL JS | 6.22 | BSD-3-Clause | Peta di halaman pemda |
 | Tailwind CSS | 4 | MIT | Gaya halaman pemda (alat build) |
 | Vite | 8 | MIT | Build aset (alat build) |
-| Bricolage Grotesque, Atkinson Hyperlegible (@fontsource) | 5.3 | SIL OFL 1.1 | Fon, di-host sendiri |
+| Kumbh Sans (@fontsource) | 5.3 | SIL OFL 1.1 | Fon, di-host sendiri |
 
 ## Aplikasi Android (`mobile/`)
 

@@ -1,6 +1,6 @@
 <x-layouts.panel title="Warga terdampak">
     <p class="eyebrow">{{ $region->name }}</p>
-    <h1 class="text-4xl mt-1">Warga terdampak</h1>
+    <h1 class="display text-4xl lg:text-6xl mt-1">Warga terdampak</h1>
 
     <div class="mt-6 sheet border-l-4 !border-l-accent p-5 max-w-3xl">
         <p class="font-bold">Data pribadi, dilindungi UU PDP No. 27/2022.</p>
@@ -21,7 +21,7 @@
 
         <section aria-labelledby="map-h" class="mt-6 sheet p-6 no-print">
             <h2 id="map-h" class="text-2xl">Sebaran</h2>
-            <p class="text-sm text-ink-soft mt-1 flex flex-wrap items-center gap-x-2"><span class="inline-block size-3 rounded-full bg-danger align-middle"></span> minta bantuan · <span class="inline-block size-3 rounded-full bg-forest align-middle"></span> warga lain</p>
+            <p class="text-sm text-ink-soft mt-1 flex flex-wrap items-center gap-x-2"><span class="inline-block size-3 rounded-full bg-danger align-middle"></span> minta bantuan · <span class="inline-block size-3 rounded-full bg-slate align-middle"></span> warga lain</p>
             <div class="map mt-4" role="img" aria-label="Peta {{ $residents->count() }} warga; daftar lengkap ada di tabel di bawah"
                  data-map='@json(['boundary' => $region->boundary, 'points' => $points])'></div>
         </section>

@@ -4,7 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 // OpenFreeMap: open data (OpenStreetMap) and open-source tiles, no API key.
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
-const ACCENT = '#14382e';
+const ACCENT = '#354450';
 const DANGER = '#9b2c1f';
 
 function bounds(maplibregl, geometry) {

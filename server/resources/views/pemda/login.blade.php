@@ -9,22 +9,23 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh grid max-lg:grid-rows-[auto_1fr] lg:grid-cols-[1.2fr_1fr]">
-    <section class="on-dark relative isolate overflow-hidden m-2 lg:m-4 rounded-[2rem] lg:rounded-[2.5rem] text-white p-7 lg:p-12 min-h-64 flex flex-col justify-between gap-10 bg-forest">
+    <section class="relative isolate overflow-hidden m-3 lg:m-5 rounded-2xl lg:rounded-3xl p-6 lg:p-10 min-h-72 flex flex-col justify-between gap-10">
         <img src="/img/merapi.webp" alt="" width="1493" height="640" class="absolute inset-0 -z-20 size-full object-cover">
-        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-basalt/90 via-basalt/30 to-basalt/40"></div>
-        <a href="{{ route('landing') }}" class="self-start flex items-center gap-3 min-h-11 font-display font-bold text-xl">
-            <img src="/logo-geosiga.png" alt="" class="size-11 rounded-xl" width="44" height="44">GEOSIGA
-        </a>
+        <div class="absolute inset-x-0 top-0 -z-10 h-1/2 bg-gradient-to-b from-white/80 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink/90 to-transparent"></div>
         <div>
-            <h1 class="!text-white text-4xl lg:text-6xl">Panel Pemda/BPBD</h1>
-            <p class="mt-4 text-sm max-w-md">Status mengikuti MAGMA Indonesia (PVMBG) dan BMKG apa adanya. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG.</p>
+            <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5 min-h-11 font-bold text-lg">
+                <img src="/logo-geosiga.png" alt="" class="size-9 rounded-lg" width="36" height="36">GEOSIGA
+            </a>
+            <h1 class="display text-[clamp(2.5rem,5.6vw,5.5rem)] mt-3">Panel<br>Pemda/BPBD</h1>
         </div>
+        <p class="text-sm text-white max-w-md">Status mengikuti MAGMA Indonesia (PVMBG) dan BMKG apa adanya. GEOSIGA bukan kanal peringatan resmi PVMBG maupun BMKG.</p>
     </section>
 
     <main class="flex items-center justify-center px-6 py-12">
         <form method="POST" action="{{ url('/masuk') }}" class="w-full max-w-sm reveal" novalidate>
             @csrf
-            <h2 class="text-4xl">Masuk</h2>
+            <h2 class="display text-5xl">Masuk</h2>
             <p class="text-ink-soft mt-2">Akun dibuat admin GEOSIGA. Tidak ada pendaftaran mandiri.</p>
 
             <div class="mt-8">
