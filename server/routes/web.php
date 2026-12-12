@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Pemda;
 use App\Http\Middleware\EnsurePemdaRegion;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/pemda');
+Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/unduh', [LandingController::class, 'download'])->name('download');
 
 // Pemda/BPBD pages (AD-01, AD-02). No public registration: accounts come from `geosiga:user`.
 Route::middleware('guest')->group(function () {

@@ -60,6 +60,7 @@ Keputusan yang sudah diambil tim. Jangan ditanyakan ulang; perubahan dicatat seb
 | 13 Des 2026 | Rute di luar Magelang | Saat warga terdampak di luar Magelang, server menyiapkan jalan OpenStreetMap dan zona PVMBG di sekitar lokasinya (per petak, dipakai bersama), lalu HP mengunduhnya. Bila belum tersedia, aplikasi mengatakannya dan menampilkan langkah serta 112 |
 | 13 Des 2026 | Simulasi | Perlu internet; memakai peta, rute, dan arahan asli Kabupaten Magelang dengan posisi latihan di dalam KRB Merapi; semua layar berlabel SIMULASI; satu latihan untuk tiap jenis dan tingkat peringatan, latihan tsunami berisi langkah tanpa rute |
 | 13 Des 2026 | Keterangan sumber dan waktu | Diringkas, tidak dihapus (Ketentuan Teknis 8.1 dan 8.4): satu baris sumber dan keterangan bukan kanal resmi per layar, waktu terbit di tiap peringatan, waktu pembaruan di balik bulatan status dan tampil di baris sumber bila data tidak terkini. Daftar lengkap sumber dan teknologi di Pengaturan, berupa nama tanpa logo PVMBG/ESDM (8.5). Atribusi OpenStreetMap tetap di peta karena diwajibkan lisensinya |
+| 13 Des 2026 | Web publik | Landing page di `/`, unduhan APK di `/unduh`, teks singkat kecuali di panel pemda; stack tetap Blade + Tailwind. Pihak sumber data ditulis "Sumber dan teknologi", bukan "mitra", dan tanpa logo agar tidak memberi kesan layanan resmi (8.5). Aset gambar hanya yang bebas lisensi, buatan tim, atau milik organisasi sumbernya |
 
 ## Belum diputuskan
 

@@ -21,24 +21,24 @@
 
         <section aria-labelledby="map-h" class="mt-6 sheet p-6 no-print">
             <h2 id="map-h" class="text-2xl">Sebaran</h2>
-            <p class="text-sm text-ink-soft mt-1"><span class="inline-block size-3 rounded-full bg-danger align-middle"></span> minta bantuan · <span class="inline-block size-3 rounded-full bg-accent align-middle"></span> warga lain</p>
+            <p class="text-sm text-ink-soft mt-1 flex flex-wrap items-center gap-x-2"><span class="inline-block size-3 rounded-full bg-danger align-middle"></span> minta bantuan · <span class="inline-block size-3 rounded-full bg-forest align-middle"></span> warga lain</p>
             <div class="map mt-4" role="img" aria-label="Peta {{ $residents->count() }} warga; daftar lengkap ada di tabel di bawah"
                  data-map='@json(['boundary' => $region->boundary, 'points' => $points])'></div>
         </section>
 
         <div class="mt-6 sheet overflow-x-auto no-print">
             <table class="table-ledger">
-                <caption class="text-left px-3 pt-4 pb-2 font-bold">{{ $residents->count() }} warga, yang minta bantuan di atas</caption>
+                <caption class="text-left px-5 pt-5 pb-2 font-bold">{{ $residents->count() }} warga, yang minta bantuan di atas</caption>
                 <thead><tr><th scope="col">Nama</th><th scope="col">Nomor HP</th><th scope="col">Lokasi terakhir</th><th scope="col">Bantuan</th></tr></thead>
                 <tbody>
                     @forelse ($residents as $d)
                         @php $help = $d->helpRequests->first(); @endphp
                         <tr @class(['bg-danger-wash' => $help])>
-                            <td class="font-bold">{{ $d->name ?? 'Tanpa nama' }}</td>
-                            <td class="data">@if ($d->phone) <a href="tel:{{ $d->phone }}" class="text-accent underline underline-offset-4">{{ $d->phone }}</a> @else <span class="text-ink-soft">Belum terverifikasi</span> @endif</td>
-                            <td class="data text-sm">{{ number_format($d->latitude, 5) }}, {{ number_format($d->longitude, 5) }}<br>
-                                <span class="text-ink-soft">{{ $d->location_at?->timezone('Asia/Jakarta')->format('d/m H.i') ?? '—' }}</span></td>
-                            <td>
+                            <td class="font-bold max-sm:!text-lg">{{ $d->name ?? 'Tanpa nama' }}</td>
+                            <td class="data" data-label="Nomor HP">@if ($d->phone) <a href="tel:{{ $d->phone }}" class="text-accent underline underline-offset-4">{{ $d->phone }}</a> @else <span class="text-ink-soft">Belum terverifikasi</span> @endif</td>
+                            <td class="data text-sm" data-label="Lokasi terakhir"><div>{{ number_format($d->latitude, 5) }}, {{ number_format($d->longitude, 5) }}<br>
+                                <span class="text-ink-soft">{{ $d->location_at?->timezone('Asia/Jakarta')->format('d/m H.i') ?? '—' }}</span></div></td>
+                            <td data-label="Bantuan"><div>
                                 @if ($help)
                                     <p class="font-bold text-danger">Minta bantuan</p>
                                     <p class="data text-sm">{{ $help->created_at->timezone('Asia/Jakarta')->format('d/m H.i') }} WIB</p>
@@ -46,7 +46,7 @@
                                         @csrf <button class="btn-quiet">Tandai ditangani</button>
                                     </form>
                                 @else — @endif
-                            </td>
+                            </div></td>
                         </tr>
                     @empty
                         <tr><td colspan="4" class="py-10 text-center text-ink-soft">Belum ada warga di wilayah ini yang menyetujui berbagi data.</td></tr>

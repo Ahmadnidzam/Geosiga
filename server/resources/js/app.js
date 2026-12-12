@@ -1,7 +1,10 @@
+// MapLibre 6 cannot find its worker in a bundled build unless it is told the URL.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
 // OpenFreeMap: open data (OpenStreetMap) and open-source tiles, no API key.
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
-const ACCENT = '#234a7a';
+const ACCENT = '#14382e';
 const DANGER = '#9b2c1f';
 
 function bounds(maplibregl, geometry) {
@@ -13,7 +16,7 @@ function bounds(maplibregl, geometry) {
 
 function marker(maplibregl, map, point, color) {
     const el = document.createElement('div');
-    el.style.cssText = `width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #fbf8f1;box-shadow:0 0 0 1px ${color}`;
+    el.style.cssText = `width:16px;height:16px;border-radius:50%;background:${color};border:3px solid #ffffff;box-shadow:0 0 0 1px ${color}`;
     const popup = point.label ? new maplibregl.Popup({ offset: 12 }).setText(point.label) : null;
     return new maplibregl.Marker({ element: el }).setLngLat([point.lng, point.lat]).setPopup(popup).addTo(map);
 }
@@ -21,7 +24,10 @@ function marker(maplibregl, map, point, color) {
 // <div data-map='{"boundary":{...},"points":[{lat,lng,label,kind}],"pick":"#lat,#lng"}'>
 const mapEls = document.querySelectorAll('[data-map]');
 // Map library is only downloaded on pages that show a map.
-if (mapEls.length) import('maplibre-gl').then((maplibregl) => mapEls.forEach((el) => initMap(maplibregl, el)));
+if (mapEls.length) import('maplibre-gl').then((maplibregl) => {
+    maplibregl.setWorkerUrl(workerUrl);
+    mapEls.forEach((el) => initMap(maplibregl, el));
+});
 
 function initMap(maplibregl, el) {
     const cfg = JSON.parse(el.dataset.map);
@@ -50,6 +56,9 @@ function initMap(maplibregl, el) {
         });
     }
 }
+
+// Phones: the panel menu scrolls sideways; keep the current page visible.
+document.querySelector('nav [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 
 // Confirm destructive actions (forms carry data-confirm).
 document.addEventListener('submit', (e) => {

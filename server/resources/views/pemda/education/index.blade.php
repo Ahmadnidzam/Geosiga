@@ -15,9 +15,9 @@
                 @forelse ($items as $m)
                     <tr>
                         <td class="font-bold">{{ $m->title }}</td>
-                        <td>{{ $kinds[$m->kind] ?? 'Umum' }}</td>
-                        <td class="data text-sm">{{ $m->file_mime ? strtoupper(Str::after($m->file_mime, '/')).' · '.number_format($m->file_size / 1024, 0, ',', '.').' KB' : '—' }}</td>
-                        <td class="data text-sm">{{ $m->updated_at->timezone('Asia/Jakarta')->format('d/m/Y') }}</td>
+                        <td data-label="Jenis">{{ $kinds[$m->kind] ?? 'Umum' }}</td>
+                        <td class="data text-sm" data-label="Lampiran">{{ $m->file_mime ? strtoupper(Str::after($m->file_mime, '/')).' · '.number_format($m->file_size / 1024, 0, ',', '.').' KB' : '—' }}</td>
+                        <td class="data text-sm" data-label="Diperbarui">{{ $m->updated_at->timezone('Asia/Jakarta')->format('d/m/Y') }}</td>
                         <td class="text-right"><a href="{{ route('pemda.education.edit', $m) }}" class="btn-quiet">Ubah<span class="sr-only"> {{ $m->title }}</span></a></td>
                     </tr>
                 @empty

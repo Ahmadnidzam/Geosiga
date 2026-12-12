@@ -1,8 +1,7 @@
 /* Self-hosted open-source fonts (OFL): no third-party font CDN at runtime. */
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource/atkinson-hyperlegible/400.css';
 @import '@fontsource/atkinson-hyperlegible/700.css';
-@import '@fontsource/jetbrains-mono/400.css';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 @import 'tailwindcss';
 
@@ -10,23 +9,23 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * "Lembar lapangan": warm survey paper, basalt ink, one ink-blue accent.
+ * Travel-poster look (UI-09): the Merapi painting, forest ink, one brand-orange accent.
  * Level colors (I-IV) are reserved for official status badges and always carry text.
  */
 @theme {
     --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Fraunces Variable', Georgia, serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-paper: #f4efe4;
-    --color-sheet: #fbf8f1;
-    --color-rule: #d8cfbd;
-    --color-ink: #1f1d1a;
-    --color-ink-soft: #57524a;
-    --color-basalt: #2a2724;
-    --color-accent: #234a7a;
-    --color-accent-strong: #173459;
-    --color-accent-wash: #e3e9f1;
+    --color-paper: #f1f5f4;
+    --color-sheet: #ffffff;
+    --color-rule: #d5dfdc;
+    --color-ink: #14251f;
+    --color-ink-soft: #4b5e57;
+    --color-basalt: #0f2c24;
+    --color-forest: #14382e;
+    --color-accent: #bb4a00;
+    --color-accent-strong: #943a00;
+    --color-accent-wash: #fbe9dd;
     --color-danger: #9b2c1f;
     --color-danger-wash: #f7e4df;
 
@@ -46,8 +45,10 @@
     }
     h1, h2, h3 {
         @apply font-display text-basalt;
-        font-variation-settings: 'opsz' 72, 'SOFT' 30;
-        letter-spacing: -0.01em;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.08;
+        text-wrap: balance;
     }
     :focus-visible {
         outline: 3px solid var(--color-accent);
@@ -58,19 +59,23 @@
 @layer components {
     /* Contour lines: the region read as a survey sheet. */
     .contours {
-        background-color: var(--color-basalt);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Cg fill='none' stroke='%23f4efe4' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M-20 130c40-30 70-34 110-22s70 14 110-12 80-30 140-8'/%3E%3Cpath d='M-20 110c40-28 76-32 112-20s66 10 104-14 86-26 144-6'/%3E%3Cpath d='M-20 88c44-26 80-28 114-16s62 6 98-16 90-22 148-4'/%3E%3Cpath d='M-20 64c48-22 84-24 116-12s58 2 92-18 94-18 152-2'/%3E%3Cpath d='M-20 40c52-18 88-20 118-8s54-2 86-20 98-14 156 0'/%3E%3Cpath d='M-20 16c56-14 92-16 120-4s50-6 80-22 102-10 160 2'/%3E%3C/g%3E%3C/svg%3E");
+        background-color: var(--color-forest);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='32'%3E%3Cpath d='M0 16c53-18 107-18 160 0s107 18 160 0' fill='none' stroke='%23fff' stroke-opacity='.08' stroke-width='1.2'/%3E%3C/svg%3E");
     }
     .sheet {
-        @apply bg-sheet border border-rule rounded-sm;
-        box-shadow: 0 1px 0 var(--color-rule), 0 12px 24px -18px rgb(42 39 36 / 0.35);
+        @apply relative bg-sheet rounded-3xl;
+        box-shadow: 0 1px 2px rgb(15 44 36 / 0.06), 0 18px 40px -28px rgb(15 44 36 / 0.35);
     }
     .eyebrow {
-        @apply font-mono text-xs uppercase tracking-[0.14em] text-ink-soft;
+        @apply text-sm font-bold text-ink-soft;
     }
     .btn, .btn-primary, .btn-quiet, .btn-danger {
-        @apply inline-flex items-center justify-center gap-2 min-h-11 px-5 rounded-sm font-bold cursor-pointer transition-colors duration-150;
+        @apply inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full font-bold cursor-pointer transition-colors duration-150;
         touch-action: manipulation;
+    }
+    /* Dark surfaces: the orange focus ring would not be visible there. */
+    .on-dark :focus-visible {
+        outline-color: white;
     }
     .btn-primary {
         @apply bg-accent text-white hover:bg-accent-strong;
@@ -82,7 +87,7 @@
         @apply border border-danger text-danger bg-sheet hover:bg-danger-wash;
     }
     .field {
-        @apply block w-full min-h-11 px-3 py-2 rounded-sm border border-ink-soft/50 bg-white text-ink;
+        @apply block w-full min-h-11 px-3 py-2 rounded-xl border border-ink-soft/50 bg-white text-ink;
     }
     .field:focus-visible {
         outline-offset: 0;
@@ -97,44 +102,59 @@
         @apply text-sm text-danger mt-1 font-bold;
     }
     .level {
-        @apply inline-flex items-center gap-2 px-2.5 py-1 rounded-sm font-bold text-sm border;
+        @apply inline-flex items-center gap-2 px-3 py-1 rounded-full font-bold text-sm border;
     }
     .level-1 { @apply bg-level-1 text-white border-level-1; }
     .level-2 { @apply bg-level-2 text-ink border-[#c99a12]; }
     .level-3 { @apply bg-level-3 text-ink border-[#b24f10]; }
     .level-4 { @apply bg-level-4 text-white border-level-4; }
     .data {
-        @apply font-mono tabular-nums;
+        @apply tabular-nums;
     }
     .nav-link {
-        @apply flex items-center gap-3 min-h-11 px-3 rounded-sm text-paper/80 hover:text-paper hover:bg-white/5;
+        @apply flex items-center gap-3 min-h-12 px-4 rounded-2xl text-white/80 hover:text-white hover:bg-white/10 transition-colors duration-150;
     }
     .nav-link[aria-current='page'] {
-        @apply text-paper bg-white/10;
-        box-shadow: inset 3px 0 0 var(--color-paper);
+        @apply text-forest bg-white font-bold;
     }
     .table-ledger {
         @apply w-full text-left border-collapse;
     }
     .table-ledger th {
-        @apply font-mono text-xs uppercase tracking-[0.14em] text-ink-soft font-normal py-2 px-3 border-b-2 border-basalt;
+        @apply text-sm text-ink-soft font-bold py-3 px-5 border-b border-rule;
     }
     .table-ledger td {
-        @apply py-3 px-3 border-b border-rule align-top;
+        @apply py-4 px-5 border-b border-rule align-top;
+    }
+    /* Phones: each row becomes a block with its column name, so nothing is cut off. */
+    @media (width < 40rem) {
+        .table-ledger thead { @apply sr-only; }
+        .table-ledger tr { @apply block p-5 border-b border-rule; }
+        .table-ledger tr:last-child { @apply border-b-0; }
+        .table-ledger td { @apply flex justify-between gap-4 p-0 py-1.5 border-0 text-left; }
+        .table-ledger td[data-label]::before { content: attr(data-label); @apply font-bold text-sm text-ink-soft shrink-0; }
+        .table-ledger td > div { @apply min-w-0 text-right; }
+        .table-ledger caption { @apply block; }
     }
     .map {
-        @apply w-full rounded-sm border border-rule bg-[#e9e3d6];
+        @apply w-full rounded-2xl overflow-hidden border border-rule bg-[#e2eae7];
         min-height: 22rem;
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    /* Hero: the name rises from behind the mountain, once. */
+    .rise { animation: rise 1100ms cubic-bezier(0.16, 1, 0.3, 1) both; }
     .reveal {
         animation: reveal 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
     .reveal:nth-child(2) { animation-delay: 60ms; }
     .reveal:nth-child(3) { animation-delay: 120ms; }
     .reveal:nth-child(4) { animation-delay: 180ms; }
+}
+@keyframes rise {
+    from { transform: translateY(150px); }
 }
 @keyframes reveal {
     from { opacity: 0; transform: translateY(8px); }
