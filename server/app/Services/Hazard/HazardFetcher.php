@@ -30,7 +30,8 @@ class HazardFetcher
         'magma.press-release' => 5,
         'magma.earthquake-review' => 5,
         'magma.volcano-report' => 5,
-        'bmkg.earthquake' => 1,
+        // shortcut: BMKG moved data.bmkg.go.id JSON to an HTML page on 12 Dec 2026; poll rarely, back to 1 when restored.
+        'bmkg.earthquake' => 10,
         'bmkg.weather' => 1,
     ];
 

@@ -4,6 +4,7 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 12 Des 2026
 
+- OPS-02: cek kesehatan produksi menemukan load 16–18 di VPS 1 CPU, 24 `schedule:run` menumpuk (task berjalan berurutan di depan, tiap task makin lambat karena CPU penuh), API 16–63 detik, `/api/news` 504, `queue:work` 3× SIGKILL, error cURL 35/28 ke MAGMA/BMKG. Perbaikan: semua task terjadwal `runInBackground()` dengan masa mutex pendek (`routes/console.php`); proses menumpuk dihentikan + `schedule:clear-cache`; `opcache.enable_cli` dinyalakan di VPS. BMKG memindahkan `data.bmkg.go.id` (JSON gempa) ke halaman HTML ber-challenge sejak 12 Des, tanpa pengganti JSON: `bmkg.earthquake` dijarangkan ke tiap 10 menit (`HazardFetcher::TASKS`) dan tetap tampil `stale` apa adanya. Uji server 80 lulus.
 - BE-13: mode cloud SMS Gateway for Android (`https://api.sms-gate.app/3rdparty/v1`, keputusan 12 Des); `SmsGateway` kini `POST {url}/messages` sesuai dokumentasi (sebelumnya `/message`), komentar `config/services.php` dan uji `DeviceApiTest` disesuaikan. Kredensial gateway diisi pengguna langsung di `.env` VPS. Aplikasi gateway capcom6 v1.79.6 (APK resmi GitHub) dipasang lewat USB; lisensi aplikasi dan server relai dicek (Apache-2.0) dan dicatat di `docs/komponen-dan-lisensi.md` (DOC-01).
 
 ## 11 Des 2026
