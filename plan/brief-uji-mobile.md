@@ -50,46 +50,43 @@ Isi kolom Hasil dengan Lulus, Gagal (beserta penjelasan singkat), atau Tidak diu
 | A2 | Lanjutkan | Layar persetujuan privasi tampil di dalam alur intro. Ada tiga centang terpisah; tombol aktif hanya bila centang peringatan dan 18+ dicentang. | |
 | A3 | Setujui lokasi | Tampil "Sebelum mulai": bukan kanal resmi, paket tersimpan otomatis, 112. Ada tombol izin Notifikasi, Lokasi, dan Mikrofon (opsional). Tiap tombol memunculkan dialog izin sistem, lalu berubah menjadi centang. Tidak ada teks yang terpotong. | |
 | A3b | Ulangi A1–A3 tetapi tolak lokasi (pilih wilayah manual) | Baris izin Lokasi tidak tampil. | |
-| A4a | Tekan Lanjut saat memakai Wi-Fi | Unduhan AI luring mulai sendiri dan persennya naik. "Lanjut, unduh di latar" membuka beranda, dan unduhan tetap berjalan (lihat tab Offline). | |
-| A4b | Instal baru memakai data seluler saja (Wi-Fi mati) | Unduhan tetap mulai sendiri, dengan teks "memakai data seluler". | |
+| A4a | Tekan Lanjut saat memakai Wi-Fi | Beranda terbuka. Unduhan AI offline berjalan di latar; persennya hanya terlihat di Pengaturan → AI offline. | |
+| A4b | Instal baru memakai data seluler saja (Wi-Fi mati) | Unduhan tidak mulai sendiri; tombol "Unduh (1,2 GB)" ada di Pengaturan → AI offline. | |
 | A5 | Tutup lalu buka lagi | Intro singkat. Persetujuan dan "Sebelum mulai" tidak muncul lagi. AI berstatus "siap" bila unduhan sudah selesai. | |
 | A6 | Matikan server, buka aplikasi | Langkah tertulis "salinan tersimpan, bukan data terkini" atau "tidak tersedia". Tombol "Lewati" masuk ke aplikasi. | |
 
-### B. Beranda (MB-02, UI-02)
+### B. Beranda (MB-02, UI-07)
 
 | ID | Langkah | Yang diharapkan | Hasil |
 |---|---|---|---|
-| B1 | Bandingkan kartu status dengan `GET /api/status` | Nama gunung dan teks status sama persis, misalnya "Level III (Siaga)". Ada tanggal berlaku, waktu diperbarui, dan "Sumber: MAGMA Indonesia, PVMBG · bukan kanal peringatan resmi". | |
-| B2 | Logo di bar atas | Logo putih terlihat jelas di atas bar oranye. | |
-| B3 | Ketuk 6 pintasan satu per satu | Masing-masing membuka Peta Risiko, Jalur Evakuasi, Paket Offline, Edukasi, Asisten AI, dan lembar Kontak Darurat (112). | |
-| B4 | Matikan server, tarik untuk memuat ulang | Muncul snackbar "Data tidak terkini". Kartu status dan footer menampilkan "TIDAK TERKINI". | |
-| B5 | Tombol SOS (bila setuju) | Dialog konfirmasi muncul. Setelah "Ya", tampil pesan dari server atau pengingat 112. | |
+| B1 | Buka aplikasi jauh dari kejadian, GPS menyala | Kartu hijau "Aman", waktu diperbarui, waktu lokasi dicek, sumber, dan "bukan kanal peringatan resmi". Panel "Apa yang harus saya lakukan?" tidak ada. | |
+| B2 | Build debug dengan `GEOSIGA_DEV_LOCATION=-7.55,110.30` (dekat Merapi) | Kartu berwarna "Bencana di sekitar Anda" dengan status resmi Merapi; panel tindakan muncul dan membuka tab Evakuasi. | |
+| B3 | Ketuk 7 pintasan satu per satu | Peta Risiko, Jalur Evakuasi, Gunung Api, Waspada, Edukasi, Simulasi, Berita terbuka. | |
+| B4 | Matikan internet, tarik untuk memuat ulang | "TIDAK TERKINI" muncul dan tulisan "Aman" hilang. | |
+| B5 | Tolak izin lokasi atau matikan GPS pada instal baru | "Keadaan sekitar belum diketahui", bukan "Aman". | |
+| B6 | Berita terbaru dan Edukasi di beranda | Paling banyak 5 kartu berita dengan waktu terbit; ketukan membuka sumber asli. | |
+| B7 | Halaman Gunung Api dan tab Waspada | Jumlah per level dan per kategori benar; status sama persis dengan `GET /api/status`; ketukan pada angka menyaring daftar. | |
 
 ### C. Checklist Aksi dan Peringatan Darurat (MB-03, UI-02)
 
 | ID | Langkah | Yang diharapkan | Hasil |
 |---|---|---|---|
 | C1 | Buka peringatan aktif tingkat 1–2 | Judul "Checklist Aksi", kotak status berisi status resmi, langkah bercentang beserta label dan sumber, panduan pemda sebagai kartu tips, Telepon 112, serta sumber dan waktu terbit. | |
-| C2 | Profil → Latihan (simulasi), pilih skenario tingkat tertinggi | Layar merah penuh berlabel "SIMULASI", sirene berdenyut, "PERINGATAN DARURAT", status besar, Langkah Cepat (maksimal 3), "Saya Mengerti" membuka checklist. Tidak ada tombol Simpan. | |
+| C2 | Beranda → Simulasi (perlu internet), pilih skenario tingkat tertinggi | Layar merah penuh berlabel "SIMULASI", sirene berdenyut, "PERINGATAN DARURAT", status besar, Langkah Cepat (maksimal 3), "Saya Mengerti" membuka checklist. Tidak ada tombol Simpan. | |
 | C3 | Aktifkan "Hapus animasi" di Opsi pengembang HP lalu ulangi C2 | Sirene tidak berdenyut. | |
 | C4 | Mode pesawat, buka peringatan dari beranda | Langkah tetap tampil dari paket tersimpan dan footer menampilkan "DATA TIDAK TERKINI". | |
 
-### D. Peta dan rute luring (U-02, MB-14)
+### D. Peta dan evakuasi (MB-14, MB-18, UI-07)
 
 | ID | Langkah | Yang diharapkan | Hasil |
 |---|---|---|---|
-| D1 | Tab Peta, GPS menyala | Peta Magelang tampil dengan titik biru posisi, rute ke titik aman terdekat, jarak dan waktu, serta langkah belokan. Tab Peta tidak punya tombol kembali. | |
-| D2 | Tombol lapisan | Lapisan zona PVMBG dan legendanya tampil apa adanya (tidak ada zona buatan sendiri). | |
-| D3 | Mode pesawat, buka Peta | Rute tetap dihitung di HP. | |
-| D4 | GPS mati | Pesan "Lokasi Anda belum didapat" dan tombol "Coba lagi". | |
-| D5 | (Opsional) build dengan `GEOSIGA_DEV_LOCATION` di dalam KRB | Muncul keterangan "berada di dalam zona bahaya menurut peta PVMBG" dan rute keluar zona. | |
-
-### E. Paket Offline (MB-05, UI-02)
-
-| ID | Langkah | Yang diharapkan | Hasil |
-|---|---|---|---|
-| E1 | Tab Offline | Status paket, waktu simpan, daftar isi dengan centang, tombol "Perbarui paket", dan kartu AI luring. | |
-| E2 | Perbarui paket saat online, lalu saat mode pesawat | Online: "Paket diperbarui." Luring: "paket lama tetap tersimpan." | |
+| D1 | Tab Peta saat online | Seluruh Indonesia: gunung api berwarna sesuai level, gempa, wilayah cuaca, titik kumpul, zona PVMBG. Tanpa rute. | |
+| D2 | Tombol lapisan | Semua lapisan bisa dinyalakan dan legendanya tampil apa adanya dari PVMBG. | |
+| D3 | Tab Peta saat mode pesawat | Keterangan bahwa zona belum bisa dimuat; tidak ada zona lama yang tampil sebagai terkini. | |
+| D4 | Tab Evakuasi, tidak terdampak | "Tidak ada bencana di sekitar Anda". | |
+| D5 | Tab Evakuasi dengan `GEOSIGA_DEV_LOCATION=-7.57,110.385` | Langkah, "Yang perlu disiapkan", keterangan berada di dalam zona PVMBG, dan rute keluar zona. Setelah paket tersimpan, rute tetap ada saat mode pesawat. | |
+| D6 | Seperti D5 di dekat Semeru (`-8.15,112.95`) | Mula-mula "Menyiapkan peta jalan dan zona"; beberapa menit kemudian rute muncul sendiri. | |
+| D7 | Simulasi → gunung api siaga → Lihat rute → Mulai | Penanda berjalan sendiri di sepanjang rute, belokan dibacakan, semua layar berlabel SIMULASI. | |
 
 ### F. Asisten AI (MB-06, MB-13, UI-03, U-01)
 
@@ -99,7 +96,7 @@ Isi kolom Hasil dengan Lulus, Gagal (beserta penjelasan singkat), atau Tidak diu
 | F2 | Ketuk mikrofon, izinkan, ucapkan "apa yang harus saya lakukan" | Ucapan berubah menjadi teks di kolom lalu terkirim otomatis; tombol berubah menjadi Stop saat mendengar. Bila pengenal suara tidak ada, muncul pesan yang jelas. | |
 | F3 | Mode pesawat dan model sudah terunduh: ketik pertanyaan bebas | Label "ASISTEN LURING (AI LURING + ATURAN)" dan isi jawaban dari data tersimpan. Catat waktu jawab. | |
 | F4 | Mode pesawat, tombol pertanyaan cepat | Jawaban dari aturan, berlabel bukan data terkini bila memang tidak terkini. | |
-| F5 | Kartu AI luring → "Hapus model" | Ruang 1,2 GB kembali; F3 kini memakai aturan saja. | |
+| F5 | Pengaturan → AI offline → "Hapus model" | Ruang 1,2 GB kembali; F3 kini memakai aturan saja. | |
 | F6 | Mikrofon saat mode pesawat | Catat apakah pengenal suara bawaan HP bisa bekerja luring (bahasa Indonesia luring perlu diunduh di pengaturan HP). | |
 
 ### G. Notifikasi dan push (MB-04, MB-05)

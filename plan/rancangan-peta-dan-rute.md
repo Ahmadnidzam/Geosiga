@@ -1,6 +1,6 @@
 # Rancangan: Pustaka Peta, Rute Evakuasi, dan Peta Dasar Luring
 
-> **Pembaruan 11 Des 2026:** rute dihitung di HP dengan A* atas graf jalan OSM yang dibundel (GraphHopper di server opsional), peta dasar vektor sederhana dengan flutter_map, mode jalan kaki dan motor. Lihat `plan/PM/KEPUTUSAN.md`.
+> **Pembaruan 11 Des 2026:** rute dihitung di HP dengan A* atas graf jalan OSM yang dibundel (GraphHopper di server opsional), peta dasar vektor sederhana dengan flutter_map, mode jalan kaki saja (13 Des 2026). Lihat `plan/PM/KEPUTUSAN.md`.
 >
 > Status: arah rancangan disetujui 10 Desember 2026. Belum ada yang dibangun atau diuji. Bagian bertanda **(usulan)** masih perlu disetujui.
 > Rujukan: `plan/PRD-geosiga.md` (bagian Rencana pengujian, U-2).
