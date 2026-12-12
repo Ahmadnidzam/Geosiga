@@ -9,7 +9,7 @@
                     <h1 class="display text-[clamp(3rem,9vw,8.5rem)]">Unduh<span class="block text-accent">Geosiga</span></h1>
                     <p class="mt-5 text-lg">Android 13 ke atas{{ $apkMb ? " · {$apkMb} MB" : '' }}</p>
                     @if ($apkMb)
-                        <a href="/geosiga.apk" download class="btn-primary mt-7 !min-h-16 !px-12 text-lg">Unduh APK</a>
+                        <a href="/geosiga.apk?v={{ filemtime(public_path('geosiga.apk')) }}" download class="btn-primary mt-7 !min-h-16 !px-12 text-lg">Unduh APK</a>
                     @else
                         <p role="status" class="mt-7 inline-flex items-center min-h-16 px-10 rounded-full border border-rule bg-white text-lg font-semibold text-ink-soft">APK belum tersedia</p>
                     @endif
