@@ -94,6 +94,32 @@ class AiGuidanceTest extends TestCase
             && $r['reasoning_effort'] === 'low' && ! str_contains($r->body(), 'Periode lama'));
     }
 
+    public function test_steps_follow_the_newest_recommendation_and_ai_runs_once_per_material(): void
+    {
+        config(['geosiga.ai.enabled' => true]);
+        $this->aiSays([['teks' => 'Siapkan tas siaga.', 'sumber' => ['S1']]]);
+        $this->guidance();
+        $this->travel(5)->hours();
+        $this->guidance();
+        Http::assertSentCount(1);
+
+        NewsItem::create(['kind' => 'laporan_aktivitas', 'external_id' => '202612110600', 'title' => 'Laporan aktivitas Merapi 2026-12-11',
+            'url' => 'https://magma.example/baru', 'published_at' => '2026-12-11', 'content' => ['rekomendasi' => 'Radius baru 5 km.']]);
+        $this->guidance();
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($r) => str_contains($r->body(), 'Radius baru 5 km.'));
+    }
+
+    public function test_failed_ai_is_tried_again_soon(): void
+    {
+        config(['geosiga.ai.enabled' => true]);
+        Http::fake(['zai.test/*' => Http::sequence()->pushStatus(500)
+            ->push(['choices' => [['message' => ['content' => json_encode(['langkah' => [['teks' => 'Siapkan tas siaga.', 'sumber' => ['S1']]]])]]]])]);
+        $this->assertSame('template', $this->guidance()['mode']);
+        $this->travel(11)->minutes();
+        $this->assertSame('ai', $this->guidance()['mode']);
+    }
+
     public function test_rejected_ai_output_falls_back_to_template(): void
     {
         config(['geosiga.ai.enabled' => true]);

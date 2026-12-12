@@ -24,7 +24,9 @@ return [
     // (keputusan "Data MAGMA untuk AI", 11 Des 2026); never credentials or personal data.
     'ai' => [
         'enabled' => (bool) env('GEOSIGA_AI_ENABLED', false),
-        'cache_minutes' => 60,
+        // Steps are kept until their material changes; a failed call is tried again soon.
+        'guidance_days' => 7,
+        'retry_minutes' => 10,
     ],
 
     // Roads and zones around an affected user outside the bundled Magelang map (BE-17).

@@ -48,16 +48,22 @@ class GuidanceWriter
         $materials = $this->materials($alert, $region, $template);
         $key = 'guidance:'.$alert->id.':'.($region->id ?? 0).':'.md5(json_encode($materials));
 
-        return Cache::remember($key, now()->addMinutes(config('geosiga.ai.cache_minutes')),
-            function () use ($alert, $materials, $base) {
-                try {
-                    return $this->write($alert, $materials) + $base;
-                } catch (RuntimeException $e) {
-                    Log::info('AI guidance fell back to template', ['alert' => $alert->id, 'reason' => $e->getMessage()]);
+        if ($cached = Cache::get($key)) {
+            return $cached;
+        }
+        try {
+            // The key holds the material: a new PVMBG recommendation or pemda guide gives new steps,
+            // the same material keeps the same wording.
+            $steps = $this->write($alert, $materials) + $base;
+            Cache::put($key, $steps, now()->addDays(config('geosiga.ai.guidance_days')));
 
-                    return $base;
-                }
-            });
+            return $steps;
+        } catch (RuntimeException $e) {
+            Log::info('AI guidance fell back to template', ['alert' => $alert->id, 'reason' => $e->getMessage()]);
+            Cache::put($key, $base, now()->addMinutes(config('geosiga.ai.retry_minutes')));
+
+            return $base;
+        }
     }
 
     /**
