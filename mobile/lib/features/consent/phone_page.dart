@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/device_session.dart';
@@ -24,8 +26,14 @@ class _PhonePageState extends State<PhonePage> {
   String? _error;
   String? _info;
 
+  /// Seconds before another SMS may be requested; the server also caps sends per hour.
+  static const _resendDelay = 60;
+  int _wait = 0;
+  Timer? _timer;
+
   @override
   void dispose() {
+    _timer?.cancel();
     _name.dispose();
     _phone.dispose();
     _code.dispose();
@@ -56,8 +64,25 @@ class _PhonePageState extends State<PhonePage> {
     setState(() {
       _codeSent = true;
       _info = '${res['message']}';
+      _wait = _resendDelay;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted || _wait <= 1) t.cancel();
+      if (mounted) setState(() => _wait--);
     });
   });
+
+  void _changeNumber() {
+    _timer?.cancel();
+    _code.clear();
+    setState(() {
+      _codeSent = false;
+      _info = null;
+      _error = null;
+      _wait = 0;
+    });
+  }
 
   Future<void> _verify() => _run(() async {
     await widget.api.send(
@@ -139,11 +164,20 @@ class _PhonePageState extends State<PhonePage> {
             onPressed: _busy ? null : (_codeSent ? _verify : _send),
             child: Text(_codeSent ? 'Verifikasi' : 'Kirim kode SMS'),
           ),
-          if (_codeSent)
+          if (_codeSent) ...[
             TextButton(
-              onPressed: _busy ? null : () => setState(() => _codeSent = false),
-              child: const Text('Ubah nomor atau kirim ulang'),
+              onPressed: _busy || _wait > 0 ? null : _send,
+              child: Text(
+                _wait > 0
+                    ? 'Kirim ulang kode ($_wait detik)'
+                    : 'Kirim ulang kode',
+              ),
             ),
+            TextButton(
+              onPressed: _busy ? null : _changeNumber,
+              child: const Text('Ubah nomor'),
+            ),
+          ],
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Lewati, isi nanti di menu Privasi'),
