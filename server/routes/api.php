@@ -10,9 +10,11 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Middleware\AuthenticateDevice;
 use Illuminate\Support\Facades\Route;
 
+// Each throttle has its own prefix: without it Laravel shares one counter (domain + IP) across all routes (BE-16).
+
 Route::get('/health', HealthController::class);
 
-Route::controller(HazardController::class)->middleware('throttle:60,1')->group(function () {
+Route::controller(HazardController::class)->middleware('throttle:60,1,hazard')->group(function () {
     Route::get('/status', 'status');
     Route::get('/alerts', 'alerts');
     Route::get('/news', 'news');
@@ -21,8 +23,8 @@ Route::controller(HazardController::class)->middleware('throttle:60,1')->group(f
 });
 
 // Citizen devices (BE-12, BE-13). Personal data only after explicit consent.
-Route::post('/devices', [DeviceController::class, 'register'])->middleware('throttle:10,1');
-Route::middleware([AuthenticateDevice::class, 'throttle:30,1'])->prefix('devices/me')->controller(DeviceController::class)->group(function () {
+Route::post('/devices', [DeviceController::class, 'register'])->middleware('throttle:10,1,register');
+Route::middleware([AuthenticateDevice::class, 'throttle:30,1,device'])->prefix('devices/me')->controller(DeviceController::class)->group(function () {
     Route::patch('/', 'update');
     Route::delete('/', 'destroy');
     Route::post('/phone', 'startPhone');
@@ -31,14 +33,14 @@ Route::middleware([AuthenticateDevice::class, 'throttle:30,1'])->prefix('devices
 });
 
 // Education materials from pemda (BE-09).
-Route::controller(EducationController::class)->middleware('throttle:60,1')->prefix('education')->group(function () {
+Route::controller(EducationController::class)->middleware('throttle:60,1,education')->prefix('education')->group(function () {
     Route::get('/', 'index');
     Route::get('/{material}', 'show');
     Route::get('/{material}/file', 'file');
 });
 
 // Regions with assembly points and local guides (BE-08; used by MB-05, MB-11, MB-12).
-Route::middleware('throttle:60,1')->group(function () {
+Route::middleware('throttle:60,1,regions')->group(function () {
     Route::get('/regions', [RegionController::class, 'index']);
     Route::get('/regions/{region:slug}', [RegionController::class, 'show']);
     // Cached PVMBG hazard map tiles (BE-15); keys come from config, coordinates are integers.
@@ -46,10 +48,10 @@ Route::middleware('throttle:60,1')->group(function () {
 });
 
 // Online assistant (BE-14): z.ai over official data only; tight limit keeps AI cost and load low.
-Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:10,1');
+Route::post('/assistant/ask', [AssistantController::class, 'ask'])->middleware('throttle:10,1,assistant');
 
 // Tile files for the evacuation package; many per download, so a looser limit.
-Route::middleware('throttle:600,1')->controller(HazardMapController::class)->group(function () {
+Route::middleware('throttle:600,1,tiles')->controller(HazardMapController::class)->group(function () {
     Route::get('/hazard-map/{key}/{z}/{x}/{y}.png', 'tile')->whereIn('key', array_keys(config('geosiga.hazard_map.layers')))
         ->whereNumber(['z', 'x', 'y']);
     Route::get('/hazard-map/{key}/legend.png', 'legend')->whereIn('key', array_keys(config('geosiga.hazard_map.layers')));
