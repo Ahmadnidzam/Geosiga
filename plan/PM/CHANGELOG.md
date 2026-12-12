@@ -4,6 +4,7 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 
 ## 13 Des 2026
 
+- BE-17, MB-18, UI-07 (pasang): VPS diperbarui ke `d9d2d67` (`git pull`, `artisan optimize`, reload php8.5-fpm, `queue:restart`). Uji produksi: 11 endpoint 200, 69 gunung berkoordinat, zona peta nasional tampil; paket jalan + zona lereng Semeru dibangun di VPS dalam sekitar 3,5 menit. APK rilis (`GEOSIGA_API=https://geosigaa.my.id`) dipasang di HP uji M2103K19G sebagai pembaruan; aplikasi terbuka tanpa crash sampai layar persetujuan. Alur setelah persetujuan belum diuji di HP.
 - UI-07: navigasi bawah menjadi Beranda, Peta, Evakuasi, Berita, Waspada (`main.dart`). Satu sumber data untuk semua tab (`core/live_data.dart`): status dan peringatan tiap 30 detik, lokasi GPS saat dibuka, saat kembali ke aplikasi, dan tiap 5 menit. Beranda: kartu keadaan sekitar (`nearby_card.dart`); "Aman" hanya tampil bila data terkini dan lokasi diketahui. Panel "Apa yang harus saya lakukan?" hanya saat terdampak (tingkat 2 ke atas). Tujuh pintasan, 5 berita terbaru, edukasi (`highlights.dart`), animasi mati bila animasi dikurangi (`core/motion.dart`). Halaman baru: `volcano_page.dart`, `alerts_page.dart`, `national_map_page.dart`, `evacuation_page.dart`. Dihapus: `package_page.dart`, `evac_map_page.dart`.
 - MB-18: `core/area_pack.dart` mengunduh jalan dan zona di sekitar warga terdampak di luar Magelang; `MapAssets.forPoint` memilih peta yang mencakup posisi. Titik kumpul pemda didahulukan; yang tidak terjangkau jalan atau berada di dalam zona yang dihindari turun ke bawah titik aman hitungan. Titik aman hanya dihitung untuk gunung api. Panduan pemda untuk jenis bencana yang sama menggantikan langkah templat. Aplikasi tidak lagi menyatakan rute menghindari zona bila peta zona lokasi itu belum tersimpan. Zona hanya dipakai bila seluruh ubinnya terunduh.
 - MB-08/MB-18: simulasi mengunduh data asli Magelang ke penyimpanan terpisah, menempatkan pengguna di lereng Merapi (-7,57; 110,385; KRB III di peta PVMBG), dan tombol Mulai menjalankan penanda di sepanjang rute. Diperiksa dengan data produksi: rute 6,7 km ke titik di luar zona.
@@ -15,7 +16,7 @@ Entri terbaru di atas. Format: tanggal, yang diubah, berkas, butir backlog.
 - BE-06/MB-03: gempa berpotensi tsunami (tingkat 3) kini memakai langkah dan panduan tsunami, bukan langkah gempa biasa (`HazardAlert::guidanceKind`, `evac_package.dart`).
 - MB-16: versi kebijakan privasi `2026-12-13` (ditambah: server peta OpenStreetMap menerima alamat IP); pengguna diminta setuju ulang.
 - BE-17: lihat backlog. Uji server 92 lulus.
-- Uji: `live_flow_test.dart` baru, `action_page_test.dart` dan `widget_test.dart` disesuaikan; 45 uji aplikasi dan 11 uji pustaka peta lulus, `flutter analyze` bersih. Belum diuji di HP dan belum di-deploy.
+- Uji: `live_flow_test.dart` baru, `action_page_test.dart` dan `widget_test.dart` disesuaikan; 45 uji aplikasi dan 11 uji pustaka peta lulus, `flutter analyze` bersih. Pemasangan: lihat entri teratas.
 
 ## 12 Des 2026
 
