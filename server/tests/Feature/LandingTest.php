@@ -22,7 +22,7 @@ class LandingTest extends TestCase
     {
         SourceState::create(['key' => 'magma.volcano-status', 'fetched_at' => now()]);
 
-        $this->get('/')->assertOk()->assertSee(route('login'))->assertSee(route('download'))->assertSee('embed/SvcBGSWxbro')
+        $this->get('/')->assertOk()->assertSee(route('login'))->assertSee(route('download'))->assertSee('embed/LLcqiXUMr2k')
             ->assertSee('Level III (Siaga)')->assertSee('Sumber: MAGMA Indonesia, PVMBG')
             ->assertSee('Diperbarui')->assertSee('Bukan kanal peringatan resmi PVMBG');
     }
