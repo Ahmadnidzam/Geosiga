@@ -10,6 +10,23 @@
   Karya untuk MAGMA API Hackathon 2026.
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/LLcqiXUMr2k"><img alt="Tonton video demo" src="https://img.shields.io/badge/Video_demo-YouTube-FF0000?logo=youtube&logoColor=white"></a>
+  <a href="https://geosigaa.my.id"><img alt="Buka situs" src="https://img.shields.io/badge/Situs-geosigaa.my.id-C75000"></a>
+  <a href="https://geosigaa.my.id/unduh"><img alt="Unduh APK" src="https://img.shields.io/badge/APK-Android_13%2B-3DDC84?logo=android&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <img alt="Flutter 3.35" src="https://img.shields.io/badge/Flutter-3.35-02569B?logo=flutter&logoColor=white">
+  <img alt="Dart 3.9" src="https://img.shields.io/badge/Dart-3.9-0175C2?logo=dart&logoColor=white">
+  <img alt="Laravel 13" src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white">
+  <img alt="PHP 8.4+" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white">
+  <img alt="MariaDB 10.11" src="https://img.shields.io/badge/MariaDB-10.11-003545?logo=mariadb&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="MapLibre GL JS 6" src="https://img.shields.io/badge/MapLibre-6-396CB2?logo=maplibre&logoColor=white">
+  <img alt="Firebase Cloud Messaging" src="https://img.shields.io/badge/Firebase-Cloud_Messaging-DD2C00?logo=firebase&logoColor=white">
+</p>
+
 GEOSIGA mengubah informasi resmi MAGMA Indonesia menjadi peringatan sesuai lokasi, langkah yang jelas, dan rute evakuasi yang tetap bisa dibuka tanpa sinyal.
 
 Halaman ini adalah **peta dokumen**: setiap bahan pengumpulan ada di folder kode sumber ini, dan tabel di bawah menunjukkan letaknya.
