@@ -43,14 +43,17 @@ Future<Position?> currentPosition() async {
         perm == LocationPermission.deniedForever) {
       return null;
     }
-    return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 20),
-      ),
-    ).catchError(
-      (Object _) async => (await Geolocator.getLastKnownPosition())!,
-    );
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 20),
+        ),
+      );
+    } on Exception {
+      // Null on a phone that has never had a fix.
+      return await Geolocator.getLastKnownPosition();
+    }
   } on Exception {
     return null;
   }
