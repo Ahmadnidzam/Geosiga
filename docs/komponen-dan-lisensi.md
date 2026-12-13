@@ -61,17 +61,27 @@ Paket Dart tersedia di `https://pub.dev/packages/<nama paket>`.
 
 Tata letak halaman web terinspirasi rancangan publik "Adventure Travel Booking Website" karya Ronas IT. Kode GEOSIGA ditulis sendiri untuk isi dan mereknya.
 
-## Layanan pihak ketiga dan penggantinya
+## Komponen proprietary, alasan, dan penggantinya
 
-| Layanan | Kegunaan | Pengganti open source atau cadangan |
+Disusun sesuai ketentuan 10.5 sampai 10.7. Pengganti di bawah dapat diintegrasikan, tetapi belum dipasang kecuali disebutkan lain.
+
+| Komponen | Kegunaan | Alasan dipilih | Alternatif open source | Perbedaan bila diganti |
+|---|---|---|---|---|
+| Firebase Cloud Messaging (Google) | Push peringatan | Peringatan dapat diterima saat aplikasi tertutup lewat layanan yang umumnya sudah ada di HP Android, tanpa aplikasi tambahan | ntfy atau UnifiedPush melalui antarmuka `PushChannel` | Perlu server push sendiri dan penerima push di HP. Sebagai cadangan yang sudah ada, aplikasi memeriksa peringatan saat dibuka |
+| z.ai API (`glm-5.3-flash`) | AI online, opsional | Server demo (2 vCPU) tidak memadai untuk menjalankan model bahasa dengan cepat bagi banyak warga | Sudah terpasang: templat di server, asisten berbasis aturan, dan Qwen3.5-2B melalui llama.cpp di HP | Susunan kalimat lebih kaku dan berita tidak diringkas AI. Status, tingkat peringatan, dan rute tidak terpengaruh |
+| Google Play Services (`play-services-location`, `play-services-cloud-messaging`, dan pustaka pendukungnya) | Lokasi dan penerimaan push | Dibawa oleh `geolocator` dan `firebase_messaging`; lokasi gabungan GPS, Wi-Fi, dan seluler lebih cepat didapat | `LocationManager` bawaan Android (AOSP), didukung `geolocator`; untuk push, lihat baris pertama | Lokasi pertama bisa lebih lama, terutama di dalam ruangan |
+
+Hosting server demo memakai Cloudflare Tunnel untuk HTTPS karena VPS tidak memiliki port 443 publik. Ini bukan bagian dari kode aplikasi dan dapat diganti Let's Encrypt dengan port 443 langsung, atau frp. Klien `cloudflared` berlisensi Apache-2.0.
+
+## Layanan luar berbasis open source
+
+| Layanan | Kegunaan | Keterangan |
 |---|---|---|
-| Firebase Cloud Messaging | Push peringatan | Antarmuka `PushChannel` dapat diisi ntfy atau UnifiedPush; aplikasi juga memeriksa peringatan saat dibuka |
-| z.ai API | AI online, opsional | Templat di server, asisten berbasis aturan, dan Qwen di HP |
-| Relai SMS Gateway for Android (`sms-gate.app`) | SMS kode verifikasi | Relai open source (Apache-2.0) dapat di-host sendiri dengan mengganti `SMS_GATEWAY_URL` |
-| OpenFreeMap | Peta dasar panel | Open source dan dapat di-host sendiri |
-| Ubin `tile.openstreetmap.org` | Peta dasar nasional | Open source dan dapat di-host sendiri |
-| Overpass API | Jalan di luar Magelang | Open source dan dapat di-host sendiri |
-| Cloudflare Tunnel | HTTPS server demo | Klien `cloudflared` berlisensi Apache-2.0; dapat diganti Let's Encrypt dengan port 443 langsung |
-| Mesin suara bawaan Android | Pembacaan dan pengenalan suara | Dapat diganti lewat pengaturan HP |
+| Relai SMS Gateway for Android (`sms-gate.app`) | SMS kode verifikasi | Apache-2.0; dapat di-host sendiri dengan mengganti `SMS_GATEWAY_URL` |
+| OpenFreeMap | Peta dasar panel | Dapat di-host sendiri |
+| Ubin `tile.openstreetmap.org` | Peta dasar nasional | Dapat di-host sendiri |
+| Overpass API | Jalan di luar Magelang | Dapat di-host sendiri |
+
+Token dan cache MAGMA disimpan di MariaDB dan penyimpanan server sendiri, tanpa layanan cache pihak ketiga.
 
 Hasil pemindaian kerentanan: [keamanan.md](keamanan.md). Penggunaan AI: [pengungkapan-ai.md](pengungkapan-ai.md).
