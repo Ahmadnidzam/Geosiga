@@ -28,7 +28,7 @@ Halaman ini adalah **peta dokumen**: setiap bahan pengumpulan ada di folder kode
 | | Pemanfaatan API MAGMA | [`docs/pemanfaatan-api-magma.md`](docs/pemanfaatan-api-magma.md) |
 | | Petunjuk instalasi dan penggunaan | [`docs/instalasi-dan-penggunaan.md`](docs/instalasi-dan-penggunaan.md) |
 | | Repositori kode sumber | <https://github.com/Ahmadnidzam/Geosiga> |
-| 4 | Video demonstrasi | Menyusul di folder [`pengumpulan/`](pengumpulan/) |
+| 4 | Video demonstrasi | <https://youtu.be/SvcBGSWxbro> |
 | 5 | Daftar komponen, versi, sumber, dan lisensi | [`docs/komponen-dan-lisensi.md`](docs/komponen-dan-lisensi.md) |
 | 6 | Keamanan dan hasil pemindaian dependensi | [`docs/keamanan.md`](docs/keamanan.md) |
 | 7 | Asisten AI yang digunakan dan kegunaannya | [`docs/pengungkapan-ai.md`](docs/pengungkapan-ai.md) |
