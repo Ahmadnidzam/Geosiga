@@ -23,6 +23,14 @@
              class="mt-8 w-full h-[clamp(16rem,35vw,32rem)] object-cover object-[50%_40%] rounded-2xl lg:rounded-3xl">
     </section>
 
+    <section id="video" class="wrap scroll-mt-8 pt-20 lg:pt-28">
+        <h2 class="display text-[clamp(2.5rem,5.6vw,5.5rem)]">Lihat cara<br>kerjanya</h2>
+        <iframe src="https://www.youtube-nocookie.com/embed/SvcBGSWxbro" title="Video demo GEOSIGA" loading="lazy" allowfullscreen
+                allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin"
+                class="mt-10 w-full aspect-video rounded-2xl lg:rounded-3xl bg-ink"></iframe>
+        <p class="mt-4"><a href="https://youtu.be/SvcBGSWxbro" target="_blank" rel="noopener" class="underline">Tonton di YouTube<span class="sr-only"> (tab baru)</span></a></p>
+    </section>
+
     <section id="aplikasi" class="relative scroll-mt-4 mt-20 lg:mt-28">
         {{-- One hand-drawn trail, passing behind the phones. --}}
         <svg aria-hidden="true" class="trail absolute inset-0 size-full max-lg:hidden" viewBox="0 0 1440 760" preserveAspectRatio="none" fill="none">
